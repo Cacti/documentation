@@ -10,6 +10,9 @@ and configuration-file handling. See the separate guides for
 [FreeBSD](Upgrading-Cacti-Under-FreeBSD.md).
 
 Review the [release notes][release] and [requirements](Requirements.md) first.
+If the upgrade target is the current 1.2.x checkout, verify its PHP, database,
+RRDtool, and Net-SNMP versions on the main server and each remote collector.
+Check both CLI and web PHP before replacing the application files.
 Schedule time to back up and restore the installation. Test the upgrade on an
 isolated copy of the database and files before changing production. Keep
 dependency upgrades separate unless a prerequisite requires them.

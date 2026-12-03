@@ -21,7 +21,7 @@ version. Do not mix extensions from different PHP versions.
 ```console
 apt-get update
 apt-get install -y apache2 libapache2-mod-php mariadb-server rrdtool snmp git cron \
-  php-cli php-mysql php-snmp php-xml php-mbstring php-gd php-gmp php-zip php-ldap php-intl
+  php-cli php-mysql php-snmp php-xml php-mbstring php-gd php-gmp php-zip php-ldap php-intl php-sqlite3
 systemctl enable --now apache2 mariadb cron
 ```
 

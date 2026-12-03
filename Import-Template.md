@@ -6,12 +6,23 @@ existing definitions before importing an update from a template author.
 
 ## Template XML and signed packages
 
-Signed `.xml.gz` packages also contain resource files. Select bundled packages
-in the installer, or use `cli/import_package.php` on the main collector for an
-existing installation. Run it with PHP from the Cacti installation and consult
-`--help` for the selected release's options. `--filename` selects the package
-and `--preview` previews proposed template changes. Do not upload these
-packages to the ordinary XML importer.
+A signed `.xml.gz` package can contain both templates and their resource
+files. The Cacti 1.2 core importer requires an official Cacti signing key of
+at least 2048 bits and verifies the signatures. Trusting an author in a
+separately installed plugin does not add that key to the core importer.
+[Core package verification][package-verification]
+
+- **New installation:** Select the bundled packages you need in the installer.
+- **Existing installation:** Open **Console > Import/Export > Import Packages**,
+  select the package file, review the preview and selected items, then confirm
+  the import. This page requires permission to import packages.
+- **Command line:** On the main collector, run the following from the Cacti
+  installation directory to preview a bundled package. Review the proposed
+  changes before running the command again without `--preview` to import it.
+
+```sh
+php cli/import_package.php --filename=install/templates/ACME.xml.gz --preview
+```
 
 An ordinary XML import may require scripts under `scripts` and query
 definitions under `resource` to be installed separately. Follow the author's
@@ -60,6 +71,8 @@ RRD files. See [Data Source Profiles](Data-Profiles.md).
 For compatibility errors, see [Determine a Template
 Version](How-To-Determine-Template-Version.md). For sharing complete
 definitions, see [Template Export](Export-Template.md).
+
+[package-verification]:<https://github.com/Cacti/cacti/blob/1.2.x/lib/import.php>
 
 ---
 Copyright (c) 2004-2026 The Cacti Group

@@ -34,12 +34,10 @@ packages will vary by operating system.
 
 ### Database
 
-Use MySQL or MariaDB and check the installed version and configuration with
-the Cacti 1.2.31 installer. The release's historical compatibility values and
-version-dependent tuning checks are described in
-[Requirements](Requirements.md).
-MySQL 5.7 and MariaDB 10.2 are not upper-version limits established by those
-checks. Passing a configuration check does not certify every database version.
+For a 1.2.x maintenance checkout, use MySQL 8.0+ or MariaDB 10.5+.
+The examples below use released Cacti 1.2.31. Check the
+[version table](Requirements.md#software-requirements) when choosing
+database, RRDtool, and Net-SNMP packages for either version.
 
 - mysql
 
@@ -57,8 +55,10 @@ or
 
 ### PHP Modules
 
-The installation of these modules varies by OS. Use the `php -m` command to
-verify that they are installed.
+The list below covers the 1.2.31 installer checks. For the additional
+modules declared by each version, see the
+[PHP requirements](Requirements.md#php-configuration-and-extensions).
+Use `php -m` to check CLI modules and the installer to check web PHP.
 
 - ctype
 

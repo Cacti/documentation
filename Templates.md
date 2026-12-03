@@ -409,15 +409,16 @@ Graph Templates and Data Queries available for this Class of **Devices**.
 Assume you're searching for a specific set of templates to monitor a special
 type of device. Apart from designing templates from scratch, there's a good
 chance to find a solution in the
-[Scripts and Templates Forum](https://forums.cacti.net/forum-12.html). The set of
-templates is usually provided as a single XML file holding all required
+[Scripts and Templates Forum](https://forums.cacti.net/forum-12.html). The set
+of templates is usually provided as a single XML file holding all required
 definitions for a data template and a graph template. Depending on the goal of
 the original author, he/she may have provided a **Device Template** as well as
 part of this XML file. Note that after you **Import Templates**, you may also
 have to copy a Resource XML file to the appropriate &lt;path_cacti&gt;/resource
 directory, and a script to the &lt;path_cacti&gt;/scripts directory. However,
 also note that Cacti 1.2 supports signed **Packages**, which include their
-additional resource files. Select bundled packages in the installer or use
+additional resource files. Select bundled packages in the installer. On an
+existing system, use **Console > Import/Export > Import Packages** or run
 `cli/import_package.php` on the main collector. These signed `.xml.gz`
 packages are separate from the plain XML files accepted by the **Import
 Templates** screen. See [Template Import](Import-Template.md) for the
