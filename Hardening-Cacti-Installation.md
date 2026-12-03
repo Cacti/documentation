@@ -1,110 +1,131 @@
 # Hardening a Cacti Installation
 
-This page covers OS-level hardening controls for a production Cacti host.
-The goal is defense in depth: even if a vulnerability in Cacti's PHP code
-is exploited, the attacker's reach should be limited.
+Start with one collector, two test users and two graphs. When the installation
+is ready, a viewer should be able to open their own graph, a second team's
+graph should be inaccessible to them, and the poller should still produce
+fresh data. Run the checks again after changing authentication, a plugin,
+the web server or the collector topology.
 
 ## Why These Controls Matter
 
-A recurring class of vulnerability in Cacti involves writing an arbitrary
-file into the `resource/` or `scripts/` tree and then reaching that file
-over the web.  The package-import advisory (GHSA-7cmj-g5qc-pj88, CVE-2024-25641) is a
-concrete example: a crafted package archive could write `resource/test.php`
-and execute it as a web request.  The controls below close or limit that
-path at the OS and web-server layers, independent of the PHP fix.
+A Cacti installation holds device credentials, network inventory and years
+of measurements. Different processes need different access to that data.
+Before changing a live system, record the public URL and proxy path, the
+web and poller service accounts, the database and RRD locations, and any
+remote collectors. Save the working configuration and identify who can
+restore access if a change prevents sign-in or polling.
 
----
+## Secure sign-in and graph access
+
+1. Serve the console and graph pages over HTTPS with a certificate trusted
+   by the intended clients. If a reverse proxy handles TLS or authentication,
+   restrict the application listener to that proxy and trusted administration
+   paths. Have the proxy replace any client-supplied identity headers it
+   uses. Verify the browser sees the expected hostname and HTTPS on redirects.
+2. Replace initial administrator credentials during commissioning. Use named
+   accounts for routine work. Keep an independently tested recovery method
+   and a working administrator session while changing the login provider.
+   For shared workstations, review **Support Authentication Cookies** and
+   whether persistent sign-in is appropriate.
+3. If using [Login Providers](Login-Providers.md), set the public HTTPS
+   base URL and check that identity and group mappings yield the expected
+   Cacti role. Enforce MFA at the identity provider where supported. For
+   LDAP, use a trusted certificate with LDAPS or StartTLS.
+4. For a private installation, set **Guest User** to **No User** under
+   [Authentication](Settings-Auth.md). If public graphs are intentional,
+   grant a dedicated guest identity access only to the published graphs.
+   Review the template and group memberships assigned to newly provisioned
+   accounts. Test with a newly provisioned viewer.
+5. Grant realms for the actions a person needs and review the effective
+   graph, device and template grants under
+   [User Management](User-Management.md).
+   With the permissive graph policy, a grant on a shared template can expose
+   graphs from several devices. Graph trees organize navigation. Test
+   access to a graph by direct URL as well as through the tree.
+
+| Test identity | Action | Expected result for a private installation |
+| --- | --- | --- |
+| Signed-out browser | Open a saved private graph URL. | No graph image or data is disclosed. |
+| Team A viewer | Open an A graph, then a B graph by its saved URL. | A renders and B is denied. Repeat in the other direction as a B viewer. |
+| Team A viewer | Open user management and plugin administration. | Administrative actions are unavailable. Check plugin dashboards separately. |
+| Administrator | Sign in again in a separate browser session. | Intended administration functions work before the original session is closed. |
+
+## Protect collector and database connections
+
+### Limit network access
+
+| Connection | Configuration | How to verify |
+| --- | --- | --- |
+| Cacti and Spine to the database | Use dedicated service accounts scoped to the Cacti database and expected source hosts. Grant additional documented privileges individually. Protect Cacti and Spine configuration files. | Confirm a normal web login and a completed poll. For a remote TLS connection, check the negotiated cipher on that connection and verify server identity using the configured CA. |
+| Main server and remote collectors | Limit firewall access to the actual peers. Remote pollers connect to the primary database, and the primary connects back for synchronization. Configure TLS or a protected management network for both directions. | On a remote test device, compare the last local poll time with the latest sample visible centrally. Check synchronization after a configuration change. |
+| Collector to devices | Use a read-only SNMPv3 account with authentication and privacy where supported. Limit the permitted collector addresses and SNMP view. Scope any necessary legacy community to its devices and management network. | From the assigned collector, read one expected counter and verify the corresponding graph advances over two polls. |
+
+For remote collectors, follow the [remote poller instructions][remote].
+Select algorithms supported by both the poller and the device under
+[SNMP Options](SNMP-Options.md). Keep credentials out of graph titles,
+command histories, exported examples and support attachments. Rotate a
+credential on one pilot device and verify polling before rolling it out.
 
 ## 1. File Permissions
 
-Cacti writes to three paths at runtime.  Everything else should be owned
-by root (or a non-web user) and not writable by the web process.
+### Separate runtime data from application files
 
-| Path | Purpose | Recommended mode |
-|------|---------|-----------------|
-| `rra/` | RRDtool data files | `www-data:www-data 750` |
-| `log/` | Cacti log files | `www-data:www-data 750` |
-| `cache/` | Boost / poller cache | `www-data:www-data 750` |
-| `resource/` | XML templates | `root:root 755` (read-only for web) |
-| `scripts/` | Data-source scripts | `root:root 755` (read-only for web) |
-| `lib/`, `include/` | PHP libraries | `root:root 755` |
+Identify the process that writes each runtime path. Keep PHP source, plugins,
+scripts and configuration owned by the deployment account. Give the web
+handler and poller read access where needed, and grant writes to the actual
+runtime directories used by each service. Package layouts can put RRDs and
+logs outside the web root. Plugins can have additional output directories.
 
-Apply once after installation:
+| Item | Access to establish |
+| --- | --- |
+| `include/config.php`, Spine configuration, private keys and external secrets | Readable by the services that need them and by authorized administrators. Check file and parent-directory permissions. |
+| RRDs, logs, cache and plugin output | Writable by the designated producer. Give any separate reader only the access it needs. |
+| Application, plugin and script code | Writable during controlled deployment. Review temporary write access needed for installation or import and remove it when finished. |
+| SQL dumps, archived configurations and backup copies | Store outside the web root. Restrict backup readers and protect encryption keys separately. |
 
-```bash
-# Writable paths (web user only)
-chown -R www-data:www-data /var/www/html/cacti/rra \
-                           /var/www/html/cacti/log \
-                           /var/www/html/cacti/cache
-chmod -R 750              /var/www/html/cacti/rra \
-                           /var/www/html/cacti/log \
-                           /var/www/html/cacti/cache
+Before changing ownership or modes, record their current values. A
+recursive permission change across the installation can expose credentials
+or break the next polling cycle. On Linux, the following read-only checks
+work with the actual service accounts and absolute paths from your inventory.
 
-# Everything else read-only for the web user
-chown -R root:root         /var/www/html/cacti
-chmod -R 755               /var/www/html/cacti
-# Re-apply writable exceptions after the recursive chmod
-chown -R www-data:www-data /var/www/html/cacti/rra \
-                           /var/www/html/cacti/log \
-                           /var/www/html/cacti/cache
-chmod -R 750              /var/www/html/cacti/rra \
-                           /var/www/html/cacti/log \
-                           /var/www/html/cacti/cache
-
-# Protect the database credentials in config.php.  The recursive 755 above
-# leaves it world-readable; restrict it to root and the web user.
-chown root:www-data /var/www/html/cacti/include/config.php
-chmod 640           /var/www/html/cacti/include/config.php
+```sh
+sudo -u "$WEB_USER" test -r "$CACTI_ROOT/include/config.php"
+sudo -u "$POLLER_USER" test -w "$RRD_DIR"
+sudo -u "$WEB_USER" test ! -w "$CACTI_ROOT/include/config.php"
 ```
 
-> **Note:** The `scripts/` and `resource/` paths may be written during
-> template import or package import by a privileged CLI process running
-> as root, not by the web process.  If your workflow requires the web
-> process to write there, use a strict code-review policy for any import
-> and consider the compat profile instead.
-
----
+Each command should exit zero for this layout. If an RRD cache daemon owns
+the files, substitute its service account for the write check. Verify the
+real operation too by opening a graph and observing the next completed poll.
 
 ## 2. Web Server — Block Direct Access to Scripts and Resources
 
-PHP files inside `scripts/` and `resource/` must not be reachable via HTTP.
-These directories hold data-source scripts and XML templates; a web request
-to a `.php` file written there is the direct exploitation path.
+Apply these examples inside the virtual host that actually serves Cacti.
+Substitute its filesystem path, URL prefix and aliases. The examples block
+private directory trees, direct access to database configuration, and PHP
+files under `resource/`, while allowing normal UI assets. Apply equivalent
+rules to every public entry point.
 
 ### Apache
 
-`<DirectoryMatch>` is only valid in server config or `<VirtualHost>` context,
-not `.htaccess`. Add this inside your Cacti `<VirtualHost>`:
+Place the following in the Apache 2.4 virtual host. The directory
+expressions use the filesystem path, including when Cacti is served by
+an alias.
 
 ```apache
-# Deny direct HTTP access to the script and resource trees.
-# A PHP file written here via import cannot be reached over the web.
-<DirectoryMatch "^/var/www/html/cacti/(scripts|resource)/">
-    <FilesMatch "\.php$">
-        Require all denied
-    </FilesMatch>
+<DirectoryMatch "^/var/www/html/cacti/(bin|cli|contrib|log|mibs|rra|scripts|tests)(/|$)">
+    Require all denied
 </DirectoryMatch>
-```
-
-If you only have access to `.htaccess` (e.g. shared hosting), use a
-`FilesMatch` block inside each directory instead:
-
-```apache
-# scripts/.htaccess and resource/.htaccess
-<FilesMatch "\.php$">
+<DirectoryMatch "^/var/www/html/cacti/cache/(boost|mibcache|purifier|realtime|spikekill)(/|$)">
     Require all denied
-</FilesMatch>
-```
-
-Or, more broadly, deny all non-XML/non-script files from direct access:
-
-```apache
-<Directory "/var/www/html/cacti/scripts">
-    Require all denied
+</DirectoryMatch>
+<Directory "/var/www/html/cacti/include">
+    <Files "config.php">
+        Require all denied
+    </Files>
 </Directory>
-
 <Directory "/var/www/html/cacti/resource">
-    <FilesMatch "\.php$">
+    <FilesMatch "(?i)\.php$">
         Require all denied
     </FilesMatch>
 </Directory>
@@ -112,258 +133,144 @@ Or, more broadly, deny all non-XML/non-script files from direct access:
 
 ### Nginx
 
-Add inside your `server {}` block:
+Place these rules in the Cacti server block before the general PHP regular
+expression location. Check existing prefix locations. A conflicting
+`^~` location can prevent evaluation of regular expression locations.
+A deployment at the web root needs patterns without the `/cacti` prefix.
 
 ```nginx
-# Block PHP execution in scripts/ and resource/
-location ~ ^/cacti/(scripts|resource)/.*\.php$ {
+location ~* ^/cacti/(bin|cli|contrib|log|mibs|rra|scripts|tests)(/|$) {
+    return 403;
+}
+location ~* ^/cacti/cache/(boost|mibcache|purifier|realtime|spikekill)(/|$) {
+    return 403;
+}
+location ~* ^/cacti/include/config\.php(/|$) {
+    return 403;
+}
+location ~* ^/cacti/resource/.*\.php(/|$) {
     return 403;
 }
 ```
 
 ### Directories That Cacti Denies by Default
 
-Cacti ships an `.htaccess` file that denies all web access in each of these
-directories:
+Review the `.htaccess` files shipped with your Cacti release, including
+those in private cache directories. Apache honors them only when its
+override configuration permits it. Nginx requires server-level rules.
+Keep backup and editor copies of configuration files outside the document
+root, even when a rule protects the live filename.
 
-| Directory | Contents |
-| --- | --- |
-| `bin/` | Maintenance and build scripts |
-| `cli/` | Command-line scripts |
-| `contrib/` | Contributed files |
-| `log/` | The Cacti log |
-| `mibs/` | MIB files for the SNMP Agent |
-| `rra/` | RRDfiles |
-| `scripts/` | Data collection scripts |
-| `cache/boost/`, `cache/mibcache/`, `cache/realtime/`, `cache/spikekill/` | Generated cache files |
+### Verify the web server configuration
 
-Apache applies these files only when `AllowOverride` permits it for the Cacti
-directory. Nginx and other web servers ignore `.htaccess` files. If either
-applies to you, deny the same directories in the server configuration.
-
-For Apache, inside your Cacti `<VirtualHost>`:
-
-```apache
-<DirectoryMatch "^/var/www/html/cacti/(bin|cli|contrib|log|mibs|rra|scripts|cache/(boost|mibcache|realtime|spikekill))/">
-    Require all denied
-</DirectoryMatch>
-```
-
-For Nginx, inside your Cacti `server` block:
-
-```nginx
-location ~ ^/cacti/(bin|cli|contrib|log|mibs|rra|scripts|cache/(boost|mibcache|realtime|spikekill))/ {
-    deny all;
-}
-```
-
-Adjust the path and the `/cacti/` prefix to match your installation.
-
----
+Validate the active configuration with `apachectl configtest` or `nginx -t`
+before reloading. In staging, place a temporary plain-text marker with no
+secrets in a protected log directory. Request it through the normal browser
+URL. With the example rules it should return **403**. Remove the marker,
+open an authorized graph and confirm its image and styles still load.
+A 404 for a file that never existed cannot verify the access rule.
 
 ## 3. PHP-FPM Pool Hardening
 
-PHP itself warns that php-fpm pools are not a true security boundary, but
-they provide useful knobs.  Create a dedicated pool for Cacti
-(`/etc/php/8.x/fpm/pool.d/cacti.conf`):
-
-```ini
-[cacti]
-user  = www-data
-group = www-data
-
-listen = /run/php/php-cacti.sock
-listen.owner = www-data
-listen.group = www-data
-
-; Drop all inherited environment variables — pass only what Cacti needs.
-clear_env = yes
-
-; Only execute .php files — blocks .phtml, .php3, .phar, etc.
-security.limit_extensions = .php
-
-; Disable dangerous functions at the pool level (not overridable by ini_set).
-; Cacti's web process shells out to RRDtool, fping and helper binaries via
-; exec, shell_exec, system, popen and proc_open (see lib/rrd.php, lib/ping.php,
-; lib/spikekill.php), so disabling those breaks graph rendering and diagnostics.
-; Only passthru and pcntl_exec are unused by the web tier and safe to disable.
-; For tighter control, constrain the process with open_basedir and a hardened
-; PATH rather than removing the shell-exec family Cacti depends on.
-php_admin_value[disable_functions] = passthru,pcntl_exec
-
-; Restrict file operations to the Cacti tree.
-; NOTE: open_basedir disables the PHP realpath cache.  Measure the
-; performance impact before enabling in production.  It is an extra
-; safety net, not a full security boundary (PHP documentation).
-; php_admin_value[open_basedir] = /var/www/html/cacti:/tmp
-
-; Suppress PHP version disclosure.
-php_admin_flag[expose_php] = Off
-```
-
-Reload php-fpm after changes:
-
-```bash
-systemctl reload php8.x-fpm   # Debian/Ubuntu
-systemctl reload php-fpm       # RHEL/Rocky/Alma
-```
-
----
+If the installation uses PHP-FPM, give Cacti a dedicated pool identity
+and restrict the pool socket to the front end. Keep production PHP errors
+in a restricted log. Limit executable script extensions to those the
+application uses. Review environment variables passed to the pool. Cacti
+uses external programs such as RRDtool, so test graph rendering and any
+plugin helpers after changing PHP execution restrictions. The CLI poller
+can use a different PHP configuration from the web handler.
 
 ## 4. SELinux (RHEL / AlmaLinux / Rocky Linux)
 
-SELinux ships enforcing on RHEL-family systems.  These commands apply
-the correct file contexts so Apache can serve Cacti while limiting what
-the web process can write.
+Keep SELinux enforcing. Use the distribution's packaged policy as the
+starting point and verify which process domain handles each workload.
 
 ### File Contexts
 
-```bash
-CACTI=/var/www/html/cacti
-
-# Read-only web content (Apache can read, not write)
-semanage fcontext -a -t httpd_sys_content_t      "${CACTI}(/.*)?"
-semanage fcontext -a -t httpd_sys_content_t      "${CACTI}/scripts(/.*)?"
-semanage fcontext -a -t httpd_sys_content_t      "${CACTI}/resource(/.*)?"
-
-# Read-write content for runtime paths only
-semanage fcontext -a -t httpd_sys_rw_content_t   "${CACTI}/rra(/.*)?"
-semanage fcontext -a -t httpd_sys_rw_content_t   "${CACTI}/log(/.*)?"
-semanage fcontext -a -t httpd_sys_rw_content_t   "${CACTI}/cache(/.*)?"
-
-# Apply the contexts
-restorecon -Rv "${CACTI}"
-```
+Inspect current labels with `ls -Zd` on the actual application and
+runtime paths. Use persistent file-context mappings for custom paths.
+For example, a site using the standard httpd policy may allow a
+web-written cache under `httpd_sys_rw_content_t` while keeping PHP code
+under `httpd_sys_content_t`. Use `restorecon -nRv` on the chosen path
+to preview relabeling before applying it.
 
 ### Database Network Access
 
-If your database server is reached over TCP (not a local Unix socket),
-enable the SELinux boolean that permits it:
-
-```bash
-setsebool -P httpd_can_network_connect_db on
-```
+If web requests fail to reach a remote database, compare the database
+listener, firewall rules and SELinux audit log. On systems using
+the httpd policy, inspect `getsebool httpd_can_network_connect_db`.
+Evaluate the effect on all processes in the affected domain before
+changing the setting.
 
 ### Poller Systemd Drop-in
 
-The Cacti Spine poller runs as a separate daemon and may need to connect
-outward for SNMP.  Do not force it into the `httpd_t` domain: that confines
-Spine to Apache's policy rather than freeing it, and outbound access in
-`httpd_t` is still gated by booleans.  If SNMP polling is blocked by SELinux,
-enable the relevant boolean instead and leave the daemon in its own domain:
-
-```bash
-setsebool -P httpd_can_network_connect on
-```
-
-Run `systemctl daemon-reload && systemctl restart cactid` after changes.
-
-> **Verify:** After applying contexts, confirm Apache can still serve pages
-> and the poller can poll.  Use `audit2why` on any AVC denials in
-> `/var/log/audit/audit.log`.
-
----
+Find the unit or cron entry that actually starts the poller. Inspect
+its account, domain and recent denials before adjusting a unit override.
+Confirm SNMP collection and an RRD update from that service context.
+Changing an httpd boolean can leave a separate poller domain unaffected.
 
 ## 5. AppArmor (Debian / Ubuntu)
 
-Ubuntu Server ships AppArmor enforcing by default.  Create a profile for
-the Cacti php-fpm pool at `/etc/apparmor.d/cacti-fpm`:
-
-```
-#include <tunables/global>
-
-profile cacti-fpm /usr/sbin/php-fpm* {
-    #include <abstractions/base>
-    #include <abstractions/php>
-    #include <abstractions/mysql>
-
-    # Cacti tree — read-only by default
-    /var/www/html/cacti/           r,
-    /var/www/html/cacti/**         r,
-
-    # Allow execution of Cacti PHP files
-    /var/www/html/cacti/*.php      r,
-    /var/www/html/cacti/**/*.php   r,
-
-    # Runtime write paths
-    /var/www/html/cacti/rra/**     rw,
-    /var/www/html/cacti/log/**     rw,
-    /var/www/html/cacti/cache/**   rw,
-
-    # Helper binaries Cacti shells out to.  AppArmor is default-deny once
-    # file rules are present, so these need explicit execute (ix) or graphs
-    # and polling break under enforce mode.
-    /usr/bin/rrdtool               ix,
-    /usr/bin/fping                 ix,
-    /usr/bin/ping                  ix,
-    /usr/bin/snmpget               ix,
-    /usr/bin/snmpbulkwalk          ix,
-    /usr/bin/php                   ix,
-
-    # Temp files
-    /tmp/**                        rw,
-    /var/tmp/**                    rw,
-
-    # Deny write to scripts/ and resource/
-    deny /var/www/html/cacti/scripts/**  w,
-    deny /var/www/html/cacti/resource/** w,
-}
-```
-
-Load and enforce the profile:
-
-```bash
-apparmor_parser -r /etc/apparmor.d/cacti-fpm
-aa-enforce /etc/apparmor.d/cacti-fpm
-```
-
 ### Attach the Profile to the php-fpm Service
 
-Add a drop-in at `/etc/systemd/system/php8.x-fpm.service.d/apparmor.conf`:
+Check `aa-status` for the profile applied to the running web or PHP
+service. Record which other sites share that service before changing its
+confinement. Use a staging host to exercise login, graph rendering, cache
+writes and enabled plugin features. Review the resulting denials, refine
+the profile to the required paths and helper binaries, then retest in
+enforce mode. Verify the scheduler separately under its own service identity.
 
-```ini
-[Service]
-AppArmorProfile=cacti-fpm
-```
+## Update plugins and rehearse recovery
 
-Reload and restart:
+Inventory installed core, Spine and plugin versions. Use the
+[core security advisories][advisories] and each installed plugin's
+upstream release notes to identify the fixed version for your branch.
+Take a recoverable backup, apply the update on a staging copy, and repeat
+the sign-in, graph and polling checks before rolling it out to production.
+Confirm the deployed version on the main server and each remote collector.
+Install packages and plugins from a trusted source,
+review their scripts and dependencies, and grant plugin management and
+template import only to designated maintainers. Disable unused plugins.
+Review what an uninstall removes before deleting one.
 
-```bash
-systemctl daemon-reload
-systemctl restart php8.x-fpm
-```
-
-Use complain mode (`aa-complain`) first to test without blocking, then
-switch to enforce once logs show no legitimate denials:
-
-```bash
-# Test mode
-aa-complain /etc/apparmor.d/cacti-fpm
-
-# Enforce when ready
-aa-enforce  /etc/apparmor.d/cacti-fpm
-```
-
----
+Keep the database, RRDs, configuration, external keys and plugin-owned
+files together in the recovery plan. Encrypt backups that contain
+credentials and restrict access to their decryption keys. Restore a backup
+on an isolated host with mail and production polling disabled. Check one
+historical graph, one newly polled lab device and a viewer's allowed
+and denied graphs
+before recording the drill as successful. See [Upgrading Cacti][upgrade]
+for the branch's update procedure.
 
 ## 6. Verification Checklist
 
-After applying all controls, confirm:
+| After a change | Acceptance check |
+| --- | --- |
+| Web server or proxy | HTTPS login, required static assets and an authorized graph work. A protected marker is denied through the public route. |
+| Authentication or group mapping | A newly provisioned user receives the intended role. The signed-out, authorized and unauthorized graph tests produce the expected results. |
+| Collector network or credentials | A real poll finishes on the assigned collector and a finite sample reaches the expected graph. |
+| Plugin update or permission change | Its normal page and scheduled work succeed. A viewer cannot manage the plugin. |
+| Backup or restore | The recovery copy opens historical graphs and can collect a fresh test sample. |
 
-- [ ] `curl -s http://localhost/cacti/scripts/ss_webseer.php` returns 403
-- [ ] `curl -s http://localhost/cacti/resource/` returns 403 for any `.php` inside
-- [ ] The Cacti web UI loads and graphs render (rra/ is writable)
-- [ ] The poller runs without errors (`tail -f /var/www/html/cacti/log/cacti.log`)
-- [ ] On RHEL: no AVC denials in `ausearch -m avc -ts recent`
-- [ ] On Debian/Ubuntu: no AppArmor denials in `journalctl -k | grep apparmor`
-
----
+Review the [Cacti log](Cacti-Log.md), web and authentication logs, and
+database or collector errors after each change. Set a retention period
+and restrict who can read or export them. Assign someone to investigate
+repeated login failures, unexpected administrator changes and collectors
+that stop reporting. If compromise is suspected, preserve timestamps and
+relevant logs, isolate the affected service, and replace exposed credentials
+from a trusted system. Use the project's [security policy][policy] for a
+private report concerning Cacti or a plugin.
 
 ## See Also
 
-- [Installing Under Ubuntu/Debian](Installing-Under-Ubuntu-Debian.md)
-- [Installing Under Enterprise Linux (LAMP)](Install-Under-Enterprise-Linux-LAMP.md)
-- [Standards Security](Standards-Security.md)
+- [Enterprise Linux installation](Install-Under-Enterprise-Linux-LAMP.md)
+- [Ubuntu and Debian installation](Installing-Under-Ubuntu-Debian.md)
+- [Security standards for contributors](Standards-Security.md)
+
+[advisories]: <https://github.com/Cacti/cacti/security/advisories>
+[policy]: <https://github.com/Cacti/cacti/security/policy>
+[remote]: How-To-Setup-Remote-Pollers.md
+[upgrade]: Upgrading-Cacti.md
 
 ---
 
