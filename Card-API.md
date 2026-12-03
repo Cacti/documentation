@@ -33,7 +33,8 @@ load the assets.
 
 [Download the example plugin](resources/carddemo.zip) and extract it into
 your development installation’s `plugins/` directory, or create
-`plugins/carddemo/` and copy the four files below. The sample uses fixed
+`plugins/carddemo/` and copy the four standalone dashboard files below.
+The sample uses fixed
 measurements so you can compare your result with the screenshots without
 configuring a poller.
 
@@ -218,6 +219,122 @@ Reloading the full page restores the initial order in this example.
 
 ![Device card first, with poller details expanded][expanded]
 
+## Publish a card in Intropage
+
+Intropage supplies the grid, header, permissions, refresh schedule, and
+dashboard picker. Your plugin registers a **panel** and renders its body.
+The same PHP widget can appear in your own dashboard and in Intropage.
+Give the panel its own ID so users can configure each dashboard separately.
+
+The [example archive](resources/carddemo.zip) includes an optional provider
+for Intropage. The standalone dashboard still works without Intropage.
+With the example and Intropage enabled, run this from the Cacti root:
+
+```console
+php plugins/carddemo/register-panel.php
+```
+
+Expect **Registered carddemo_capacity.** In **Console > Intropage > Panel
+Library**, look for the source **Carddemo**. Open the Intropage dashboard
+as a user with access to the panel. In the **Panels ...** menu select
+**Carddemo - Worker capacity**. The gauge displays **72%**. The panel can
+also update on the next Intropage polling cycle.
+
+![Worker capacity gauge rendered within the Intropage dashboard][ip-shot]
+
+### Register your provider
+
+The CLI checks that both plugins are enabled, loads Intropage's
+`includes/functions.php`, and checks for `intropage_register_panel`.
+Keep this check in optional integrations so older or absent hosts do not
+prevent your plugin from loading. The registration in the archive uses:
+
+```php
+$result = intropage_register_panel([
+    'panel_id'     => 'carddemo_capacity',
+    'plugin'       => 'carddemo',
+    'name'         => __('Worker capacity', 'carddemo'),
+    'description'  => __('Example worker pool utilization', 'carddemo'),
+    'class'        => 'carddemo',
+    'level'        => PANEL_SYSTEM,
+    'refresh'      => 300,
+    'include_file' => 'plugins/carddemo/intropage-panel.php',
+    'update_func'  => 'carddemo_update_capacity',
+]);
+```
+
+Use a stable, plugin-prefixed ID, the installed plugin's directory name,
+and a readable PHP callback file under `plugins/`. A successful call
+returns `true`. Validation failure returns an array of messages, so
+compare the result strictly with `true`. The host persists the definition.
+Register on installation or an explicit integration upgrade. Registering
+the same ID again replaces its definition, including fields you omitted.
+Use `intropage_update_panel_registration()` to change selected fields.
+
+### Render, authorize, and remove a panel
+
+Intropage loads the provider file when it builds the panel library. The
+callback calls the same core widget helper as a standalone page and saves
+the result for the supplied user:
+
+```php
+function carddemo_update_capacity($panel, $user_id) {
+    $panel['alarm'] = 'yellow';
+    $panel['data'] = card_gauge(72, '72%', __('Worker utilization', 'carddemo'), 'warn');
+    save_panel_result($panel, $user_id);
+}
+```
+
+The example uses `PANEL_SYSTEM` because its sample is identical for
+everyone. Use `PANEL_USER` for user-specific data, restrict the query to
+objects the supplied user can view, and save the result with that user ID.
+The **Intropage Panel Library** realm controls administration. Grant panel
+visibility separately to the intended dashboard users or groups. If you
+add a details callback, declare its request variables, read them with
+`intropage_validate_request_vars()`, and check access to the selected item.
+
+A disabled registration keeps its definition but loses its current
+placements. Re-enabling makes it available to add again. The example's
+uninstall callback calls `intropage_unregister_plugin_panels('carddemo')`
+when the API is available. Unregistering also removes the provider's data,
+placements, and panel permissions. See the [Intropage registration API][ip-api]
+for individual enable, disable, update, and removal calls.
+
+## Integrate with other Cacti plugins
+
+On the reviewed plugin default branches, Intropage exposes the external
+registration API above. Several other dashboards use the shared card
+markup or controller with a catalog owned by the host plugin. For a
+contribution to one of those dashboards, add the card to its catalog,
+implement its renderer, and test its own refresh and permission paths.
+Register separately with Intropage if users should see it there too.
+
+| Plugin dashboard | Where to integrate a card |
+| --- | --- |
+| APC UPS | Choose the per-UPS or fleet catalog. Register the key in that catalog and render the body for the selected UPS or fleet. [APC UPS dashboard][apc-host] |
+| Host MIB | Add metadata and a body renderer to the host dashboard. Check availability for the selected device and preserve its host scope on refresh. [Host MIB dashboard][hmib-host] |
+| MacTrack | Add the key and title to the dashboard catalog and implement the matching card body. Its JavaScript adapter reloads cards by key. [MacTrack dashboard][mac-host] |
+| Syslog | Extend the status dashboard's card definitions and renderer. Preserve its filters when fetching refreshed markup. [Syslog dashboard][sys-host] |
+| TopX | Extend the overview catalog and select the records for the requested timespan. Its adapter can refresh the body in place. [TopX dashboard][topx-host] |
+| Alarm Manager | Its alarm statistics page renders shared card headers and bodies with a plugin-specific collapse button and chart loader. Extend that page's chart list and data response. [Alarm Manager dashboard][alarm-host] |
+
+### Use existing plugin data in Intropage
+
+Intropage also ships panels for other plugins. These definitions live in
+Intropage. Enable the data-providing plugin, grant the relevant panel
+permission, and use the dashboard picker. Reuse the existing panel when
+it already shows what you need.
+
+| Data provider | What Intropage already displays |
+| --- | --- |
+| MacTrack | Device-tracking details and sites. [MacTrack panels][ip-mac] |
+| Syslog | Details, top devices and message levels. [Syslog panels][ip-sys] |
+| Thold | Threshold status and recent threshold events. [Threshold panels][ip-thold] |
+| Maint | Maintenance schedule details. [Maintenance panel][ip-misc] |
+| Webseer | Webseer checks for installations using this plugin. [Webseer panel][ip-misc] |
+| Servcheck | Service-check details. [Servcheck panel][ip-misc] |
+| Monitor | The Analyze panel can report devices missing monitoring when Monitor is enabled. This is part of the existing analysis panel. [Analyze panel][ip-monitor] |
+
 ## Choose a widget
 
 All five helpers return a string. Pass plain text labels, including translated
@@ -359,6 +476,31 @@ with different permissions.
 - [Widget markup styles][widgets]
 - [Controller regression tests][tests]
 
+[ip-shot]: images/card-api-intropage.png
+[ip-api]:
+  <https://github.com/Cacti/plugin_intropage/blob/8b22359a101374741699b5dba1e154d553a9ff6c/includes/registration.php>
+[apc-host]:
+  <https://github.com/Cacti/plugin_apcupsd/blob/a52bc99d81ab4e596085e62532dacd20db3dc802/includes/dashboard.php>
+[mac-host]:
+  <https://github.com/Cacti/plugin_mactrack/blob/49b633f20ab53bd228b298ca138f19b27c7c29a4/mactrack_view_dashboard.php>
+[sys-host]:
+  <https://github.com/Cacti/plugin_syslog/blob/8e128f720b72697f4378fa79c6d722ba4ed08093/syslog.php>
+[hmib-host]:
+  <https://github.com/Cacti/plugin_hmib/blob/82659c4293868aa1bd0528845f67583825ba6f87/hmib.php>
+[topx-host]:
+  <https://github.com/Cacti/plugin_topx/blob/5e4f10c8507cf9f517f521abd633a59e3c0557c7/includes/dashboard.php>
+[alarm-host]:
+  <https://github.com/Cacti/plugin_alarmmanager/blob/ac81a262a60a6aa4ac1e34f6956622c2b5ae3520/includes/web_view.php>
+[ip-mac]:
+  <https://github.com/Cacti/plugin_intropage/blob/8b22359a101374741699b5dba1e154d553a9ff6c/panellib/mactrack.php>
+[ip-misc]:
+  <https://github.com/Cacti/plugin_intropage/blob/8b22359a101374741699b5dba1e154d553a9ff6c/panellib/misc.php>
+[ip-thold]:
+  <https://github.com/Cacti/plugin_intropage/blob/8b22359a101374741699b5dba1e154d553a9ff6c/panellib/thold.php>
+[ip-sys]:
+  <https://github.com/Cacti/plugin_intropage/blob/8b22359a101374741699b5dba1e154d553a9ff6c/panellib/syslog.php>
+[ip-monitor]:
+  <https://github.com/Cacti/plugin_intropage/blob/8b22359a101374741699b5dba1e154d553a9ff6c/panellib/analyze.php>
 [overview]: images/card-api-overview.png
 [expanded]: images/card-api-expanded.png
 [php-dev]:
