@@ -34,6 +34,9 @@ Cacti, use [Navigating the User Interface](Navigating-The-User-Interface.md).
 [Current editions and contributed archives](Other-Manuals.md) include PDF,
 text, localized installation guides, and the development schema reference.
 
+Choose a [deployment guide](Manual-Index.md#deployment-guides) for
+multi-site operations, service providers or hospital IT.
+
 ## What Do You Want to Do
 
 <a id="cacti-installation"></a>
