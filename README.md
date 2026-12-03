@@ -149,6 +149,7 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
 - [Deploy Cacti across multiple sites](Multi-Site-Deployment.md)
 - [Telecommunications and Internet service providers](ISP-Deployment.md)
 - [Hospital IT infrastructure](Hospital-Deployment.md)
+- [Higher education and campus networks](Campus-Deployment.md)
 
 ### Operating Cacti
 
