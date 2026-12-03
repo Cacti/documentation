@@ -1,167 +1,112 @@
 # Device Management
 
-This section will describe **Device** management in Cacti.
+A device tells Cacti where to collect measurements and which data collector
+should collect them. Adding a device gives you a place to configure polling.
+Choose the measurements to graph after you save it.
 
-Adding a **Device** to Cacti can be done in a few different ways, either via
-the Web GUI, Cacti's Automation, or the Command Line Interface (CLI).
+## Add a device in the console
 
-## Web GUI Option
+1. Open **Console > Management > Devices** and select **Add** (+).
+2. Enter a **Description** that operators will recognize in lists and graph
+   titles. In **Hostname**, enter a DNS name that the collector can resolve
+   or an IP address. Enclose an IPv6 address in brackets, as in
+   `[2001:db8::15]`.
+3. Under **Poller Association**, choose the collector that can reach the device.
+   Select a **Device Template** that supplies the graph templates and data
+   queries you need. For an interface graph, the device's SNMP agent must expose
+   the interface counters used by the query. Check the available templates
+   and their requirements in [Device Templates](Device-Templates.md).
+4. Choose the **Downed Device Detection** method and configure the credentials
+   required by your data inputs. To stage the device before polling begins,
+   select **Disable Device**. Save the device.
 
-To add a device via the Web GUI first click on `Console > Management > Devices`
-and
-you will see the below device console window which will show existing devices
-if any.
+![Hostname, collector and template fields](images/add-device-screen.png)
 
-![Device Console](images/device-console-window.png)
+**Device Site Association** groups devices by site. **Location** records a more
+specific place, such as a rack. Use **External ID** to associate the device
+with an inventory record and **Notes** for local context. Installed plugins
+can add fields such as notification settings. Configure those fields according
+to the plugin that owns them.
 
-You will now select the + on the top right hand corner.
+## Choose an availability check
 
-![Add Device Button](images/add-device-button.png)
+A failed availability check can stop the poller from collecting otherwise
+reachable measurements. Choose a test that the assigned collector can perform
+and that the device is configured to answer.
 
-Once you select the + otherwise known as the add device button you will see the
-below screen which will ask you for device specific information.
+| Downed Device Detection | When to use it |
+| --- | --- |
+| None | Skip the availability probe. Useful for a local script or another input that has no device to probe. |
+| Ping | Determine reachability with the selected ICMP, TCP or UDP method. Set the destination port for a port-based check. **TCP Ping Closed** also accepts a connection refusal as evidence that the host answered. |
+| SNMP Uptime | Check whether the device answers an uptime query. The PHP poller tries `sysUpTime.0` and falls back to `snmpEngineTime.0`. |
+| Ping and SNMP Uptime | Require both checks to succeed. Use this when the collector can reach both services. |
+| Ping or SNMP Uptime | Accept a successful response from either check. Use this when one protocol may be filtered. |
+| SNMP Desc | Query `sysDescr.0` on a device that exposes its description. |
+| SNMP getNext | The PHP poller requests the next accessible OID after `sysUpTime.0` (`.1.3.6.1.2.1.1.3.0`). If that fails, it tries after `snmpEngineTime.0` (`.1.3.6.1.6.3.10.2.1.3.0`). Reproduce the check with the same SNMP view and starting OIDs. |
+| Stream Device | Choose this for a device whose measurements arrive as a stream. The Devices list displays N/A for uptime, polling time, current time, average time and availability. |
 
-Some of the most important information about the device will be required in this
-window which includes:
+## Configure collection
 
-- **Description** - The name that will appear on **Graphs** by default
-- **IP/Hostname** - The DNS or IP address of the actual **Device**. IPv6
-  addresses go inside brackets (example: `[2001:db8::1]`)
-- **Poller Association** - Defines which **Data Collector** is responsible for
-  pulling information about the **Device**
-- **Device Template** - Cisco, Net-SNMP, Linux, etc - The Cacti object that
-  holds all the **Graph Templates** and **Data Queries** to be graphed
-- **Site, Location** - Very important to performing Meta queries, or for
-  Site level Graph organization on Cacti **Graph Trees**
-- **Availability/Reachability** - Settings that describe **Device**
-  timeouts and availability methods.
-- **SNMP information** - SNMP Credentials for connecting to the **Device**
-- **Device Notes** - Arbitrary unstructured information about the **Device**
+For a script-only device, select **Not In Use** for **SNMP Version** and choose
+an availability method the script host supports. For an SNMP query or an SNMP
+availability check, match the version and credentials to the agent.
 
-![Add Device Info Screen](images/add-device-screen.png)
+| SNMP version | Collector settings |
+| --- | --- |
+| Version 1 | Supply the read community. Use this for agents that require v1. Interface monitoring is limited to 32-bit counters. |
+| Version 2c | Supply the read community. Use 64-bit interface counters when the device exposes them. The community travels in clear text. |
+| Version 3 | Supply the username. For authenticated requests, match the authentication protocol and passphrase. For encrypted requests, also match the privacy protocol and passphrase. Set the context when the agent requires one. Available algorithms depend on the SNMP software on the collector. |
 
-Cacti requires this basic information to be able to monitor the device and once
-entered, click save on the bottom right corner. With the device created you will
-need to add graphs for the device by clicking **Create graphs for this device**
-on the top right hand corner.
+**Maximum OIDs Per Get Request** controls how many values the collector asks
+for together. If individual requests succeed but larger requests time out,
+reduce the batch size and repeat the check from the assigned collector.
+Response size, device limits and the network path all matter.
 
-## Availability/Reachability Settings
+**Number of Collection Threads** applies to the Spine poller. For a slow
+device with many measurements, compare polling time and timeout counts before
+and after increasing this value. A device that limits concurrent requests
+can take longer to poll.
 
-Cacti prefers to use the Simple Network Management Protocol (SNMP) to
-communicate
-with **Devices**.  Therefore, when creating a **Device**, you need to provide
-SNMP
-credentials to obtain information about the **Device** in order to collect data
-from
-it.  Before Cacti will query the **Device** for data, it first verifies that the
-**Device** is up and responding.  When doing so, you have several options.
-They include:
+## Add a device from the command line
 
-- **None** - Always assume the device is up.  This is generally reserved for
-  **Device**
-  objects that do not have a state.
-- **SNMP Uptime** - Query the SNMP Uptime Instance OID
-- **Ping and SNMP Uptime** - Ping the device but also check the SNMP Uptime
-  Instance OID
-- **Ping** - Either ICMP, TCP at a port, or UDP at a port. A newer version has
-  an additional method TCP Ping Closed.
-  The device is considered UP even if the TCP ping returns closed
-- **Ping or SNMP Uptime** - Only one needs to be working for Cacti to collect
-  data
-- **SNMP Desc** - Query the SNMP `sysDescr` in cases where the SNMP Uptime
-  OID
-  is not available
-- **SNMP getNext** - Query the first available OID in the OID tree for the
-  **Device**
-  Used for certain devices that have limited SNMP support.
-- **Stream Device** - For **Devices** that are collected using stream data.  The
-  **Devices** list shows `N/A` for the uptime, polling time, current time,
-  average time and availability columns of these **Devices**.
+Run the following commands from the Cacti application directory with the PHP
+runtime and account used for polling. List the templates to find their IDs.
 
-## SNMP Credentials
-
-When providing the SNMP credentials, Cacti currently supports the following
-versions:
-
-- **Version 1** - Rarely used anymore.  Reserved for very old hardware
-- **Version 2c** - Supports 64-bit counters; community strings are not encrypted
-- **Version 3** - Fully supported, including advanced settings such as SHA224+
-  or AES192+ with SNMPv3.  Cacti automatically leverages the Net-SNMP binaries
-  where needed, so there is no need to uninstall the php-snmp module.
-
-When providing the SNMP Credentials, Cacti will warn you if you have provided
-incomplete information depending on the SNMP Version and SNMP Security Level
-you have specified.
-
-## Additional Important Options
-
-There are some additional options to be aware of before starting to use Cacti.
-They include the following:
-
-- **Device Threads** - If your device is far away, and can tolerate multiple
-  threads
-  querying information, you can increase this number to reduce the time it takes
-  to collect all information.
-- **Maximum OIDs Per Get Request** - Otherwise known as MaxOIDs, this SNMP
-  option
-  will allow the SNMP client to gather more metrics per get request.  Please
-  keep
-  in mind that the higher you make this number, the longer a SNMP response may
-  take.
-  So, you have to be sensitive about the SNMP timeout as the number gets larger.
-  Since, by default SNMP is generally collected over UDP, you will also be
-  limited
-  in the number of responses depending on how many routers or VPNs you traverse
-  to reach a device.  When traversing VPN connections, many VPNs limit the MTU
-  to around 500 bytes, which will significantly limit how large the Max OIDs
-  can
-  be.  In some cases, it may be better to deploy a **Remote Data Collector**
-  when
-  your device is either far away from a latency perspective, or you must
-  traverse VPNs to communicate with.
-- **External ID** - This field is normally used for Asset Tracking information
-  for
-  the **Device**, but its use is entirely up to the System Administrator.
-
-## Plugin Behavior
-
-Many Cacti Plugins can and do add additional columns to the Device table in
-Cacti.
-Depending on the Plugin you have installed, you will find other information that
-you can provide about the device including things like:
-
-- **Notification Settings** - Who to notify when the **Device** changes state
-- **Criticality** - How important is the device
-- **Failure and Recovery Counts** - How long till a device is treated as truly
-  down.
-- **Ping Thresholds** - What round-trip latency is considered bad when
-  reaching a device
-
-## Creating devices via CLI script
-
-Run the CLI tool from the Cacti application root using the poller account and
-PHP runtime configured for that installation:
-
-```console
-php cli/add_device.php --help
+```sh
 php cli/add_device.php --list-host-templates
 ```
 
-Specify the device template, collector, availability method, and SNMP options
-that match the device. Omitted options can inherit the installation's defaults;
-there is no universal template or SNMP version implied by a minimal command.
+This example creates a disabled device for later configuration. Template
+`0` selects no template, version `0` disables SNMP, and `--avail=none`
+skips availability checks. Replace the description and address with an unused
+pair in your installation. The CLI can update an existing record when either
+value matches.
 
-For example, create an initially disabled device without SNMP, then complete
-its settings in the web interface:
-
-```console
-php cli/add_device.php --description="Example device" --ip=192.0.2.15 \
-  --template=0 --version=0 --avail=none --disable
+```sh
+php cli/add_device.php --description="Lab edge switch" --ip=192.0.2.15 \
+  --template=0 --version=0 --avail=none --disable=1
 ```
 
-Confirm the collector assignment, configure the required credentials and
-availability checks, create graphs, and enable the device when ready. Do not
-include real credentials in shared command output or shell history.
+Open the new device in **Console > Management > Devices**. Confirm its
+collector. Set the intended template, credentials and availability method,
+then clear **Disable Device** and save. For rule-based onboarding, see
+[Automation Networks](Automation-Networks.md).
+
+## Verify collection and create graphs
+
+1. Reopen the device. If it uses SNMP, check the returned device information.
+   If the check fails, verify the collector, address, port, credentials and
+   the OIDs the agent permits that account to read.
+2. Review **Associated Data Queries**. For an interface graph, confirm that
+   the query returns the intended interfaces. Run the verbose query if the
+   rows are missing. See [Data Queries](Data-Queries.md).
+3. Select **Create Graphs for this Device**, choose the template or query rows
+   and create the graphs. Allow enough poll cycles for the first valid
+   measurement. A counter rate requires two readings.
+4. Open the graph under **Console > Management > Graphs**. If it stays blank,
+   check the data source's last update and the collector log. See
+   [Data Source Debugging](Data-Debug.md) and
+   [How to Graph Your Network](How-to-Graph-Your-Network.md).
 
 ---
 
