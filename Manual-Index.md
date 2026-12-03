@@ -169,6 +169,7 @@ Install and use plugins, or develop an extension.
 - [Creating a plugin](Plugin-Creating-Plugins.md)
 - [Reference Plugins](Plugin-Reference.md)
 - [Plugin Hook API Reference](Plugin-Hook-API-Ref.md)
+- [Card API Developer Guide](Card-API.md)
 - [ReportIt 3.0 development manual (PDF)](resource/pdf/manual_reportit_3.0.pdf)
 - [ReportIt plugin manual (historical PDF)](resource/pdf/manual_reportit.pdf)
 
