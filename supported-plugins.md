@@ -233,3 +233,20 @@ Here is a list of the plugins we support and a short description of them.
 
   [WMI plugin homepage](https://github.com/Cacti/plugin_wmi)
   and [manual page](Plugin-Wmi.md)
+
+## Additional plugin manuals
+
+Check the minimum Cacti version on each page against your installation.
+A plugin’s current development branch can require a later 1.2.x build.
+
+- [Alarm Manager](Plugin-Alarmmanager.md)
+- [Audit](Plugin-Audit.md)
+- [Credentials](Plugin-Credentials.md)
+- [Cycle](Plugin-Cycle.md)
+- [Graph Export](Plugin-Gexport.md)
+- [GPSMap](Plugin-Gpsmap.md)
+- [Nagios Plugin for Cacti](Plugin-Npc.md)
+- [QuickTree](Plugin-Quicktree.md)
+- [Tags](Plugin-Tags.md)
+- [TopX](Plugin-Topx.md)
+- [Webseer](Plugin-Webseer.md)
