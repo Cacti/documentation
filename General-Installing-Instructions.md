@@ -267,6 +267,9 @@ storage engine which do not get replicated among nodes which can cause
 problems. If you configure Cacti to only connect to one node of your cluster
 and are not load balancing this does not apply to you.
 
+For tested cluster and proxy layouts, see
+[Database High Availability](Database-High-Availability.md).
+
 If you are running multiple nodes in a load-balanced environment where you
 connect to a VIP you should remove all but one node from rotation during Cacti
 installation or update. After the installation/update login to your MySQL

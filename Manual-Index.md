@@ -114,6 +114,7 @@ Configure local and remote collection and diagnose performance constraints.
 - [Performance Boosting Settings](Boost.md)
 - [rrdproxy](RRDproxy.md)
 - [Remote Poller Setup](How-To-Setup-Remote-Pollers.md)
+- [Database High Availability](Database-High-Availability.md)
 - [Change the polling interval](How-To-Poller-5-to-1-min.md)
 - [SSH tunnels for remote Unix monitoring](How-To-SSH-Tunnels.md)
 - [How To Extend snmpd with custom script/data](How-To-SNMP-Custom-Script.md)
