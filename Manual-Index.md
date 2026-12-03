@@ -19,6 +19,12 @@ Browse by task: [start here](#start-here),
 
 ## Start Here
 
+### Deployment guides
+
+- [Deploy Cacti across multiple sites](Multi-Site-Deployment.md)
+- [Telecommunications and Internet service providers](ISP-Deployment.md)
+- [Hospital IT infrastructure](Hospital-Deployment.md)
+
 ### Install or Upgrade Cacti
 
 Choose the guide for your operating system and installation method.
