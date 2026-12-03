@@ -152,6 +152,7 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
 - [Higher education and campus networks](Campus-Deployment.md)
 - [Manufacturing plants](Manufacturing-Deployment.md)
 - [Retail stores and logistics sites](Retail-Logistics-Deployment.md)
+- [Data centers and colocation providers](Colocation-Deployment.md)
 
 ### Operating Cacti
 
