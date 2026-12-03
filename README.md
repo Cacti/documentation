@@ -150,6 +150,15 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
 - [Telecommunications and Internet service providers](ISP-Deployment.md)
 - [Hospital IT infrastructure](Hospital-Deployment.md)
 
+### Operating Cacti
+
+- [Restore Cacti on a replacement server](Restore-Cacti.md)
+- [Diagnose an empty or stale graph](Diagnose-Stale-Graphs.md)
+- [Measure and size a collector](Size-a-Collector.md)
+- [Test the alert path end to end](Test-Alert-Delivery.md)
+- [Accept and report on an ISP circuit](ISP-Circuit-Acceptance.md)
+- [Hand over a clinic WAN incident](Hospital-WAN-Handover.md)
+
 ### Known Issues
 
 [List of Known issues](Known-Issues.md)
