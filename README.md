@@ -6,9 +6,10 @@ Cacti collects measurements from network devices, servers, and applications
 and uses RRDtool to store time-series data and display graphs. Use this manual
 to install Cacti, configure monitoring, and keep your installation running.
 
-**Version:** This manual documents released Cacti 1.2.31. Development versions
-have different requirements; use the [development manual][manual-dev] for
-those.
+**Version:** The installation examples use released Cacti 1.2.31. For a
+maintenance checkout, use the
+[1.2.x requirements](Requirements.md#software-requirements).
+For `develop`, use the [development manual][manual-dev].
 
 ## Getting Started
 

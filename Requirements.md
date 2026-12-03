@@ -1,9 +1,9 @@
 # Requirements
 
-This manual covers released Cacti 1.2.31. Use maintained operating systems and
-dependencies compatible with this release. Historical minimum-version checks
-are not recommendations to install software that no longer receives security
-updates. The development branch has [different requirements][development].
+Choose requirements for the code you plan to install. The latest published
+1.2 release is [1.2.31][release]. The [1.2.x maintenance branch][branch]
+identifies itself as 1.2.32 and has newer dependencies. The
+[development manual][development] covers the separate `develop` branch.
 
 ## Supported operating systems
 
@@ -30,14 +30,21 @@ beta OS or an expired point release for these procedures.
 
 ## Software requirements
 
-| Component | Deployment guidance |
-| --- | --- |
-| Web server | Maintained PHP-capable Apache, nginx, or IIS FastCGI |
-| PHP | A vendor-maintained PHP branch compatible with Cacti 1.2.31; the installer's own version check is only a 5.4.0 floor, while the bundled libraries require PHP 8.0 or later in the 1.2.31 release and PHP 8.2 or later on the unreleased 1.2.x branch; validate CLI and web PHP with the installer |
-| Database | A maintained MySQL or MariaDB branch; check the actual server with the installer. The 1.2.x installer recommends MySQL 8.0 or later or MariaDB 10.5 or later; the 1.2.31 release named MySQL 5.6 and MariaDB 10.0 |
-| RRDtool | A maintained distribution package; the installer accepts version 1.3 or later, and 1.5 or later is needed for the `DCOUNTER` and `DDERIVE` data source types and the `--skip-past-updates` update option |
-| SNMP | Net-SNMP command-line tools for the collection paths that require them |
-| Spine | Optional; choose a release compatible with Cacti 1.2.31 |
+| Component | Released 1.2.31 | Current 1.2.x checkout |
+| --- | --- | --- |
+| PHP | 8.0–8.5 for the bundled dependencies | 8.2–8.5 for the locked dependencies |
+| Database | The installer recommends MySQL 5.6+ or MariaDB 10.0+ | MySQL 8.0+ or MariaDB 10.5+ |
+| RRDtool | 1.3 minimum, 1.5+ recommended for `DCOUNTER`, `DDERIVE`, and `--skip-past-updates` | 1.7+ |
+| Net-SNMP command-line tools | 5.5+ | 5.9+ |
+
+Both versions need a PHP-capable web server, such as Apache, nginx with
+PHP-FPM, or IIS with FastCGI, and a PHP binary for the scheduled poller.
+Spine is optional. Choose a Spine release compatible with your Cacti version.
+The installer still compares PHP with 5.4.0. The bundled autoloader enforces
+the higher PHP minimum shown above. Both ship HTML Purifier versions whose
+declared PHP support ends at 8.5. Composer reports PHP 8.6 as incompatible
+with the current lock file. [Release dependencies][release-libs] ·
+[Branch lock file][branch-lock]
 
 Use the selected operating system's supported packages and their security
 updates. Check the [PHP lifecycle][php-support], [MySQL
@@ -45,10 +52,6 @@ lifecycle][mysql-support], and [MariaDB maintenance policy][mariadb-support]
 when choosing dependencies. Vendor maintenance alone does not establish
 compatibility with every Cacti release or plugin. Test the intended combination
 before production upgrades.
-
-Cacti 1.2.31 ships its runtime libraries. Do not apply development-branch
-Composer instructions or extension requirements to this release. A later source
-revision may change packaging; use that revision's requirements.
 
 ## PHP configuration and extensions
 
@@ -60,9 +63,20 @@ Required modules include `ctype`, `date`, `filter`, `gd`, `gmp`, `hash`,
 `pcntl` in CLI PHP only; the Unix polling daemon uses it to fork. The installer
 also reports `snmp`, `gettext` and the `gd` TrueType functions as optional.
 
-The installer also recommends a `memory_limit` of at least 400M (800M before
-PHP 7), a `max_execution_time` of at least 60 seconds, and a valid
-`date.timezone`.
+The [release manifest][release-composer] also requires `dom`, `mysqlnd`,
+`Phar`, and `sqlite3`. The [maintenance-branch manifest][branch-composer]
+adds `iconv`. Both manifests declare the Unix process extensions `pcntl`
+and `posix` unconditionally. On Windows the Cacti installer checks `com_dotnet`.
+The release ships its PHP libraries. On a Unix checkout of the 1.2.x
+maintenance branch with Composer available, run the following check from the
+Cacti root. It compares the installed CLI environment with `composer.lock`.
+
+```sh
+composer check-platform-reqs --lock --no-dev
+```
+
+The installer recommends a `memory_limit` of at least 400M, a
+`max_execution_time` of at least 60 seconds, and a valid `date.timezone`.
 
 Check `php -v`, `php --ini`, and `php -m`, then inspect the web environment in
 the installer. Modules built into PHP do not need an extra extension load. The
@@ -117,6 +131,12 @@ CSRF secrets, RRDs, private caches, and backups inaccessible over HTTP.
 Configure platform security controls for the operations needed; do not disable
 them globally to complete installation.
 
+[release]: <https://github.com/Cacti/cacti/releases/tag/release/1.2.31>
+[release-composer]:<https://github.com/Cacti/cacti/blob/release/1.2.31/composer.json>
+[release-libs]:<https://github.com/Cacti/cacti/blob/release/1.2.31/include/vendor/composer/installed.json>
+[branch]: <https://github.com/Cacti/cacti/tree/1.2.x#requirements>
+[branch-lock]: <https://github.com/Cacti/cacti/blob/1.2.x/composer.lock>
+[branch-composer]: <https://github.com/Cacti/cacti/blob/1.2.x/composer.json>
 [development]:<https://github.com/Cacti/documentation/tree/develop>
 [extensions]:<https://github.com/Cacti/cacti/blob/release/1.2.31/lib/utility.php>
 [php-support]:<https://www.php.net/supported-versions.php>

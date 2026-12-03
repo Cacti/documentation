@@ -67,6 +67,7 @@ extension=ldap
 extension=mbstring
 extension=openssl
 extension=sockets
+extension=sqlite3
 extension=com_dotnet
 ; Enable if using PHP's SNMP extension:
 extension=snmp
