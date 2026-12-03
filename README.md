@@ -36,6 +36,8 @@ text, localized installation guides, and the development schema reference.
 
 Choose a [deployment guide](Manual-Index.md#deployment-guides) for
 multi-site operations, service providers or hospital IT.
+For restore drills, collector sizing and incident response, see
+[Operating Cacti](Manual-Index.md#operating-cacti).
 
 ## What Do You Want to Do
 

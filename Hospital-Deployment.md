@@ -71,6 +71,11 @@ independent incident-reporting route available during the change. Hand
 over a list of scoped checks, the latest successful samples and any
 unresolved failures to the next shift.
 
+## Operating procedures
+
+- [Hand over a clinic WAN incident](Hospital-WAN-Handover.md)
+- [Test the alert path end to end](Test-Alert-Delivery.md)
+
 ## Plugin setup references
 
 - [Service Checker setup][servcheck-setup]
