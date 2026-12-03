@@ -75,6 +75,11 @@ threshold, owner and escalation destination. After a router replacement
 or interface reindex, compare the alias and observed traffic again before
 using the new samples for capacity decisions.
 
+## Operating procedures
+
+- [Accept and report on an ISP circuit](ISP-Circuit-Acceptance.md)
+- [Test the alert path end to end](Test-Alert-Delivery.md)
+
 ## Plugin setup references
 
 - [Thold setup][thold-setup]
