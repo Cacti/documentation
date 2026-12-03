@@ -144,6 +144,12 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
     This section contains configuration requirements for particular
     templates.
 
+### Deployment guides
+
+- [Deploy Cacti across multiple sites](Multi-Site-Deployment.md)
+- [Telecommunications and Internet service providers](ISP-Deployment.md)
+- [Hospital IT infrastructure](Hospital-Deployment.md)
+
 ### Known Issues
 
 [List of Known issues](Known-Issues.md)
