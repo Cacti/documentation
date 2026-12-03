@@ -34,8 +34,8 @@ Cacti, use [Navigating the User Interface](Navigating-The-User-Interface.md).
 [Current editions and contributed archives](Other-Manuals.md) include PDF,
 text, localized installation guides, and the development schema reference.
 
-Choose a [deployment guide](Manual-Index.md#deployment-guides) for
-multi-site operations, service providers or hospital IT.
+Choose a [deployment guide](Manual-Index.md#deployment-guides) for your
+industry or a shared multi-site network.
 For restore drills, collector sizing and incident response, see
 [Operating Cacti](Manual-Index.md#operating-cacti).
 
