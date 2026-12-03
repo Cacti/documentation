@@ -175,6 +175,8 @@ the maintained Enterprise Linux instructions.
 
 7. [Upgrading Cacti Under FreeBSD](Upgrading-Cacti-Under-FreeBSD.md)
 
+8. [Harden a Cacti installation](Hardening-Cacti-Installation.md)
+
 ### Cacti Overview
 
 1. Overview
@@ -353,6 +355,8 @@ the maintained Enterprise Linux instructions.
 
 8. [Version Specific Release Notes](Version-Specific-Release-Notes.md)
 
+9. [Themes and plugin appearance](Themes.md)
+
 ### Plugin Development
 
 1. [Plugin Overview](Plugin-Development.md)
@@ -366,6 +370,16 @@ the maintained Enterprise Linux instructions.
 5. [Hook API Reference](Plugin-Hook-API-Ref.md)
 
 6. [Development and Testing](Development-and-Testing.md)
+
+7. [Card API Developer Guide](Card-API.md)
+
+8. [Build a Filterable Plugin Page](Plugin-Filterable-Page.md)
+
+9. [Upgrade a Plugin with Existing Data](Plugin-Schema-Upgrades.md)
+
+10. [Test a Plugin through the Browser](Plugin-Browser-Testing.md)
+
+11. [Remote collector plugin output](Plugin-Remote-Collection.md)
 
 ### Plugins
 
@@ -407,6 +421,28 @@ the maintained Enterprise Linux instructions.
 
 19. [ReportIt legacy PDF manual](resource/pdf/manual_reportit.pdf)
    (older version, PDF format)
+
+20. [Alarm Manager](Plugin-Alarmmanager.md)
+
+21. [Audit](Plugin-Audit.md)
+
+22. [Credentials](Plugin-Credentials.md)
+
+23. [Cycle](Plugin-Cycle.md)
+
+24. [Graph Export](Plugin-Gexport.md)
+
+25. [GPSMap](Plugin-Gpsmap.md)
+
+26. [Nagios Plugin for Cacti](Plugin-Npc.md)
+
+27. [QuickTree](Plugin-Quicktree.md)
+
+28. [Tags](Plugin-Tags.md)
+
+29. [TopX](Plugin-Topx.md)
+
+30. [Webseer](Plugin-Webseer.md)
 
 ### How Tos
 
@@ -474,6 +510,8 @@ This section contains template specific configuration requirements.
 1. [Apache Server Template](template_apache_config.md)
 
 2. [ESXi/VMWare Template](template_esxi_config.md)
+
+3. [Graph Proxmox external storage usage](device-template-specific-proxmox.md)
 
 [manual-dev]:<https://github.com/Cacti/documentation/tree/develop>
 [release]: https://github.com/Cacti/cacti/releases/tag/release%2F1.2.31

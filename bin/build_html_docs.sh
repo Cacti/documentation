@@ -74,7 +74,10 @@ fi
 
 # Keep the downloadable plugin alongside its guide in the offline manual.
 mkdir -p "${BASE_PATH}/${ODIR}/resources" || exit 1
-cp "${BASE_PATH}/resources/example.tgz" "${BASE_PATH}/${ODIR}/resources/" || exit 1
+for asset in example.tgz carddemo.zip workflowdemo-1.zip workflowdemo-2.zip workflowdemo-browser.cjs
+do
+	cp "${BASE_PATH}/resources/${asset}" "${BASE_PATH}/${ODIR}/resources/" || exit 1
+done
 
 # copy css resourse
 echo "Copying css..."
