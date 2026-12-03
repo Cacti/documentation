@@ -1,210 +1,114 @@
 # Creating a plugin
 
-Your plugin will require a few things to be properly detected by Cacti.
+Build and test your plugin in a disposable Cacti installation. The
+[reference plugin](Plugin-Reference.md) shows the smallest installable
+example. The [downloadable example](Plugin-Guidelines.md#plugin-namespaces)
+also registers a tab, a page, and a permission realm.
 
 ## Directory Structure
 
-Your plugin will reside in its own directory in Cacti's plugin directory.  You
-will need to create a new directory, with a unique name.  It is recommended that
-you use all lowercase alpha letters, and try to keep it short (you will be
-typing it a lot). All plugin names must contain only upper or lowercase letters
-a-z and digits 0-9.
-
-So to begin, create your directory in the plugins directory like this.
-
-```console
-/plugins/PLUGINNAME/
-```
+Choose a short lowercase directory name, such as `example`. Place the
+directory directly under Cacti's `plugins/` directory. The result should
+contain `plugins/example/setup.php` and `plugins/example/INFO`. Use the same
+name for the `INFO` entry and the prefix of the setup functions.
 
 ## Setup File
 
-Cacti detects plugins by looking for a 'setup.php' file located inside your
-plugin's directory.  It must be all lowercase.  Inside this file should only be
-functions, no code that runs automatically.
+Define the plugin's lifecycle functions in `setup.php`. Cacti loads this file
+when it discovers or manages the plugin. Keep page output and database changes
+inside the callbacks that need them.
 
 ## INFO File
 
-Every Cacti plugin must have an INFO file.  Any legacy plugins that do not have
-an INFO file will not work with Cacti 1.x.  This was done intentionally so that
-plugin users could know ahead of time that their plugin was not designed for
-Cacti 1.x.  The info file includes several lines including:
-
-setting | description
-:--- | :---
-*name* | The short name for the plugin.  Must be alpha with no spaces and match the directory name.
-*version* | The version of the plugin.  Use two to three decimal places.
-*longname* | A user readable short description for the plugin.
-*author* | The author of the plugin.
-*email* | The author's email address for obtaining support.
-*homepage* | If the author maintains a homepage, the address for that page.
-*compat* | The minimum version of Cacti that is required to use this plugin.
-*requires* | A space delimited list of plugin or plugin:version entries that are required to use this plugin.
-*capabilities* | A comma delimited list of capabilities that define what capabilities the plugin has primarily remotely.
-*nosync* | A comma delimited list of relative paths that should not be synchronized with the remote data collectors, for example transient folders that may contain quite a bit of data that changes often.
+Put the plugin metadata under `[info]`. Supply the directory name, display
+name, version, author, homepage, and Cacti compatibility. Add `requires` for
+plugin dependencies, `capabilities` for remote collector behavior, and
+`nosync` for synchronization exclusions when applicable. See the field
+definitions and examples in [Plugin Development](Plugin-Development.md).
 
 ## Mandatory functions
 
-Inside the setup file, there are several functions that are mandatory in order
-for your plugin to properly be detected, and to properly function.
-
-### plugin_PLUGINNAME_install
-
-This first function is the installation function that is run when a request is
-received to install your plugin.  There are no arguments passed to this
-function.
-
-You will need to replace PLUGINNAME with the exact folder name (including case
-sensitivity).  Below is an example of this function.  We will discuss the
-register_hook function later in this document.
-
-```php
-function plugin_PLUGINNAME_install () {
-     api_plugin_register_hook('PLUGINNAME', 'top_header_tabs', 'PLUGINNAME_show_tab', 'setup.php');
-}
-```
-
-### plugin_PLUGINNAME_uninstall
-
-The next function is the uninstall function.  This is a function that is called
-when someone requests to uninstall your plugin.  You can use this to clean up
-any extra data that is left by your plugin.  If you used the API function to
-install any tables, they will be cleaned up automatically.
+Cacti calls the version and installation functions by name. Replace
+`PLUGINNAME` in the headings below with the plugin's directory name.
 
 ### plugin_PLUGINNAME_version
 
-The next function is used for checking the version of your plugin, plus
-providing a little bit more information.
-
-Below is an example of this function.  The few extra things to return are the
-longname (aka Pretty Name that will be displayed), the author, website, etc...
-the `url` is a special url used to check for updates of your plugin to be
-compatible with the 'update' plugin.
+Return the metadata array from the `[info]` section. The installer reads
+`longname`, `author`, and `version` from this array.
 
 ```php
-function plugin_PLUGINNAME_version () {
-     global $config;
-     $info = parse_ini_file($config['base_path'] . '/plugins/PLUGINNAME/INFO', true);
+function plugin_example_version() {
+    $info = parse_ini_file(__DIR__ . '/INFO', true, INI_SCANNER_RAW);
 
-     return $info['info'];
+    return $info['info'];
 }
 ```
+
+### plugin_PLUGINNAME_install
+
+Register hooks and realms here. If the plugin needs database tables, create
+them with Cacti's plugin database helpers. Make installation safe to retry.
+A successful install callback can return without a value. On the current
+branch, returning `false` or throwing an exception signals installation
+failure.
+
+```php
+function plugin_example_install() {
+    api_plugin_register_hook('example', 'top_graph_header_tabs', 'example_show_tab', 'setup.php');
+    api_plugin_register_realm('example', 'example.php', 'View Example', true);
+}
+```
+
+The downloadable example supplies `example_show_tab()` and the authenticated
+page `example.php`. Install and enable the plugin to make its tab available to
+users with the **View Example** realm.
+
+On the development branch, the enabled plugin shows **Installed/Active**.
+
+![Enabled example](images/plugin-example-management.png)
+
+## Optional functions
 
 ### plugin_PLUGINNAME_check_config
 
-The last mandatory function is used for determining whether your plugin is
-ready to be enabled after being installed.
+Define this callback if the plugin needs settings before it can run. Return
+`true` when it is ready and `false` when an administrator still needs to
+configure it. Cacti treats an absent callback as ready. An empty callback
+returns `null` and prevents the plugin from passing the check.
 
-When a plugin is installed, it starts in a disabled state.  Only a few of the
-necessary hooks for the plugin are enabled.  These are the config_settings,
-config_arrays and config_form hooks.  Anything that uses those hooks will still
-be available
-while the plugin is disabled.  This allows a user to modify any necessary
-settings for the plugin before the plugin is actually enabled and goes live.
-You can then use this check_config function to determine whether everything is
-correctly set up, before you allow the plugin to be enabled.  From this
-function, you will simply need to return TRUE if everything checks out, or
-return FALSE if something else needs to be set up.
+### plugin_PLUGINNAME_uninstall
 
-```php
-function plugin_PLUGINNAME_check_config () {
-     if (read_config_option('PLUGINNAME_SETTING') != '') {
-          return true;
-     }
+Use this callback for plugin-specific cleanup. Cacti also processes the schema
+changes it recorded through its plugin database API. Tell administrators which
+data uninstalling will remove and how to back it up.
 
-     return false;
-}
-```
+On the development branch, a plugin can also offer a separate **Remove Plugin
+Data** action. Define both `plugin_example_has_data()` and
+`plugin_example_remove_data()`. The former reports whether data exists. The
+latter performs the removal after the administrator selects the action.
 
-## Optional functions
-Some plugins delete all your data and settings when you uninstall them.
-However, some plugins preserve the data and can be used again in the future.
-The following 2 functions allow you to delete all data and settings without
-uninstalling the plugin or manually deleting them.
-If the plugin does not contain the function, the delete icon will not appear
-in the settings (console -> configuration -> plugins).
-These functions are used in version 1.3 and higher.
+### Registering Hooks
 
-```php
-function plugin_PLUGINNAME_has_data() {
-    return true;
-}
+The arguments to `api_plugin_register_hook()` identify the plugin, hook,
+callback, and callback file relative to the plugin directory. Cacti loads
+that file when it invokes the callback. Use the hook name and argument list
+from the [Hook API Reference](Plugin-Hook-API-Ref.md) and its core call site.
 
-function plugin_PLUGINNAME_remove_data() {
-    return false;
-}
-```
+The optional fifth argument enables a hook at registration. Cacti registers
+`config_arrays`, `config_form`, and `config_settings` as enabled by default
+so administrators can configure the plugin before enabling it.
 
-#### Registering Hooks
+### Registering Realms
 
-The way that your plugin is able to interact within Cacti is via the many hooks
-that are placed into the interface.  As Cacti processes the various visual
-pages and backend functions, it will call specific hook functions which passes
-control over to any plugins that might want to interact with that aspect of
-Cacti.  In order to utilize these hooks, your plugin must register for each
-hook that you require inside our installation function.  This is done via a
-simple API function.
+Pass the plugin name, page filename, and permission label to
+`api_plugin_register_realm()`. A comma-separated filename list can share one
+realm. The fourth argument controls whether the administrator receives the
+realm at registration. Grant access to other users or groups explicitly.
 
-```php
-api_plugin_register_hook('PLUGINNAME', 'HOOKNAME', 'CALLBACKFUNCTION', 'FILENAME', $enable);
-```
-
-Name | Description
---- | ---
-PLUGINNAME | The name of your plugin
-HOOKNAME | The name of the hook you want to register
-CALLBACKFUNCTION | The name of your function to call when the hook is triggered.
-FILENAME | The name of the file which contains the above function (path relative to your plugin directory)
-$enable | Optional boolean, default `false`.  When `true`, the hook is registered as enabled even while the plugin itself is disabled.
-
-Taking our above example, if you wanted to display a new tab at the top of
-Cacti's Console, your setup.php file may look like this.
-
-```php
-function plugin_PLUGINNAME_install () {
-     api_plugin_register_hook('PLUGINNAME', 'top_header_tabs', 'PLUGINNAME_show_tab', 'setup.php');
-}
-
-function PLUGINNAME_show_tab () {
-     global $config;
-     print '<a href="' . $config['url_path'] . 'plugins/PLUGINNAME/PLUGINNAME.php"><img src="' . $config['url_path'] . 'plugins/PLUGINNAME/images/tab.gif" align="absmiddle" border="0"></a>';
-}
-```
-
-Here you can find a full listing of the available hooks
-
-[Hook Api Reference](Plugin-Hook-API-Ref.md)
-
-#### Registering Realms
-
-Cacti allows you to restrict access to various portions of Cacti by utilizing
-Realm Permissions.  Creating a new realm will add a checkbox to the User
-Permissions form for the page you desire to restrict access to.  You can create
-1 realm that permits access to multiple pages, or use multiple realms for
-different functional duties (ex: separating out the viewing and the
-configuration sections of your plugin).
-
-We need to make this API call in the same function where we registered hooks.
-Either of the API calls can come first (there is no order necessary).
-
-```php
-api_plugin_register_realm('PLUGINNAME', 'FILENAMETORESTRICT', 'DISPLAYTEXT', 1);
-```
-
-Name | Description
---- | ---
-PLUGINNAME | Your plugin's name
-FILENAMETORESTRICT | the filename (relative to your plugin directory) to restrict access to, you can separate multiple with a comma
-DISPLAYTEXT | This is the text that will display on the User Permissions form for this Realm
-1 or 0 (true or false) | This tells it whether to automatically grant permission to the 'admin' user account (true)
-
-So to follow our example, your install function would look like this
-
-```php
-function plugin_PLUGINNAME_install () {
-     api_plugin_register_hook('PLUGINNAME', 'top_header_tabs', 'PLUGINNAME_show_tab', 'setup.php');
-     api_plugin_register_realm('PLUGINNAME', 'PLUGINNAME.php', 'View PLUGINNAME', 1);
-}
-```
+Load Cacti's authentication bootstrap on the plugin page. When drawing its
+tab, check `api_plugin_user_realm_auth('example.php')`. Test the page with
+an account that has the realm and one that lacks it.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group
