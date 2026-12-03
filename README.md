@@ -101,6 +101,13 @@ need a particular option, command, variable, or graph expression. Check
 
 - **[Use and develop plugins](Manual-Index.md#plugins)**: Install extensions or
   find plugin guidelines, hooks, and references.
+- [Build a filterable plugin page](Plugin-Filterable-Page.md)
+- [Upgrade a plugin with existing data](Plugin-Schema-Upgrades.md)
+- [Test a plugin through the browser](Plugin-Browser-Testing.md)
+- [Handle poller output on a remote collector](Plugin-Remote-Collection.md)
+- [Send notifications and add plugin channels][notify]
+
+[notify]: https://github.com/Cacti/cacti/blob/develop/docs/notification-api.md
 
 <a id="contributing"></a>
 
