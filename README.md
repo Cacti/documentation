@@ -151,6 +151,7 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
 - [Hospital IT infrastructure](Hospital-Deployment.md)
 - [Higher education and campus networks](Campus-Deployment.md)
 - [Manufacturing plants](Manufacturing-Deployment.md)
+- [Retail stores and logistics sites](Retail-Logistics-Deployment.md)
 
 ### Operating Cacti
 
