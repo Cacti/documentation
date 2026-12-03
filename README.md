@@ -365,6 +365,8 @@ the maintained Enterprise Linux instructions.
 
 5. [Hook API Reference](Plugin-Hook-API-Ref.md)
 
+6. [Development and Testing](Development-and-Testing.md)
+
 ### Plugins
 
 1. [Supported Plugins](supported-plugins.md)

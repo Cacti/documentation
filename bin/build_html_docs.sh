@@ -72,6 +72,10 @@ then
 	exit 1
 fi
 
+# Keep the downloadable plugin alongside its guide in the offline manual.
+mkdir -p "${BASE_PATH}/${ODIR}/resources" || exit 1
+cp "${BASE_PATH}/resources/example.tgz" "${BASE_PATH}/${ODIR}/resources/" || exit 1
+
 # copy css resourse
 echo "Copying css..."
 
