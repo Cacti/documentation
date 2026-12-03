@@ -1,82 +1,60 @@
 # Development and Testing
 
-Use the contribution instructions in the branch and repository you change.
-Application code belongs in Cacti, manual content in this documentation
-repository, and plugin behavior in the relevant plugin repository.
-
 ## Choose the Source and Version
 
-Start with [Contributing](Contributing.md) and the target branch's
-[application contributor guide][contributing]. Read the supported PHP and Node
-versions and install dependencies from their committed lockfiles. Maintenance
-branches can use a different toolchain from `develop`.
-
-Follow the applicable [development standards][standards]
-and [security guidance](Standards-Security.md). Keep a fix focused on its
-reported behavior and preserve the target branch's compatibility.
+Use the branch you intend to change in the application, plugin, and manual
+repositories. This chapter describes Cacti's 1.3 development branch.
+Read its [Composer requirements][composer] before setting up PHP. For a
+plugin, check the supported Cacti versions and dependencies in its `INFO`.
 
 ## Theme and Plugin Checks
 
-The workflow described below was proposed in
-[Cacti pull request 8522][theme-pr], which was closed without merging.
-It is not an available upstream workflow. The pinned
-[validation guides][guides] preserve reproduction commands, fixture revisions,
-and per-theme screenshots for that proposal. Check your target branch for
-the workflows and commands it currently supports.
+Use Node 22 and the locked dependencies in `tests/e2e`. From a full Git
+checkout of Cacti, run the two core Chromium suites:
 
-The proposal's browser component suites cover core theme rendering, seven
-standalone Cacti plugins, and the available RTM plugin surfaces across eleven
-core themes
-and both Midwinter palettes. Fixtures use synthetic monitoring values and real
-stylesheets. They do not exercise plugin authentication, backend requests,
-pollers, schedulers, or live license servers.
+```console
+cd tests/e2e
+npm ci --ignore-scripts
+npx --no-install playwright install chromium
+CACTI_THEME_COVERAGE=1 npx --no-install playwright test \
+  tests/develop-theme-correctness.spec.ts tests/develop-theme-cleanup.spec.ts \
+  --project=chromium
+```
 
-RTM source inventory checks account for all eighteen plugin directories.
-Project Mapping contains demo setup files rather than an installable UI.
-FusionCharts and its theme scripts are absent from the public RTM source, so
-chart rendering and tooltips require the matching runtime assets.
+For plugin styling, the workflow checks out the pinned revisions of Thold,
+MacTrack, Syslog, Alarm Manager, HMIB, Flowview, and Monitor into
+`.theme-plugins/<name>` at the root of the Cacti checkout. With those fixtures
+in place, run the following from `tests/e2e`.
+
+```console
+npx --no-install playwright test tests/develop-plugin-theme-compatibility.spec.ts \
+  --project=chromium --output plugin-compat-results
+```
+
+The tests render components with fixture data and plugin stylesheets. Exercise
+installation, permissions, and data collection separately when changing those
+behaviors.
 
 ## Read Actions Results
 
-The proposed theme workflow separates core rendering, each standalone plugin,
-and RTM into named jobs. The aggregate **Theme validation** check requires
-every job to succeed. It runs for pull requests, merge-queue checks,
-development pushes,
-and manual runs in repositories that adopt the workflow.
+Open **Actions > Develop theme correctness** and select the **chromium** job.
+The job runs on development pushes and qualifying pull requests. On pull
+requests, it also checks coverage of changed CSS lines. Download the
+**theme-coverage** artifact for core and plugin browser results. Check the
+failed step before interpreting an empty or partial artifact.
 
-Open a job's summary to see actual pass, fail, flaky, and skipped counts.
-Download its artifact for the HTML report, JSON and JUnit results, populated
-screenshots, contrast comparisons, fixture provenance, and available CSS
-coverage. Failed tests retain traces, screenshots, and videos. Artifacts are
-named per suite or plugin and run attempt and are retained for fourteen days.
-
-The core gate requires 100% coverage of changed executable CSS lines on PR
-and merge-queue runs. That is not whole-project or branch coverage. Existing
-plugin palette deficits remain recorded against a pinned baseline; a passing
-comparison does not certify every pre-existing color as accessible.
-
-Use the [Actions guide][ci] for local commands, artifact downloads,
-reruns, and failure diagnosis. Commit a small reviewed set of screenshots with
-the relevant guide; expiring run artifacts should not be README image URLs.
+The [workflow definition][workflow] lists its triggers, dependencies, and
+exact commands.
 
 ## Documentation Checks
 
-Follow [Documentation Standards](Standards-Documentation.md#validate-changes).
-New guides belong in the [complete manual index](Manual-Index.md), with their
-entry points linked from the [documentation homepage](README.md).
+Run the spelling, Markdown, and navigation checks from the documentation
+checkout. Render the manual before submitting changes to examples, links, or
+screenshots. See [Documentation Standards](Standards-Documentation.md).
 
-Check Markdown style, spelling, navigation targets, image paths, and heading
-fragments. Preserve public page names and existing fragment links when
-reorganizing a page. Generated manuals must follow the same chapter order and
-record their source revision and checksums in the
-[download manifest](https://github.com/Cacti/documentation/releases/download/manuals-develop/cacti-manual-manifest.json).
-
-[standards]: Manual-Index.md#development-standards
-[contributing]: https://github.com/Cacti/cacti/blob/develop/CONTRIBUTING.md
-[theme-pr]: https://github.com/Cacti/cacti/pull/8522
-[guides]: https://github.com/Cacti/cacti/tree/35d036f/docs/validation
-[ci]:
-  <https://github.com/Cacti/cacti/blob/35d036f/docs/validation/github-actions.md>
+[composer]: https://github.com/Cacti/cacti/blob/develop/composer.json
+[workflow]:
+  <https://github.com/Cacti/cacti/blob/develop/.github/workflows/develop-theme-correctness.yml>
 
 ---
 
