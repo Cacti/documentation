@@ -52,10 +52,18 @@ example's Intropage panel, installed in Cacti 1.2.x and develop.
 - **Format numbers yourself.** A value shown as text, such as `'12.4 ms'`,
   is printed as given. Percentages are numbers from 0 to 100 and are
   clamped to that range.
-- **Unknown samples are safe.** RRD's `U`, an empty string, `NULL`, `NAN`
-  and `INF` never reach the markup as `nan`. A series skips them. A single
-  value is read as 0, or the part it would place is left out. Finite
-  values far apart, such as `-1e308` and `1e308`, still plot.
+- **Know how unknown values are drawn.** A trend series (sparkline,
+  multi-line and column charts) skips RRD's `U`, empty strings, `NULL`,
+  other non-numeric values, `NAN` and `INF`. Elsewhere `U`, empty strings,
+  `NULL` and other non-numeric values count as 0. A non-finite value
+  (`NAN` or `INF`) counts as 0 for a gauge, ring, bar or waffle, and leaves
+  its part out of a bullet or box plot. Coordinates never contain `nan`,
+  and finite values far apart, such as `-1e308` and `1e308`, still plot.
+- **Handle missing measurements yourself.** A value shown as text, such as
+  a statistic, a tile value or a distribution row's `display` text, is
+  printed as given. Pass text such as **No data** when there is no sample,
+  and pass `NAN` to a bullet or box plot for a part that should be left
+  out rather than drawn at 0.
 - **Name every chart.** Trend charts, the waffle and the mini bar take an
   accessible name. Make it say what is measured and over what period.
 - **Do not rely on colour.** Pair a coloured state with words, such as a
@@ -293,6 +301,8 @@ $scale_min = 0.0, $scale_max = 100.0)`
 
 A band from minimum to maximum with a marker at the average, on a scale
 you choose. Use the same unit and sampling window for all five numbers.
+A `NAN` minimum or maximum leaves the band out, and a `NAN` average leaves
+the marker out.
 
 ```php
 return card_bullet(18, 41, 77, __('CPU, last 24 hours', 'carddemo'), __('18 / 41 / 77%', 'carddemo'), 'up', 0, 100);
@@ -307,8 +317,9 @@ $severity = 'none', $scale_min = 0.0, $scale_max = 100.0)`
 
 The spread of many measurements: whiskers from minimum to maximum, a box
 from the first to the third quartile and a marker at the median. It shares
-the bullet's heading and scale. A part whose inputs are unknown is left
-out.
+the bullet's heading and scale. A part whose input is `NAN` or `INF` is
+left out. `U`, empty strings and `NULL` count as 0, so convert a missing
+quartile or median to `NAN` before the call rather than let it plot at 0.
 
 ```php
 // response time across 48 devices: minimum, quartiles, median and maximum
@@ -341,8 +352,10 @@ return card_sparkline([99.2, 99.6, 99.1, 98.4, 97.9, 99.0, 99.7, 99.8], __('Avai
 Several lines on one shared scale, such as inbound and outbound traffic.
 Each series is an array of `values` and an optional `label`, and takes the
 next series colour. Sample N of every series is drawn at the same
-position: an unknown sample leaves a gap without moving the samples after
-it. A series with fewer than two usable samples is left out.
+position. An unknown sample is skipped and the line joins the samples on
+either side of it, so the later samples keep their position but the line
+shows no break; say so in the card if missing periods matter. A series
+with fewer than two usable samples is left out.
 
 ```php
 // 'U' is an unknown RRD sample: that hour is skipped, the later ones stay in place
