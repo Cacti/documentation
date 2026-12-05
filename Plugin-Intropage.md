@@ -225,7 +225,11 @@ Other plugins can publish panels from their own directory by calling
 `intropage_register_panel()`. Guard the call with
 `function_exists('intropage_register_panel')` so the plugin works when Intropage
 is absent. The older `intropage_add_panel()` and `intropage_remove_panel()`
-functions only write a warning to the Cacti log.
+functions only write a warning to the Cacti log. The
+[Card API Developer Guide](Card-API.md#publish-a-card-in-intropage) walks
+through a registration, and the
+[Card API Chart Reference](Card-API-Charts.md#show-charts-in-an-intropage-panel)
+shows a panel body built from Cacti's chart helpers.
 
 ## How It Collects Data
 
