@@ -394,13 +394,15 @@ the maintained Enterprise Linux instructions.
 
 7. [Card API Developer Guide](Card-API.md)
 
-8. [Build a Filterable Plugin Page](Plugin-Filterable-Page.md)
+8. [Card API Chart Reference](Card-API-Charts.md)
 
-9. [Upgrade a Plugin with Existing Data](Plugin-Schema-Upgrades.md)
+9. [Build a Filterable Plugin Page](Plugin-Filterable-Page.md)
 
-10. [Test a Plugin through the Browser](Plugin-Browser-Testing.md)
+10. [Upgrade a Plugin with Existing Data](Plugin-Schema-Upgrades.md)
 
-11. [Remote collector plugin output](Plugin-Remote-Collection.md)
+11. [Test a Plugin through the Browser](Plugin-Browser-Testing.md)
+
+12. [Remote collector plugin output](Plugin-Remote-Collection.md)
 
 ### Plugins
 

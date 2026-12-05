@@ -158,6 +158,13 @@ dashboard. Panels can be moved by drag and drop; the toolbar icon
 **Disable panel move/enable copy text from panel** turns this off so text
 can be copied from a panel.
 
+Other plugins can publish their own panels through Intropage's
+registration API. The
+[Card API Developer Guide](Card-API.md#publish-a-card-in-intropage) walks
+through a registration, and the
+[Card API Chart Reference](Card-API-Charts.md#show-charts-in-an-intropage-panel)
+shows a panel body built from Cacti's chart helpers.
+
 ### Adding a Cacti Graph to a dashboard
 
 1. Open **Graphs** and find the graph.
