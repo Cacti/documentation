@@ -50,8 +50,10 @@ example's Intropage panel, installed in Cacti 1.2.x and develop.
   `title` and `aria-label` with `html_escape_attr()`. Translate labels
   with `__()` before passing them.
 - **Format numbers yourself.** A value shown as text, such as `'12.4 ms'`,
-  is printed as given. Percentages are numbers from 0 to 100 and are
-  clamped to that range.
+  is printed as given. A percentage that fills a chart (gauge, ring, bar,
+  mini bar, waffle, segment) is a number from 0 to 100 and is clamped to
+  that range. The statistic's `$delta` is different: a signed percentage
+  change, such as `-3` or `150`, shown as given to one decimal place.
 - **Know how unknown values are drawn.** A trend series (sparkline,
   multi-line and column charts) skips RRD's `U`, empty strings, `NULL`,
   other non-numeric values, `NAN` and `INF`. Elsewhere `U`, empty strings,
