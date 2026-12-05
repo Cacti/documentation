@@ -21,6 +21,7 @@ which card helpers your installed build provides before using the example.
 | Use case | What to load or supply |
 | --- | --- |
 | Show a gauge, bar, or statistic in an existing Cacti page | Call a PHP widget helper and print its return value. |
+| Choose among all sixteen chart types | See the [Card API Chart Reference](Card-API-Charts.md). |
 | Lay out several cards | Render a `.ccGrid` with one direct `.ccCard` child per card. |
 | Enable card controls | Call `CactiCards.init(grid, adapter)` after inserting the grid. |
 | Save a layout or load fresh data | Implement the corresponding adapter callbacks in the plugin. |
@@ -237,7 +238,10 @@ With the example and Intropage enabled, run this from the Cacti root:
 php plugins/carddemo/register-panel.php
 ```
 
-Expect **Registered carddemo_capacity.** In **Console > Intropage > Panel
+Expect **Registered carddemo_capacity.** and **Registered
+carddemo_traffic.** The second panel combines several charts; see
+[Show charts in an Intropage panel][charts-panel].
+In **Console > Intropage > Panel
 Library**, look for the source **Carddemo**. Open the Intropage dashboard
 as a user with access to the panel. In the **Panels ...** menu select
 **Carddemo - Worker capacity**. The gauge displays **72%**. The panel can
@@ -340,9 +344,13 @@ it already shows what you need.
 
 ## Choose a widget
 
-All five helpers return a string. Pass plain text labels, including translated
-labels, and print the returned HTML once. The helpers escape their labels.
-Give each measurement a unit or a denominator that the reader can interpret.
+The example uses the five helpers below. Core has sixteen chart helpers in
+all, including a progress ring, donut, waffle, box plot, column chart and
+multi-line trend; the [Card API Chart Reference](Card-API-Charts.md) shows
+each one with an example. Every helper returns a string. Pass plain text
+labels, including translated labels, and print the returned HTML once.
+The helpers escape their labels. Give each measurement a unit or a
+denominator that the reader can interpret.
 
 | Helper and arguments, in order | What the reader sees |
 | --- | --- |
@@ -357,8 +365,9 @@ The helper clamps individual percentages to the range 0–100 and leaves
 their relative totals to the caller. For a bullet, supply an increasing
 scale and measurements from the same sampling window. Handle missing
 measurements and a zero denominator before calling a helper. Display
-**No data** when the source has no sample. The stable and development
-implementations differ in how they handle non-finite numeric inputs.
+**No data** when the source has no sample. Both branches handle unknown
+and non-finite inputs the same way; see
+[Rules that apply to every chart][charts-rules].
 
 `card_severity($value)` normalizes a widget severity. The aliases `up` and
 `good` select green by default. `warn`, `warning`, and `recovering` select
@@ -480,6 +489,8 @@ with different permissions.
 - [Controller regression tests][tests]
 
 [ip-shot]: images/card-api-intropage.png
+[charts-panel]: Card-API-Charts.md#show-charts-in-an-intropage-panel
+[charts-rules]: Card-API-Charts.md#rules-that-apply-to-every-chart
 [ip-api]:
   <https://github.com/Cacti/plugin_intropage/blob/8b22359a101374741699b5dba1e154d553a9ff6c/includes/registration.php>
 [apc-host]:
