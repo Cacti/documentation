@@ -254,6 +254,13 @@ same `Allow` or `Deny` Default Policy with exceptions, on the **Tree Perms**
 tab. A Tree is available when the **User's** own Tree policy or the Tree policy
 of any enabled **User Group** grants it. Disabled Trees are never shown.
 
+Tree exceptions of **User Groups** are applied when Cacti lists the Trees an
+account may browse, but on current releases not consistently when a Tree is
+opened by a direct link: a Tree that a group exception hides from the list can
+still be opened that way. Do not rely on a group Tree exception alone to keep a
+Tree private. Set the Tree policies of the **User** and their groups to `Deny`
+and grant only the Trees that should be visible.
+
 A Tree is a container, not a permission on its contents. While browsing a Tree,
 an account sees only the Graphs and Devices its graph permissions allow, and
 branches with nothing visible in them are hidden.
@@ -378,9 +385,15 @@ follows later changes to those groups.
 Cacti remembers an account's realms, Tree access and whether it has full Graph
 access for the rest of its session. When an administrator changes a **User**,
 or a **User Group** that the **User** belongs to, Cacti marks that **User's**
-permissions as changed. On the **User's** next page request, Cacti reloads
-their permissions and refreshes the page. Their **Keep me signed in** tokens
-are also revoked, so they must sign in again once the current session ends.
+permissions as changed, and on the **User's** next page request it reloads
+their permissions and refreshes the page.
+
+Changes to a **User's** realms, policies, exceptions or **User Group**
+memberships, and changes to a **User Group** they belong to, also revoke their
+**Keep me signed in** tokens, so they must sign in again once the current
+session ends. Saving the **General** tab of a **User** revokes those tokens
+only when it changes the password, requires a password change at next login, or
+disables the account.
 
 After any change, check the result on the **Graph Perms** tab, or sign in as
 the affected account in a new browser session. Test both an object that should

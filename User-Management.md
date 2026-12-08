@@ -252,7 +252,9 @@ defaults from the `General` **User Management** tab. This is important for the
 Cacti remembers a **User's** realms, Tree access and related permission results
 for the rest of their session. When an administrator changes a **User**, or a
 **User Group** they belong to, Cacti reloads that **User's** permissions on
-their next page request and revokes their **Keep me signed in** tokens. See
+their next page request. Permission and membership changes also revoke their
+**Keep me signed in** tokens; saving only the **General** tab does so only for
+a password change or a disabled account. See
 [Permission Model](Permission-Model.md#when-permission-changes-take-effect).
 After changing access, check the **Graph Perms** tab or sign in as the affected
 account in a new session, and test both allowed and denied objects.
