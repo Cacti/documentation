@@ -127,6 +127,10 @@ need Console Access and any additional realms that you see fit.
 
 ## Graph Permissions
 
+For how realms, graph permissions, viewing rights, settings and Login Options
+combine across a **User** and their **User Groups**, see
+[Permission Model](Permission-Model.md).
+
 **Graph Permissions** control which graphs a user is allowed to view. However,
 in general, these permissions do not apply to editing graphs. You can edit a
 **User's** **Graph Permissions** either by assigning that **User** to one to many
@@ -224,10 +228,16 @@ defaults from the `General` **User Management** tab. This is important for the
 
 ## Caching of Permissions
 
-Cacti caches permission results to reduce repeated work. After changing user or
-group access, test the effective permissions with the affected account in a new
-session. Include both allowed and denied objects in that check; do not infer
-access solely from a management-page checkbox or a previously loaded page.
+Cacti remembers a **User's** realms, Tree access and related permission results
+for the rest of their session. When an administrator changes a **User**, or a
+**User Group** they belong to, Cacti reloads that **User's** permissions on
+their next page request. Permission and membership changes also revoke their
+**Keep me signed in** tokens; saving only the **General** tab does so only when
+it changes the password, requires a password change at next login, or
+disables the account. See
+[Permission Model](Permission-Model.md#when-permission-changes-take-effect).
+After changing access, check the **Graph Perms** tab or sign in as the affected
+account in a new session, and test both allowed and denied objects.
 
 ## Creating a New User
 

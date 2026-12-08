@@ -184,7 +184,7 @@ Those settings include:
 - **Graph Permission Method** - The development branch offers Permissive,
   Restrictive, Device Based, and Graph Template Based policies. These combine
   direct graph access with device and template policies in different ways.
-  See [User Management](User-Management.md#graph-permissions) and verify the
+  See [Permission Model](Permission-Model.md#graph-permission-method) and verify the
   affected user's effective permissions before changing the global method.
 
 - **Graph/Data Source Creation Method** - If you wish to only create **Graphs**

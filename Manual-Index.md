@@ -91,6 +91,7 @@ Organize monitoring, automate discovery, manage access, and create reports.
 - [Automation SNMP Options](SNMP-Options.md)
 - [User Management](User-Management.md)
 - [User Group Management](User-Group-Management.md)
+- [Permission Model](Permission-Model.md)
 - [User Profile](User-Profile.md)
 - [Login Providers](Login-Providers.md)
 - [User Domains (1.2)](User-Domains.md)
