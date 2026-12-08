@@ -370,10 +370,14 @@ Authentication** names three accounts with particular roles:
 - **Primary Admin** - receives Cacti's system notification emails. It is an
   ordinary account for permission purposes and has exactly the realms it is
   granted.
-- **Guest User** - the account used to show Graphs to people who have not
-  signed in. Unauthenticated visitors get that account's realms, graph and tree
-  permissions and settings, and only on the Graph viewing pages. Leave it set
-  to `No User` to require everyone to sign in.
+- **Guest User** - the account used for people who have not signed in. Pages
+  that allow the guest account give unauthenticated visitors that account's
+  realms, graph and tree permissions and settings. Those pages are the Graph
+  viewing pages, including realtime, image and export, the log viewers, User
+  Profile, Help and External Links. The guest account's realms still decide
+  which of them a visitor may open, so grant it only the realms it needs,
+  usually **View Graphs**. Leave it set to `No User` to require everyone to
+  sign in.
 - **User Template** - the account copied to create a new **User** the first
   time someone signs in through an external authentication source. Each [User
   Domain](User-Domains.md) can name its own template account. The copy receives
