@@ -254,12 +254,12 @@ same `Allow` or `Deny` Default Policy with exceptions, on the **Tree Perms**
 tab. A Tree is available when the **User's** own Tree policy or the Tree policy
 of any enabled **User Group** grants it. Disabled Trees are never shown.
 
-Tree exceptions of **User Groups** are applied when Cacti lists the Trees an
-account may browse, but on current releases not consistently when a Tree is
-opened by a direct link: a Tree that a group exception hides from the list can
-still be opened that way. Do not rely on a group Tree exception alone to keep a
-Tree private. Set the Tree policies of the **User** and their groups to `Deny`
-and grant only the Trees that should be visible.
+On current releases, opening a Tree by a direct link does not reliably follow
+the Tree permissions of **User Groups**. A Tree that a group exception hides
+from the list can still be opened that way, and a group exception for another
+kind of object with the same id can also allow it. Do not rely on Tree
+permissions to keep a Tree private. The graph permissions still decide which
+Graphs and Devices any Tree shows.
 
 A Tree is a container, not a permission on its contents. While browsing a Tree,
 an account sees only the Graphs and Devices its graph permissions allow, and
