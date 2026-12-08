@@ -231,8 +231,10 @@ the selected method uses: Device and Graph Template for **Permissive** and
 **Restrictive**, Device for **Device Based**, and Graph Template for **Graph
 Template Based**. Then add exceptions for what the group should grant.
 
-Cacti's own background processes and command line tools act on behalf of the
-system rather than a person, and are not limited by graph permissions.
+Background processes such as the poller, and the command line tools, act on
+behalf of the system and are not limited by graph permissions. Scheduled
+reports are the exception: a report includes only the Graphs, Devices and Trees
+that its owner may see.
 
 ### Effective permissions
 
