@@ -137,7 +137,9 @@ Those settings include:
   Based** means that if you have access to the **Device**, you get access to its
   **Graphs**.  **Graph Template Based** means that if you have access to the
   **Graph Template**, you get access to all **Device Graphs** of that
-  **Graph Template**.
+  **Graph Template**.  See
+  [Permission Model](Permission-Model.md#graph-permission-method) for how
+  these methods combine **User** and **User Group** permissions.
 
 - **Graph/Data Source Creation Method** - If you wish to only create **Graphs**
   from **Graph Templates** choose the **Simple** method.  The **Advanced**
