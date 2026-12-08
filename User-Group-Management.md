@@ -11,6 +11,13 @@ permission, and then the resulting permission is the most permissive.
 So, if a User does not have a permission, but the User Group that they
 belong to does, the user then gains the permission.
 
+User Group permissions add to the permissions of each member; a group cannot
+take away access that a member already has. A disabled User Group grants
+nothing. For viewing rights, custom User Settings and Login Options, a group
+can either defer to the member's own setting or override it. See
+[Permission Model](Permission-Model.md) for the full rules, including how the
+four Graph Permission Methods evaluate group policies.
+
 There are other types of settings that the User Group can own the
 permission as well.  There are only a few of these permissions, however.
 
