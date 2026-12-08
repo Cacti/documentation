@@ -318,9 +318,11 @@ the maintained Enterprise Linux instructions.
 
     10.2. [User Groups](User-Group-Management.md)
 
-    10.3. [User Domains](User-Domains.md)
+    10.3. [Permission Model](Permission-Model.md)
 
-    10.4. [User Profile](User-Profile.md)
+    10.4. [User Domains](User-Domains.md)
+
+    10.5. [User Profile](User-Profile.md)
 
 11. [Configuration - Plugins](Plugins.md)
 
