@@ -322,8 +322,13 @@ the **User** and on every group they belong to.
 
 Use the first approach to let people tailor their own view. Use the second to
 give everyone in a group the same view, for example a shared wall display or a
-team that should always land on the same Tree. Define each setting on only one
-of a **User's** groups, so that it is clear which value applies.
+team that should always land on the same Tree.
+
+Saving the **User Settings** tab of a **User Group** stores a value for every
+setting on the tab, not only the ones that were changed. When a member belongs
+to more than one enabled group whose **User Settings** tab has been saved, the
+group with the lowest id therefore supplies every value. Give such members only
+one group with saved **User Settings**.
 
 Cacti releases before pull requests
 [#9416](https://github.com/Cacti/cacti/pull/9416) (1.2.x) and
