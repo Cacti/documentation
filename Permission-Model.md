@@ -242,10 +242,10 @@ that its owner may see.
 ### Effective permissions
 
 The **Graph Perms** tab of a **User** shows every Graph with its effective
-result, `Granted` or `Restricted`. Hover over the result to see which **User**
-or **User Group** policy granted or restricted it. Use this view to check a
-change before telling the **User** about it. The **User Group** tab shows the
-same view for that group's policy alone.
+result, `Access Granted` or `Access Restricted`. Hover over the result to see
+which **User** or **User Group** policy granted or restricted it. Use this view
+to check a change before telling the **User** about it. The **User Group** tab
+shows the same view for that group's policy alone.
 
 Graph permissions also decide which **Devices** and **Graph Templates** an
 account sees in Graph view lists and filters. An account sees a Device or Graph
@@ -299,16 +299,19 @@ page, time span, theme and language. They do not grant access to anything.
 
 ### Who may keep custom settings
 
-On a **User**, the **Allow this User to Keep Custom Graph Settings** option
-controls whether that **User** may change their own User Settings from **User
-Profile**. On a **User Group**, the matching option is **Allow Users of this
-Group to keep custom User Settings**.
+On a **User**, the **Maintain Custom Graph and User Settings** option controls
+whether that **User** may change their own User Settings from **User Profile**.
+On a **User Group**, the matching option is **Allow Users of this Group to keep
+custom User Settings**.
 
 A **User** may keep custom settings when the option is checked on their own
 account or on any enabled **User Group** they belong to. This option can only
 grant. A group with the option unchecked defers to the **User** and the other
 groups. To stop a **User** from keeping custom settings, clear the option on
 the **User** and on every group they belong to.
+
+A new **User Group** starts with this option checked, so the **User Settings**
+tab of a new group applies to nobody until the option is cleared on the group.
 
 ### Which values apply
 
@@ -357,6 +360,10 @@ the one with the highest value wins, so **Show the default Graph Screen** takes
 priority over **Show the Console**, which takes priority over the requested
 page. When every group defers, the **User's** own choice applies.
 
+A new **User Group** starts with **Show the Page that the User pointed their
+browser to** selected, not **Defer to the Users Setting**. Until the group is
+set to defer, it overrides the Login Option of each of its members.
+
 Cacti releases before pull requests
 [#9413](https://github.com/Cacti/cacti/pull/9413) (1.2.x),
 [#9414](https://github.com/Cacti/cacti/pull/9414) (1.2.31) and
@@ -379,8 +386,9 @@ Authentication** names three accounts with particular roles:
   viewing pages, including realtime, image and export, the log viewers, User
   Profile, Help, External Links and Reports. The guest account's realms still
   decide which of them a visitor may open, so grant it only the realms it
-  needs, usually **View Graphs**. Leave it set to `No User` to require everyone
-  to sign in.
+  needs, usually **View Graphs**. The guest account must be enabled; Cacti
+  does not use a disabled account for visitors who have not signed in. Leave it
+  set to `No User` to require everyone to sign in.
 - **User Template** - the account copied to create a new **User** the first
   time someone signs in through an external authentication source. Each [Login
   Provider](Login-Providers.md) can name its own template account. The copy
