@@ -296,6 +296,13 @@ give everyone in a group the same view, for example a shared wall display or a
 team that should always land on the same Tree. Define each setting on only one
 of a **User's** groups, so that it is clear which value applies.
 
+Cacti releases before pull requests
+[#9416](https://github.com/Cacti/cacti/pull/9416) (1.2.x) and
+[#9417](https://github.com/Cacti/cacti/pull/9417) (develop) save the values on
+the **User Settings** tab of a **User Group** but do not apply them. On those
+releases, members who may not keep custom settings use the values on the **User
+Settings** tab of their own account, and then the system defaults.
+
 An administrator can always edit a **User's** values on the **User Settings**
 tab of that **User**, whatever the custom-settings option says.
 
