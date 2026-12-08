@@ -57,8 +57,12 @@ Accounts that sign in through an external source can be created automatically
 on first sign-in by copying a template account. See [Special
 accounts](#special-accounts).
 
-To sign in at all, an account must be enabled, must not be locked, and must
-hold at least one realm, either directly or through an enabled **User Group**.
+To sign in at all, an account must be enabled and not locked. It must also hold
+at least one realm, either directly or through an enabled **User Group**, with
+one exception: when a **Guest User** is configured, an account without realms
+may sign in if its own **Tree**, **Graph List** or **Graph Preview** right is
+checked. This sign-in check is separate from the page check described below,
+which still needs the realm of each page.
 
 ## Realms and Roles
 
@@ -87,11 +91,15 @@ describes, and each realm can still be granted or removed on its own.
 | General Administration | Console Access (8), Sites/Devices/Data (3), Trees (4), Graphs (5), Automation (23), Spike Handling (1043) |
 | System Administration | Console Access (8), Settings/Utilities (15), Installation/Upgrades (26), Users/Groups (1), Log Administration (18), Reports Administration (21), Plugin Administration (101) |
 
-**Console Access** appears under several Roles because any console page needs
-it. A **User** who only needs to look at Graphs should have **View Graphs** and
-no **Console Access**. Some realms enable features rather than pages. For
-example, **Show Graph Action Icons** shows the extra icons beside each Graph,
-and **Realtime Graphs** allows the realtime view.
+**Console Access** (8) is the realm of the Console home page. It appears under
+several Roles because the people who use those Roles work in the Console. Cacti
+does not require it in addition to the realm of each Console page: an account
+that holds **Users/Groups**, for example, can open User Management directly
+without **Console Access**. A **User** who only needs to look at Graphs should
+therefore have **View Graphs** and none of the administrative realms, rather
+than merely lacking **Console Access**. Some realms enable features rather than
+pages. For example, **Show Graph Action Icons** shows the extra icons beside
+each Graph, and **Realtime Graphs** allows the realtime view.
 
 **Users/Groups** (1) lets an account edit every **User** and **User Group**,
 including its own permissions. Grant it only to administrators.
@@ -125,16 +133,19 @@ A **User** and each **User Group** have a **Default Policy** of `Allow` or
 Templates** and **Trees**. The policy is set at the top of the matching tab:
 **Graph Perms**, **Device Perms**, **Template Perms** or **Tree Perms**.
 
-The objects listed on a tab are exceptions to that policy:
+Each tab shows every object, not only the exceptions. An exception is an object
+that an administrator has saved with **Revoke Access** under `Allow`, or with
+**Grant Access** under `Deny`; the opposite action removes it. Only exceptions
+change the result, and any other object on the tab follows the Default Policy:
 
-| Default Policy | Object not listed | Object listed |
+| Default Policy | Not an exception | Exception |
 | --- | --- | --- |
 | `Allow` | Granted | Denied |
 | `Deny` | Denied | Granted |
 
-For example, a Device policy of `Deny` with two Devices listed grants those two
-Devices and no others. A Device policy of `Allow` with two Devices listed
-grants every Device except those two.
+For example, a Device policy of `Deny` with two Device exceptions grants those
+two Devices and no others. A Device policy of `Allow` with two Device
+exceptions grants every Device except those two.
 
 ### Graph Permission Method
 
@@ -155,8 +166,8 @@ A direct grant on the **Graph** always applies, whichever method is chosen.
   and access to a Graph Template shows that template's Graphs on every Device.
   Because one grant opens a whole class of Graphs, a `Default Policy` of
   `Allow` on any one object type shows almost every Graph. To limit access
-  under this method, set all three policies to `Deny` and list what should be
-  granted.
+  under this method, set all three policies to `Deny` and add exceptions for
+  what should be granted.
 - **Restrictive** needs either the Graph itself, or both its Device and its
   Graph Template. Use it to show, for example, only the traffic Graphs of only
   the routers a team owns.
@@ -182,7 +193,7 @@ Group**. A Device granted by one group and a Graph Template granted by another
 do not combine.
 
 The following example uses the **Restrictive** method. Every policy is `Deny`,
-so only listed objects are granted.
+so only exceptions are granted.
 
 | Policy holder | Devices granted | Graph Templates granted |
 | --- | --- | --- |
@@ -204,18 +215,24 @@ Graph on any Device.
 ### A Graph policy of Allow
 
 The Graph check is part of every method, so a Graph policy of `Allow` grants
-every Graph that is not listed as an exception, whatever the Device and Graph
-Template policies say. Device and Graph Template permissions can only narrow
-access for a **User** or **User Group** whose Graph policy is `Deny`.
+every Graph that is not an exception, whatever the Device and Graph Template
+policies say. Device and Graph Template permissions never take access away.
+They only decide the Graphs that the Graph check does not grant: the exceptions
+under a Graph policy of `Allow`, and every other Graph under `Deny`. For
+example, under **Device Based**, a Graph that is an exception to a Graph policy
+of `Allow` is still visible when its Device is granted.
 
-When a **User's** own Graph policy is `Allow` and no Graphs are listed, Cacti
-treats the account as having full Graph access and skips the permission checks
-altogether. This keeps Graph pages fast for accounts that may see everything.
+When a **User's** own Graph policy is `Allow` and it has no Graph exceptions,
+Cacti treats the account as having full Graph access and skips the permission
+checks altogether. This keeps Graph pages fast for accounts that may see
+everything.
 
 New **Users** and new **User Groups** start with every Default Policy set to
-`Allow`. Adding a **User** to a new **User Group** therefore shows them every
-Graph until the group's Graph policy is changed to `Deny`. Set the policies of
-a new group before adding members.
+`Allow`, so a new **User Group** grants every Graph under every method. Before
+adding members, set to `Deny` the group's Graph policy and the other policies
+the selected method uses: Device and Graph Template for **Permissive** and
+**Restrictive**, Device for **Device Based**, and Graph Template for **Graph
+Template Based**. Then add exceptions for what the group should grant.
 
 Cacti's own background processes and command line tools act on behalf of the
 system rather than a person, and are not limited by graph permissions.
@@ -385,8 +402,8 @@ When an account sees more or less than expected, check in this order:
 5. What is each Default Policy, on the **User** and on every group, and which
    objects are listed as exceptions?
 6. Is the Graph policy of the **User** or of any group `Allow`? If so, every
-   Graph not listed on that policy is visible, whatever the Device and Graph
-   Template policies say.
+   Graph that is not an exception to that policy is visible, whatever the
+   Device and Graph Template policies say.
 7. Under **Restrictive**, do the Device and Graph Template grants come from the
    same **User** or **User Group**?
 8. For views and settings, is any group set to **Restrict Access** or
