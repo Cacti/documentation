@@ -6,6 +6,83 @@ an account configured like the person who reported a display problem.
 
 ![Visual settings for the default theme](images/settings-visual-1.png)
 
+## Compare the themes
+
+Cacti 1.2.x ships with eight themes. The images below show the same
+Intropage dashboard for the `admin` account in each theme. They were taken
+on Cacti 1.2.32 in a 1600 pixel wide browser window, so you can compare
+colors, navigation and panel styling side by side. Panel values differ
+slightly because the images were taken a few minutes apart.
+
+| Theme | Background | Navigation |
+| ----- | ---------- | ---------- |
+| [Classic](#classic) | Light | Image tabs and breadcrumbs |
+| [Modern](#modern) | Light | Text tabs and breadcrumbs |
+| [Dark](#dark) | Dark | Text tabs and breadcrumbs |
+| [Paper-plane](#paper-plane) | Dark | Menu bar with user menu |
+| [Paw](#paw) | Light | Menu bar with user menu |
+| [Sunrise](#sunrise) | Dark with a background image | Menu bar with user menu |
+| [Deepness](#deepness) | Dark navy | Menu bar with user menu |
+| [Midwinter](#midwinter) | Light or dark, follows the system by default | Icon sidebar and breadcrumbs |
+
+The **Graphs** page layout also depends on the theme. See
+[Viewing Graphs](Viewing-Graphs.md).
+
+### Classic
+
+![Intropage dashboard in the Classic theme](images/theme-classic.png)
+
+### Modern
+
+![Intropage dashboard in the Modern theme](images/theme-modern.png)
+
+### Dark
+
+![Intropage dashboard in the Dark theme](images/theme-dark.png)
+
+### Paper-plane
+
+![Intropage dashboard in the Paper-plane theme](images/theme-paper-plane.png)
+
+### Paw
+
+![Intropage dashboard in the Paw theme](images/theme-paw.png)
+
+### Sunrise
+
+![Intropage dashboard in the Sunrise theme](images/theme-sunrise.png)
+
+### Deepness
+
+![Intropage dashboard in the Deepness theme](images/theme-deepness.png)
+
+### Midwinter
+
+Midwinter is the only theme with both a light and a dark color mode. By
+default it follows the light or dark preference of your operating system or
+browser. To choose a mode yourself, click the user icon at the bottom of
+the sidebar and use the options under **Theme**:
+
+- **Ignore System Color** - stop following the system setting. Midwinter
+  then uses its dark mode and shows the **Light Color Mode** option.
+- **Light Color Mode** or **Dark Color Mode** - switch between the two
+  modes. This option is shown only while the system setting is ignored.
+- **Use System Color** - follow the system setting again.
+
+![Midwinter user menu with the color mode options](images/theme-midwinter-color-menu.png)
+
+The same menu also switches between the compact and standard layouts and
+changes the font size. Midwinter saves these choices in the browser, not
+in your Cacti account, so set them again in each browser you use.
+
+Midwinter in light mode:
+
+![Intropage dashboard in the Midwinter theme in light mode](images/theme-midwinter.png)
+
+Midwinter in dark mode:
+
+![Intropage dashboard in the Midwinter theme in dark mode](images/theme-midwinter-dark.png)
+
 ## Check a plugin after a theme change
 
 1. Open the same populated plugin page under two installed themes using
