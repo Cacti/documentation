@@ -69,7 +69,7 @@ Each of these items is described in this section of the manual.
 
       Force a password change immediately after the user logs in.
 
-   - **_Allow this User to Keep Custom Graph Settings_**
+   - **_Maintain Custom Graph and User Settings_**
 
       Allows user to maintain their own custom graph viewing settings.
 
