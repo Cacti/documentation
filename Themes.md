@@ -23,7 +23,7 @@ slightly because the images were taken a few minutes apart.
 | [Paw](#paw) | Light | Menu bar with user menu |
 | [Sunrise](#sunrise) | Dark with a background image | Menu bar with user menu |
 | [Deepness](#deepness) | Dark navy | Menu bar with user menu |
-| [Midwinter](#midwinter) | Light | Icon sidebar and breadcrumbs |
+| [Midwinter](#midwinter) | Light or dark, follows the system by default | Icon sidebar and breadcrumbs |
 
 The **Graphs** page layout also depends on the theme. See
 [Viewing Graphs](Viewing-Graphs.md).
@@ -58,7 +58,30 @@ The **Graphs** page layout also depends on the theme. See
 
 ### Midwinter
 
-![Intropage dashboard in the Midwinter theme](images/theme-midwinter.png)
+Midwinter is the only theme with both a light and a dark color mode. By
+default it follows the light or dark preference of your operating system or
+browser. To choose a mode yourself, click the user icon at the bottom of
+the sidebar and use the options under **Theme**:
+
+- **Ignore System Color** - stop following the system setting. Midwinter
+  then uses its dark mode and shows the **Light Color Mode** option.
+- **Light Color Mode** or **Dark Color Mode** - switch between the two
+  modes. This option is shown only while the system setting is ignored.
+- **Use System Color** - follow the system setting again.
+
+![Midwinter user menu with the color mode options](images/theme-midwinter-color-menu.png)
+
+The same menu also switches between the compact and standard layouts and
+changes the font size. Midwinter saves these choices in the browser, not
+in your Cacti account, so set them again in each browser you use.
+
+Midwinter in light mode:
+
+![Intropage dashboard in the Midwinter theme in light mode](images/theme-midwinter.png)
+
+Midwinter in dark mode:
+
+![Intropage dashboard in the Midwinter theme in dark mode](images/theme-midwinter-dark.png)
 
 ## Check a plugin after a theme change
 
