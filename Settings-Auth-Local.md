@@ -46,8 +46,15 @@ below shows the two settings associated with this Cacti feature.
 
 ![Local Lockout Settings](images/settings-auth-local-locking.png)
 
-The settings are fairly self-explanatory, so additional detail is not
-provided here.
+- **Lock Accounts** - Lock an account after this many failed attempts in 1
+  hour, from 1 to 6.  The default is `Disabled`.
+- **Auto Unlock** - Unlock a locked account after this many minutes, up to 1
+  day.  The account stays locked until then, even if the correct password is
+  entered.  The default is 1 hour.
+
+In the development source, the
+[Sign-in Throttling](Settings-Auth.md#sign-in-throttling) settings also limit
+attempts per client address and per account, without locking the account.
 
 ## Pwned Checks
 
@@ -94,6 +101,12 @@ its password is changed:
   allowed.  The same replacement tags may be used.
 - **Reset link validity** - How long the password reset link is valid, in
   minutes.  The default is 15.
+
+In the development source, an account has only one valid reset link at a time.
+Requesting a new link, or an administrator sending one, replaces any earlier
+link for that account.  A link works once.  After the password is changed
+through it, Cacti also ends the account's other sessions and removes its
+**Keep me signed in** cookies.
 
 ## Maintenance Settings
 

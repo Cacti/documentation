@@ -37,6 +37,13 @@ Other important options are
 After you are done adding your network details, ensure you enable the rule and
 save.
 
+In the development source, the **Subnet Ranges** of one network may contain at
+most the number of addresses set by **Maximum Addresses per Network** in
+[General Settings](Settings-General.md#automation-settings), 65536 by default.
+Cacti refuses to save a network over that limit.  Split it into several
+networks or raise the setting.  If an existing network is over the limit, the
+scan logs an error and scans nothing.
+
 ![Automation Networks Edit General](images/automation-networks-edit1.png)
 
 Ensure that if you have an SNMP rule for this part of the network to select the

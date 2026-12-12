@@ -132,6 +132,11 @@ Those settings include:
   it to run hourly, up to 24 hours, or after Cacti's boost
   process completes.
 
+- **Result Retention** - How long RRDfile Check results are kept: 1 or 3
+  days, 1 or 2 weeks, or 30 days.  The default is 1 week.  Cacti's daily
+  maintenance removes older results.  This setting is part of the
+  development source.
+
 In the development source, the first two settings are labeled
 **Enable RRDfile Check** and **Number of RRDfile Check Processes**, under the
 **RRDfile Check** heading.  The check is disabled by default, uses 1 process,

@@ -135,6 +135,25 @@ workflow. Review errors before proceeding. The release also provides
 workflow. Do not manually advance the database version or force a starting
 version merely to bypass an upgrade check.
 
+The installer and `cli/upgrade_database.php` upgrade only from a Cacti version
+they recognize. The development branch recognizes every 1.2 release through
+1.2.32. If the installed database reports a newer version, the command-line
+upgrade stops with `Unable to identify version, cannot upgrade`. Wait for a
+development build that recognizes that release.
+
+When upgrading from 1.2, the upgrade adds a primary key to the `user_log` and
+`rrdcheck` tables. To keep the upgrade short on large tables, Cacti swaps in
+empty copies, keeps the old tables as `user_log_pre_1_3_0` and
+`rrdcheck_pre_1_3_0`, and copies the rows inside the **User Log Retention** and
+**Result Retention** windows back in the background. The installer reports that
+background tasks are running. The Cacti log records when each copy completes,
+and the poller's maintenance restarts an unfinished copy. Until then, the User
+Log and the RRDfile Checker show only new entries and those already copied.
+When a copy completes, Cacti drops the old table, and rows older than the
+retention window are not kept. The windows default to 1 year for the User Log
+and 1 week for RRDfile Check results. Keep the pre-upgrade database backup if
+you need older entries.
+
 Confirm the installed version, database-upgrade result, credentials, paths,
 plugin state and collector configuration. Check remote collectors individually
 and follow the applicable synchronization procedure; do not assume that two

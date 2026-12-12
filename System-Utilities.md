@@ -178,8 +178,9 @@ Each finding is listed with the **Host Description**, **Data Source**,
   or the last 24 hours
 
 Use **Search** and **Age** to filter the list.  **Purge** removes all findings
-from the database.  Findings older than 7 days are removed when a check
-completes.
+from the database.  Cacti's daily maintenance removes findings older than the
+**Result Retention** set in
+[Data Settings](Settings-Data.md#rrdfile-checker), which defaults to 1 week.
 
 ### Viewing Change log from system utilities
 
@@ -220,6 +221,10 @@ also offers **Deleted/Invalid**, for attempts whose account no longer exists.
 the most recent successful password login and token login of each existing
 user, and every entry for a user that no longer exists.  If logging is set to
 both Cacti and Syslog, the log information remains in Syslog.
+
+Cacti's daily maintenance also removes entries older than the **User Log
+Retention** set in [Authentication Settings](Settings-Auth.md#overview), which
+defaults to 1 year.
 
 ### View boost update status and stats
 

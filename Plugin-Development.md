@@ -144,6 +144,43 @@ compat = ">=1.3.0 <1.4.0"
 requires = thold:1.2.1 monitor:2.0
 ```
 
+## Database and Settings Helpers
+
+The development source adds these helpers for plugins. Check that a function
+exists before calling it from a plugin that also supports Cacti 1.2.
+
+- `db_in_params($values, $numeric = true)` returns `[$placeholders, $params]`
+  for a `column IN (...)` clause. Numeric mode keeps only numeric values, as
+  integers without duplicates. String mode binds each value as given. Both
+  modes drop empty strings and `null`. An empty list returns an empty
+  placeholder string; skip the query in that case.
+- `db_insert_batch($table, $columns, $rows, $chunk = 200, $replace = false,
+  $update_columns = [])` writes rows with prepared multi-row `INSERT` or
+  `REPLACE` statements of at most `$chunk` rows. Each row is a list in
+  `$columns` order or an array keyed by column name. `$update_columns` adds
+  `ON DUPLICATE KEY UPDATE` for the listed columns. Each chunk is its own
+  statement, so call it inside `db_begin_transaction()` when the batch must be
+  all or nothing. It returns `false` without a query when the table or a column
+  name is not valid.
+- `db_is_safe_identifier($identifier)` returns `true` when a table or column
+  name has only letters, digits and underscores.
+- `db_format_qualified_identifier($identifier)` validates a table name, or
+  `database.table`, and returns it quoted with backticks, or `false`.
+- `set_config_option_if_exists($name, $value)` updates a setting only when its
+  row already exists, in one statement. Use it for state that several
+  processes share through the settings table, such as a run marker that a
+  finished process must not recreate after another process removed it. Other
+  processes read the value with `read_config_option($name, true)`. The write
+  goes to the local database only.
+
+```php
+[$in, $params] = db_in_params($host_ids);
+
+if ($in !== '') {
+    db_execute_prepared("UPDATE host SET disabled = 'on' WHERE id IN ($in)", $params);
+}
+```
+
 ## Charting Functionality
 
 For browser charts, Cacti includes
