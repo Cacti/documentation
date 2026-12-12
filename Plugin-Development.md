@@ -160,8 +160,9 @@ exists before calling it from a plugin that also supports Cacti 1.2.
   `$columns` order or an array keyed by column name. `$update_columns` adds
   `ON DUPLICATE KEY UPDATE` for the listed columns. Each chunk is its own
   statement, so call it inside `db_begin_transaction()` when the batch must be
-  all or nothing. It returns `false` without a query when the table or a column
-  name is not valid.
+  all or nothing. It validates the whole input first and returns `false`
+  without a query when it is invalid, for example an unsafe table or column
+  name or a row with the wrong number of values.
 - `db_is_safe_identifier($identifier)` returns `true` when a table or column
   name has only letters, digits and underscores.
 - `db_format_qualified_identifier($identifier)` validates a table name, or

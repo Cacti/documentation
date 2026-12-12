@@ -135,11 +135,12 @@ workflow. Review errors before proceeding. The release also provides
 workflow. Do not manually advance the database version or force a starting
 version merely to bypass an upgrade check.
 
-The installer and `cli/upgrade_database.php` upgrade only from a Cacti version
-they recognize. The development branch recognizes every 1.2 release through
-1.2.32. If the installed database reports a newer version, the command-line
-upgrade stops with `Unable to identify version, cannot upgrade`. Wait for a
-development build that recognizes that release.
+Cacti upgrades the database through each version in its list of known
+releases. On the development branch, that list includes every 1.2 release
+through 1.2.32. `cli/upgrade_database.php` stops with
+`Unable to identify version, cannot upgrade` when the installed database
+reports a version that is not in the list. Wait for a development build that
+recognizes that release.
 
 When upgrading from 1.2, the upgrade adds a primary key to the `user_log` and
 `rrdcheck` tables. To keep the upgrade short on large tables, Cacti swaps in

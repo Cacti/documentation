@@ -54,8 +54,10 @@ Those options include:
 The **Sign-in Throttling** section of
 `Console > Configuration > Settings > Authentication` limits how many attempts
 Cacti accepts on the sign-in page, the second factor page and the password
-reset page.  It is part of the development source and applies whichever
-**Authentication Method** is selected.  An attempt over a limit receives the
+reset page.  It is part of the development source.  Password sign-in is
+throttled under every **Authentication Method** except **Web Basic
+Authentication**, where the web server checks the password.  The second factor
+and password reset pages are throttled under every method.  An attempt over a limit receives the
 usual failure message, Cacti does not check its credentials, and the refusal is
 written to the Cacti log.  Set a limit to `Disabled` to turn it off.
 
@@ -80,8 +82,10 @@ These limits work alongside **Lock Accounts** in
 passwords for an account from every address.  The counts are kept in the
 `rate_limiter_state` database table, so every web server that uses the same
 database shares them.  Cacti's maintenance removes expired counts.  If Cacti
-cannot read or write the counts, it accepts the attempt and logs that sign-in
-throttling is unavailable.
+cannot use the counts at all, for example before the database upgrade has
+created the table, it accepts the attempt, still applies **Lock Accounts**, and
+logs that sign-in throttling is unavailable.  An attempt whose count is briefly
+held by other requests is refused.
 
 ## Authentication Methods
 

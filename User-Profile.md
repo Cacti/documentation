@@ -160,7 +160,7 @@ Changing these settings requires a recent sign-in.  If you have not
 authenticated in the last five minutes, the **2FA** tab asks you to confirm
 your identity before it shows the settings:
 
-- A local or LDAP account enters its password and presses **Confirm**.
+- A local, LDAP or Active Directory account enters its password and presses **Confirm**.
 - An OpenID Connect or SAML account is sent to its identity provider to sign
   in again.  Keep the clocks of the provider and the Cacti server
   synchronized.
