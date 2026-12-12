@@ -8,11 +8,12 @@ an account configured like the person who reported a display problem.
 
 ## Compare the themes
 
-Cacti 1.2.x ships with eight themes. The images below show the same
+Cacti 1.2.x ships with nine themes. The images below show the same
 Intropage dashboard for the `admin` account in each theme. They were taken
 on Cacti 1.2.32 in a 1600 pixel wide browser window, so you can compare
-colors, navigation and panel styling side by side. Panel values differ
-slightly because the images were taken a few minutes apart.
+colors, navigation and panel styling side by side. Panel values and the
+set of panels differ slightly because the images were not all taken at
+the same time.
 
 | Theme | Background | Navigation |
 | ----- | ---------- | ---------- |
@@ -23,6 +24,7 @@ slightly because the images were taken a few minutes apart.
 | [Paw](#paw) | Light | Menu bar with user menu |
 | [Sunrise](#sunrise) | Dark with a background image | Menu bar with user menu |
 | [Deepness](#deepness) | Dark navy | Menu bar with user menu |
+| [Emerald](#emerald) | Dark forest green, styled after www.cacti.net | Menu bar with user menu |
 | [Midwinter](#midwinter) | Light or dark, follows the system by default | Icon sidebar and breadcrumbs |
 
 The **Graphs** page layout also depends on the theme. See
@@ -55,6 +57,16 @@ The **Graphs** page layout also depends on the theme. See
 ### Deepness
 
 ![Intropage dashboard in the Deepness theme](images/theme-deepness.png)
+
+### Emerald
+
+Emerald uses the colors and fonts of the Cacti website: dark green
+surfaces with a bright green accent, Space Grotesk for text and JetBrains
+Mono for table headers. The fonts are included with the theme, so nothing
+is loaded from outside your Cacti server. The **Console** tab shows a
+cactus icon.
+
+![Intropage dashboard in the Emerald theme](images/theme-emerald.png)
 
 ### Midwinter
 
