@@ -94,6 +94,7 @@ Organize monitoring, automate discovery, manage access, and create reports.
 - [Permission Model](Permission-Model.md)
 - [User Profile](User-Profile.md)
 - [Login Providers](Login-Providers.md)
+- [Single Sign-On](Single-Sign-On.md)
 - [User Domains (1.2)](User-Domains.md)
 - [Reports Administration](Reports-Admin.md)
 - [Reports User](Reports-User.md)

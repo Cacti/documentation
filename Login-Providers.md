@@ -53,20 +53,86 @@ the identity provider. Configure the group attribute and required group when
 restricting membership. Treat certificates, private keys, and identity claims
 as configuration that must be verified with the identity-provider administrator.
 
+Prefer OpenID Connect when the identity provider supports it. For identity
+providers that only speak SAML, [Single Sign-On](Single-Sign-On.md) describes
+two alternatives: a SAML module in the web server, and an OpenID Connect
+broker. The built-in SAML2 provider may be retired in a later release; it is
+not removed or deprecated in this one.
+
 ## OpenID Connect
 
-Register Cacti as a client with the identity provider. Enter its client ID,
-client secret, HTTPS discovery URL, and scopes. The implementation uses the
-authorization-code flow with PKCE. Discovery and the returned authentication
-endpoints must use HTTPS.
+Register Cacti as a confidential web client with the identity provider, then
+enter the following on the provider:
+
+- **Issuer URL** - the identity provider's issuer, such as
+  `https://keycloak.example.com/realms/example`. Cacti appends
+  `/.well-known/openid-configuration` to find the discovery document. The full
+  discovery URL is also accepted. The `issuer` in the discovery document must
+  match this URL, ignoring a trailing slash.
+- **Client ID** and **Client Secret** - issued by the identity provider. The
+  form never shows a saved secret again; leave it blank to keep it.
+- **Scopes** - normally `openid profile email`. Add the scope that carries
+  group membership if the identity provider needs one.
 
 Set Cacti's **Server Base URL** to its externally reachable URL, including its
 installation path. The redirect URI is that base URL followed by
 `/login_sso.php?action=callback&realm=REALM`, where `REALM` is 1000 plus the
 saved provider ID. Register that exact URI with the identity provider.
 
-Map the username, full-name, and email claims. Configure the group claim and
-required group if access must be limited to particular users.
+Cacti uses the authorization-code flow with PKCE (S256), a `state` value bound
+to the browser session, and a `nonce` bound to the ID token. It rejects an ID
+token unless all of the following hold:
+
+- the signature verifies against a key in the identity provider's JWKS with
+  an RSA, RSA-PSS, ECDSA, or EdDSA algorithm; `none` and HMAC algorithms are
+  refused
+- `iss` equals the discovery document's issuer, `aud` contains the client ID,
+  and `azp`, when present or when there are several audiences, is the client
+  ID
+- `exp`, `iat`, and any `nbf` are within 60 seconds of Cacti's clock
+- `nonce` matches the value sent with the sign-in request
+
+Cacti downloads the JWKS on every sign-in, so a signing key that the identity
+provider rotates in or withdraws takes effect at once.
+
+Cacti makes every request to the identity provider from the web server: the
+discovery document, the token exchange, the JWKS, and UserInfo. Each request
+must use HTTPS with a certificate the server trusts, and Cacti does not follow
+redirects. Cacti also refuses an identity provider whose host name resolves to
+a private, loopback, link-local, or reserved address, so an identity provider
+reachable only on an internal network cannot be used directly. See
+[Single Sign-On](Single-Sign-On.md) for alternatives.
+
+### Accounts and claims
+
+The first sign-in links the Cacti account to the ID token's issuer (`iss`)
+and subject (`sub`). Later sign-ins find the account through that link, not
+through the username claim, so renaming the user at the identity provider or
+in Cacti does not move the sign-in to another account.
+
+The **Username Claim**, `preferred_username` by default, names the account
+created at the first sign-in. When the identity provider does not send that
+claim, Cacti uses the `email` claim if `email_verified` is true, and then the
+subject. A **User Template** is required to create accounts; without one,
+only existing accounts can sign in.
+
+**Link Existing Accounts** controls an existing Cacti account in the
+provider's realm that has never signed in through OpenID Connect. When it is
+off, the default, such an account is refused rather than adopted, because
+its username alone does not prove who the person is. Turn it on only when the
+identity provider's administrators assign the username claim and users cannot
+change it, for example to adopt accounts created before an upgrade or by
+hand. An account already linked to another subject is always refused.
+
+Map the full-name and email claims used for new accounts. Configure the group
+claim and required group if access must be limited to particular users. The
+identity provider grants no Cacti permission by itself: new accounts copy the
+User Template, and group claims only take effect through the required group
+and [automatic User Group assignment](User-Group-Management.md) rules an
+administrator configures. A disabled or locked Cacti account stays unable to
+sign in.
+
+Deleting a user or a provider also deletes its identity links.
 
 ## Permissions, cookies, and troubleshooting
 
