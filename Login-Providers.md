@@ -115,9 +115,10 @@ The **Username Claim**, `preferred_username` by default, names the account
 created at the first sign-in. When the identity provider does not send that
 claim, Cacti uses the `email` claim if `email_verified` is true, and then the
 subject. A configured `email` claim is accepted only when `email_verified`
-is true. A username longer than 50 characters, or with surrounding spaces or
-control characters, is refused. A **User Template** is required to create
-accounts; without one, only existing accounts can sign in.
+is true. At the first sign-in, a username longer than 50 characters, or with
+surrounding spaces or control characters, is refused; this includes a subject
+used as the fallback. A **User Template** is required to create accounts;
+without one, only existing accounts can sign in.
 
 **Link Existing Accounts** controls an existing Cacti account in the
 provider's realm that has never signed in through OpenID Connect. When it is
