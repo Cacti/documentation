@@ -155,9 +155,9 @@ appear in the tab bar only when the plugin has collected data for them.
 | **Health** | Health sensor data such as temperature and voltage. |
 | **Graphs** | Graphs of the MikroTik devices. |
 
-The following screenshot shows the **Devices** page with one synthetic device.
+The following screenshot shows the **Devices** page with one device.
 
-![Devices page listing one synthetic MikroTik device][mt-devices]
+![Devices page listing one MikroTik device][mt-devices]
 
 The next screenshot shows the **Users** page with synthetic PPPoe users. Its
 filter offers Search, Device, Type (Hotspot or PPPoe), Devices, and Active

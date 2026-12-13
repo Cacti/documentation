@@ -52,9 +52,9 @@ under the **Cycle** tab of the graph settings.
 If **Rotation Type** is **Specific List** and the list is empty, the plugin
 cycles through all graphs.
 
-![Cycle settings tab with synthetic defaults](images/plugin-cycle-settings.png)
+![Cycle settings tab](images/plugin-cycle-settings.png)
 
-The screenshot above shows the **Cycle** settings tab. It uses synthetic data.
+The screenshot above shows the **Cycle** settings tab.
 
 ## Using Cycle
 

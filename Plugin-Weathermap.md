@@ -111,9 +111,8 @@ mode steps through the available maps automatically, with stop, previous,
 pause and next controls. The page footer links to the management page and to
 the local documentation for users who hold the right realms.
 
-The screenshot shows a map in the viewer. It has six nodes and five links
-colored by load, with a legend at the upper left. The example uses synthetic
-data.
+The screenshot shows a map in the viewer. It has three nodes and two links
+colored by load, with a legend at the upper left.
 
 ![Example WAN map with colored links in the viewer][img-1]
 
@@ -130,7 +129,7 @@ columns **Title**, **Config File**, **ID**, **Group**, **Enabled**,
 **Settings**, **Sort Order**, **Order**, **Accessible By**, **Last Duration**
 and **Last Runtime**.
 
-The screenshot shows the management list with one synthetic example map.
+The screenshot shows the management list with one example map.
 
 ![Weather Maps list with one example map][img-2]
 

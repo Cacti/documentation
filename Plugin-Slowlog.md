@@ -82,11 +82,11 @@ who hold the viewer realm. It opens the list of imported logs, titled
 - **Details**: every query of a log, with sorting, paging, and filters.
 - A query page showing the original query text and its timings.
 
-The following example uses synthetic data. It shows the **By Method** page for
-a log from a test server: chart filters at the top, then bar charts of the
-number of queries and of query seconds per statement kind.
+The following example shows the **By Method** page for an uploaded slow log:
+chart filters at the top, then bar charts of the number of queries and of query
+seconds per statement kind.
 
-![By Method charts for a synthetic slow log](images/plugin-slowlog-methods.png)
+![By Method charts for a slow log](images/plugin-slowlog-methods.png)
 
 Each chart page has the filters **Select Method** (or **Select Table**),
 **Top**, and **Include Max**. The box-whisker charts show the 95th percentile

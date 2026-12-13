@@ -150,10 +150,10 @@ Select the **Monitor** tab in the Cacti header. The page is titled
   selected and exists, and **Acknowledge** or **Reset** when it is not.
 - **Devices**: opens the Devices management page, if you may use it.
 
-The screenshot shows the board with nine synthetic devices. Each card takes the
-color of its state. The example uses synthetic data.
+The screenshot shows the board with the monitored devices; one is down. Each
+card takes the color of its state.
 
-![Monitor board with nine synthetic devices][board-image]
+![Monitor board with monitored devices][board-image]
 
 Event classes that cards can show are Down, Recovering, Triggered, their muted
 or acknowledged forms (M/A), Warn Ping, Alert Ping, and Failed Svc. In the List

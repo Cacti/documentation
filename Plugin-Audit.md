@@ -105,11 +105,11 @@ Open **Console > Utilities > Audit Log**. On Cacti versions before 1.3 the page
 is also listed as **View Audit Log** under Technical Support on the System
 Utilities page.
 
-The screenshot shows the page filtered to one user, with synthetic events. The
+The screenshot shows the page filtered to one user. The
 **Remote Syslog Delivery** box above the log shows the queue status when Syslog
 is enabled, and is disabled here.
 
-![Audit Log page listing synthetic events][audit-image]
+![Audit Log page listing events][audit-image]
 
 The filter row has **Search** (matches the page name or the submitted data),
 **Page**, **User** (including `cli` for command-line activity) and **Events**

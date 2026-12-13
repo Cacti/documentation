@@ -85,12 +85,12 @@ queued or failed work. Each collector purges its own history.
 
 Users with the view realm get an **Alarm Manager** tab in the Cacti header. It
 has three pages: **Dashboard**, **Active conditions** and **Events**. The
-screenshot shows the Events page with synthetic demo alarms. Above the table
+screenshot shows the Events page with a demo alarm. Above the table
 are search conditions that you build with AND, OR, NOT and groups, a time range
 and refresh choice, and quick filters for source, severity, device and
 collector.
 
-![Alarm Manager Events page with synthetic alarms][alarmmanager-image]
+![Alarm Manager Events page][alarmmanager-image]
 
 The table lists the collector, time received, source, transition, severity,
 device, event ID, summary, payload, routing decision and integration status of
