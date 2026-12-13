@@ -10,9 +10,9 @@ to install Cacti, configure monitoring, and keep your installation running.
 For released Cacti 1.2 installations, use the [1.2.x manual][manual-1.2] and
 the requirements supplied with your installed version.
 
-![Cacti theme with synthetic device measurements](images/theme-overview.png)
+![Cacti device list in the Emerald theme](images/theme-overview.png)
 
-Development Cacti theme with synthetic device measurements. See
+The device list of a Cacti 1.3 development server in the Emerald theme. See
 [themes and plugin appearance](Themes.md) for settings and troubleshooting.
 
 ## Getting Started

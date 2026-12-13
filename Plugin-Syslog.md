@@ -283,9 +283,9 @@ The Syslog page has these tabs:
   health card and partition state.
 
 The screenshot shows the **System Logs** tab with the message filter and a
-list of messages. The example uses synthetic data.
+list of messages.
 
-![System Logs tab with synthetic messages][messages-image]
+![System Logs tab with messages][messages-image]
 
 To search messages for one device from a graph:
 

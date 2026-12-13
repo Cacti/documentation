@@ -143,11 +143,11 @@ option:
   has no console access or has chosen **Display Intropage in Tab as Default
   Page**. The user then lands on the dashboard after login.
 
-The next screenshot shows a dashboard with synthetic data: bottom availability,
-bottom ping, poller information, devices by status, device templates, the Cacti
-object analysis and host alerts panels, with the toolbar at the top right.
+The next screenshot shows a dashboard with panels for Syslog partition health,
+Thold device status and run statistics, Core charts, bottom ping, bottom
+availability and busiest interfaces, with the toolbar at the top right.
 
-![Intropage dashboard with seven synthetic panels][intropage-image]
+![Intropage dashboard with nine panels][intropage-image]
 
 The toolbar above the panels has these controls:
 
