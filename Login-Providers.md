@@ -89,7 +89,8 @@ token unless all of the following hold:
 - `iss` equals the discovery document's issuer, `aud` contains the client ID,
   and `azp`, when present or when there are several audiences, is the client
   ID
-- `exp`, `iat`, and any `nbf` are within 60 seconds of Cacti's clock
+- `exp` is no more than 60 seconds in the past, and `iat` and any `nbf` are
+  no more than 60 seconds in the future
 - `nonce` matches the value sent with the sign-in request
 
 Cacti downloads the JWKS on every sign-in, so a signing key that the identity
@@ -113,8 +114,10 @@ in Cacti does not move the sign-in to another account.
 The **Username Claim**, `preferred_username` by default, names the account
 created at the first sign-in. When the identity provider does not send that
 claim, Cacti uses the `email` claim if `email_verified` is true, and then the
-subject. A **User Template** is required to create accounts; without one,
-only existing accounts can sign in.
+subject. A configured `email` claim is accepted only when `email_verified`
+is true. A username longer than 50 characters, or with surrounding spaces or
+control characters, is refused. A **User Template** is required to create
+accounts; without one, only existing accounts can sign in.
 
 **Link Existing Accounts** controls an existing Cacti account in the
 provider's realm that has never signed in through OpenID Connect. When it is
@@ -122,7 +125,10 @@ off, the default, such an account is refused rather than adopted, because
 its username alone does not prove who the person is. Turn it on only when the
 identity provider's administrators assign the username claim and users cannot
 change it, for example to adopt accounts created before an upgrade or by
-hand. An account already linked to another subject is always refused.
+hand, and turn it off again once those accounts have signed in. An account
+already linked to another subject at the same issuer is always refused.
+Links are kept per issuer: changing the **Issuer URL** leaves every account
+unlinked for the new issuer.
 
 Map the full-name and email claims used for new accounts. Configure the group
 claim and required group if access must be limited to particular users. The

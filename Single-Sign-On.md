@@ -39,15 +39,23 @@ Use the directory (tenant) ID in the issuer. The shared `common` and
 Cacti rejects them.
 
 `preferred_username` is normally the user principal name. Microsoft documents
-it as mutable; Cacti only uses it to name a new account and follows the
-issuer and subject afterwards.
+it as mutable. Cacti uses it to name a new account and follows the issuer and
+subject afterwards, but with **Link Existing Accounts** on it also adopts an
+unlinked account of the same name, so keep that option off or turn it on only
+for a one-time migration. Do not set the **Username Claim** to `email`:
+Entra ID does not send `email_verified`, so Cacti refuses that claim.
+
+By default every user in the tenant, guests included, can sign in to a new
+app registration. Set **Assignment required** to **Yes** on the enterprise
+application and assign the users or groups allowed to use Cacti, or configure
+a **Required Group** in Cacti.
 
 To restrict access by group, add a groups claim under **Token configuration**.
 Entra ID sends group object IDs unless it is configured otherwise, so enter
 the object ID as the **Required Group** or in automatic assignment rules. When
 a user belongs to more groups than fit in a token, Entra ID leaves the group
 list out of the token and Cacti sees no groups. Limiting the claim to groups
-assigned to the application avoids this.
+assigned to the application reduces the chance of this.
 
 This provider is separate from the Entra ID OAuth2 setting used to send mail,
 which is unaffected.
@@ -62,7 +70,8 @@ which is unaffected.
    `https://OKTA_DOMAIN/oauth2/default` for the default custom authorization
    server, or `https://OKTA_DOMAIN` for the org authorization server.
 
-For group restrictions, add a `groups` claim to the ID token on the
+Assign the app only to the people or groups who should use Cacti. For group
+restrictions in Cacti, add a `groups` claim to the ID token on the
 authorization server or the app, with a filter for the groups Cacti should see.
 
 ### Google
@@ -73,7 +82,10 @@ authorization server or the app, with a filter for the groups Cacti should see.
 2. Under **Credentials**, create an **OAuth client ID** of type **Web
    application** with the Cacti redirect URI.
 3. Enter the client ID and secret in Cacti and set the **Issuer URL** to
-   `https://accounts.google.com`.
+   `https://accounts.google.com`. Google documents that a token's `iss` may
+   also be `accounts.google.com` without the scheme; Cacti requires the exact
+   issuer from the discovery document, so check the provider debug log if
+   sign-in fails.
 
 Google ID tokens carry `email` and `email_verified` but no
 `preferred_username`, so set the **Username Claim** to `email`. Google sends
@@ -90,15 +102,19 @@ Google account. Cacti does not check the `hd` domain claim.
    **Standard flow** enabled. Add the Cacti redirect URI to **Valid redirect
    URIs**.
 2. Copy the client secret from the **Credentials** tab into Cacti.
-3. Set the **Issuer URL** to `https://KEYCLOAK_HOST/realms/REALM`. Releases
-   before Keycloak 17 add `/auth` before `/realms`.
+3. Set the **Issuer URL** to `https://KEYCLOAK_HOST/realms/REALM`. The older
+   WildFly-based distribution, the only one before Keycloak 17, adds `/auth`
+   before `/realms`.
 
 For groups, add a **Group Membership** mapper to the client's dedicated scope
 with the token claim name `groups`. Turn off **Full group path** to send plain
 group names.
 
-If the realm lets users edit their own username, keep **Link Existing
-Accounts** off in Cacti.
+Any user of the realm can use the client by default, and the realm may allow
+self-registration. Turn off **User registration** if Cacti creates accounts
+from a User Template, and restrict access with a **Required Group**. If the
+realm lets users edit their own username, keep **Link Existing Accounts** off
+in Cacti.
 
 ### authentik
 
@@ -109,6 +125,10 @@ Accounts** off in Cacti.
 2. Create an application that uses the provider, and note its slug.
 3. Enter the client ID and secret in Cacti and set the **Issuer URL** to
    `https://AUTHENTIK_HOST/application/o/APPLICATION_SLUG/`.
+
+An application without policy bindings is open to every authentik user, and
+an enrollment flow may allow self-signup. Bind a group or policy to the
+application to limit who can sign in.
 
 authentik's default `profile` scope mapping includes a `groups` claim with the
 user's group names. Cacti reads it from the ID token or from UserInfo, so
@@ -131,15 +151,23 @@ Understand the limits before choosing it:
   user name the web server provides.
 - Web Basic Authentication is a global authentication method. It replaces the
   Cacti login page for every user, so Login Providers are not used.
-- Cacti removes everything from the first `@` in the user name, so
-  `alice@example.com` and `alice@example.org` reach the same account. Use the
-  **Basic Auth Mapfile** or choose an attribute without a domain.
+- Cacti removes everything from the first `@` in the user name before it
+  applies the **Basic Auth Mapfile**, so `alice@example.com` and
+  `alice@other.example` reach the same account. Do not use a scoped value
+  such as `eppn` or an email address as the user name unless only one trusted
+  identity provider can assert it; use an unscoped attribute instead.
+- Trust only your own identity provider. Load its metadata alone rather than
+  a federation's, or restrict the accepted identity providers in the web
+  server, so another organization cannot assert one of your user names.
 - Group membership is not passed to Cacti. New accounts copy the **User
   Template**, and permissions are assigned in Cacti.
 - Signing out of Cacti does not end the web server or identity-provider
   session.
-- Do not pass the user name in a request header. Cacti reads header-based
-  identities only from proxies listed in `$trusted_proxies`.
+- Do not pass the user name in a request header. For requests from a proxy
+  listed in `$trusted_proxies`, Cacti also accepts the `X-Forwarded-User`,
+  `PHP-Auth-User`, `Remote-User` and `Redirect-Remote-User` headers. Such a
+  proxy must remove or overwrite those headers on every request, or any
+  browser can choose its own user name.
 
 Protect the whole Cacti path, test that a fresh browser is sent to the
 identity provider, and create an administrator account that matches your own
@@ -166,14 +194,18 @@ metadata with the identity provider, and protect the Cacti path:
 ```
 
 `MellonUser` names the attribute that becomes the user name. Set it to the
-attribute your identity provider uses for a stable account name.
+attribute your identity provider uses for a stable account name. A transient
+NameID changes on every sign-in and would create a new account each time, so
+use a persistent NameID or a named attribute.
 
 ### Shibboleth Service Provider
 
 Install the Shibboleth SP and its Apache module, register the SP with the
 identity provider, and list the attributes that may become `REMOTE_USER` in
-the `REMOTE_USER` setting of `ApplicationDefaults` in `shibboleth2.xml`. Then
-protect the Cacti path:
+the `REMOTE_USER` setting of `ApplicationDefaults` in `shibboleth2.xml`.
+`Require shib-session` accepts a session from any identity provider in the
+SP's metadata, so load only your own identity provider's metadata or add an
+attribute or entity ID restriction. Then protect the Cacti path:
 
 ```apache
 <Location /cacti>
