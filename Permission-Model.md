@@ -222,10 +222,10 @@ under a Graph policy of `Allow`, and every other Graph under `Deny`. For
 example, under **Device Based**, a Graph that is an exception to a Graph policy
 of `Allow` is still visible when its Device is granted.
 
-When a **User's** own Graph policy is `Allow` and it has no Graph exceptions,
-Cacti treats the account as having full Graph access and skips the permission
-checks altogether. This keeps Graph pages fast for accounts that may see
-everything.
+When a **User's** own Graph policy, or the Graph policy of an enabled **User
+Group** they belong to, is `Allow` with no Graph exceptions, Cacti treats the
+account as having full Graph access and skips the permission checks
+altogether. This keeps Graph pages fast for accounts that may see everything.
 
 New **Users** and new **User Groups** start with every Default Policy set to
 `Allow`, so a new **User Group** grants every Graph under every method. Before
@@ -251,6 +251,15 @@ Graph permissions also decide which **Devices** and **Graph Templates** an
 account sees in Graph view lists and filters. An account sees a Device or Graph
 Template name wherever it can see at least one Graph that uses it, even if the
 Device or Graph Template itself is not granted.
+
+Device lists take a similar shortcut. Under **Permissive** and **Device
+Based**, an account whose own Device policy, or that of an enabled **User
+Group**, is `Allow` with no Device exceptions sees every Device. Under
+**Restrictive** and **Graph Template Based**, Device access alone does not
+grant a Device's Graphs, so the account sees every Device only when it, or one
+enabled **User Group**, has the Graph, Tree, Device and Graph Template policies
+all set to `Allow` with no exceptions. Otherwise it sees only the Devices that
+have a Graph it may view.
 
 ## Tree permissions
 
@@ -331,7 +340,10 @@ Saving the **User Settings** tab of a **User Group** stores a value for every
 setting on the tab, not only the ones that were changed. When a member belongs
 to more than one enabled group whose **User Settings** tab has been saved, the
 group with the lowest id therefore supplies every value. Give such members only
-one group with saved **User Settings**.
+one group with saved **User Settings**. A group value must pass the same checks
+as a value the **User** saves. If the lowest-id group's value for a setting is
+no longer valid, the next enabled group's value applies, and then the value on
+the **User** account.
 
 Cacti releases before pull requests
 [#9416](https://github.com/Cacti/cacti/pull/9416) (1.2.x) and
@@ -358,7 +370,8 @@ A **User Group** set to any choice other than **Defer to the Users Setting**
 overrides the **User's** own choice. When several enabled groups set a choice,
 the one with the highest value wins, so **Show the default Graph Screen** takes
 priority over **Show the Console**, which takes priority over the requested
-page. When every group defers, the **User's** own choice applies.
+page. When every group defers, the **User's** own choice applies. The same
+rule applies when the account signs in with two-factor authentication.
 
 A new **User Group** starts with **Show the Page that the User pointed their
 browser to** selected, not **Defer to the Users Setting**. Until the group is

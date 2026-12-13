@@ -344,6 +344,13 @@ Those settings include:
    at a time instead of in parallel.  This can help when your Cacti web servers
    have limited cores for Automation checks.
 
+- **Maximum Addresses per Network** - The largest number of IP addresses one
+   **Automation Network** may scan, summed over all of its **Subnet Ranges**.
+   The default is 65536, and the value can be from 1 to 16777216.  Cacti holds
+   every address in a MEMORY table while the network is scanned, so a higher
+   value may also need a larger MySQL/MariaDB `max_heap_table_size`.  This
+   setting is part of the development source.
+
 - **Enable Automatic Graph Creation** - If a Cacti **Device** has non-**Data
    Query**
    **Graph Templates** associated with it, create those **Graphs** automatically

@@ -29,7 +29,13 @@ Those options include:
 - **Support Authentication Cookies** - Offers a `Keep me signed in` checkbox
   on the login page.  The authentication cookie keeps the user signed in on
   that browser and expires after 90 days without use.  The client must use
-  HTTPS for the cookie to be issued.
+  HTTPS for the cookie to be issued.  In the development source, Cacti also
+  does not issue it under **Web Basic Authentication**, for the **Guest User**,
+  or for an account that must change its password.
+- **User Log Retention** - How long sign-in attempts are kept in the
+  [User Log](System-Utilities.md#view-user-login-history).  Choose `Keep All
+  Entries`, 30, 90 or 180 days, 1 year (the default) or 2 years.  Cacti's
+  daily maintenance removes older entries.
 - **Primary Admin** - This is the Primary Cacti Admin account.  This user
   account receives Cacti administrative notifications, such as when the
   Cacti system is experiencing issues.
@@ -42,6 +48,46 @@ Those options include:
   from this Template User account.  For some Cacti **Authentication Methods**
   you can have more than one Template User, for example
   **Login Providers**, or **Multiple LDAP/AD Domains** in Cacti 1.2.
+
+## Sign-in Throttling
+
+The **Sign-in Throttling** section of
+`Console > Configuration > Settings > Authentication` limits how many attempts
+Cacti accepts on the sign-in page, the second factor page and the password
+reset page.  It is part of the development source.  Password sign-in is
+throttled under every **Authentication Method** except **Web Basic
+Authentication**, where the web server checks the password.  The second factor
+and password reset pages are throttled under every method.  An attempt over a limit receives the
+usual failure message, Cacti does not check its credentials, and the refusal is
+written to the Cacti log.  Set a limit to `Disabled` to turn it off.
+
+- **Attempts per Client Address** - The most sign-in, second factor and
+  password reset attempts accepted from one client address, or one IPv6 /64
+  network, within the **Throttling Interval**.  Each kind of attempt is counted
+  separately.  The default is 200.  Raise it when many users reach Cacti
+  through one proxy or NAT address.
+- **Attempts per Account and Client Address** - The most attempts for one
+  account name from one client address within the **Throttling Interval**.  A
+  successful sign-in clears this count.  The default is 10.
+- **Second Factor Attempts per Account** - The most second factor codes
+  accepted for one account from all client addresses together within the
+  **Throttling Interval**.  Only a session that has already passed the
+  password step can enter a code.  The default is 20.
+- **Throttling Interval** - The period over which attempts are counted, from 5
+  minutes to 1 hour.  The default is 10 minutes.  Attempts older than this
+  stop counting gradually over the following period.
+
+These limits work alongside **Lock Accounts** in
+[Account Locking](Settings-Auth-Local.md#account-locking), which counts failed
+passwords for an account from every address.  The counts are kept in the
+`rate_limiter_state` database table, so every web server that uses the same
+database shares them.  Cacti's maintenance removes expired counts.  If Cacti
+cannot use the counts at all, for example before the database upgrade has
+created the table, it accepts the attempt, still applies **Lock Accounts**, and
+logs that sign-in throttling is unavailable.  An attempt whose count is briefly
+held by other requests is refused.
+
+## Authentication Methods
 
 In the sections below, we will go over these various
 **Authentication Methods** and their settings.

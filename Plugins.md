@@ -43,6 +43,11 @@ Cacti or plugin dependencies.
 tables, settings, and stored data. Disabling and uninstalling are different
 operations.
 
+In the development source, a disabled plugin's pages cannot be opened, even by
+URL, and its permissions grant nothing. A request for one of its pages
+receives a `Plugin Disabled` page with HTTP status 403. Re-enabling the plugin
+restores access.
+
 ### Video Walkthrough
 
 [![Video

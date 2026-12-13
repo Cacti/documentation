@@ -10,6 +10,28 @@ from your installation. For example, if the device you want is listed as
 ID 11, run `device_id=11` in that shell. Identifiers for devices, templates,
 graphs, queries, users, and tree nodes are separate.
 
+## The cacti Command
+
+The development source adds `bin/cacti`, one entry point for the scripts in
+`cli/`. Each script is available as a command, under a new name and under its
+script name without `.php`. For example, `device:add` and `add_device` both run
+`cli/add_device.php`. The command passes its arguments, input, output and exit
+status through to the script unchanged, including `--help` and `--version`.
+
+```console
+php bin/cacti list
+php bin/cacti device:add --help
+php bin/cacti add_device --help
+```
+
+Run it from the Cacti installation directory, or give the path to `bin/cacti`.
+Relative file arguments are resolved against the directory you run it from.
+`bin/cacti` needs the Composer dependencies in `include/vendor`.
+
+Run `php bin/cacti list` for the full list of commands. The new names group the
+scripts by object, for example `device:remove`, `graph:add`, `tree:add`,
+`poller:rebuild-cache`, `database:upgrade`, `rrd:splice` and `plugin:manage`.
+
 ## Automation Scripts
 
 | Script | Purpose |

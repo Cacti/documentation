@@ -156,6 +156,23 @@ administrator has checked **Enable Localized 2FA** in
 [Local Authentication](Settings-Auth-Local.md#localized-2fa), which is
 unchecked by default.
 
+Changing these settings requires a recent sign-in.  If you have not
+authenticated in the last five minutes, the **2FA** tab asks you to confirm
+your identity before it shows the settings:
+
+- A local, LDAP or Active Directory account enters its password and presses **Confirm**.
+- An OpenID Connect or SAML account is sent to its identity provider to sign
+  in again.  Keep the clocks of the provider and the Cacti server
+  synchronized.
+- Under **Web Basic Authentication**, the web server must authenticate the
+  request as the signed-in account.  If two-factor authentication is already
+  enabled, a current code from the authenticator app is also required.
+
+**Cancel** leaves the existing settings unchanged.  After confirming, make the
+change again.  Signing in with a **Keep me signed in** cookie does not count as
+a recent sign-in.  If your sign-in provider cannot confirm a recent sign-in,
+the tab says so and the settings cannot be changed.
+
 To enable it for your account:
 
 1. Open **Edit Profile** and select the **2FA** tab.

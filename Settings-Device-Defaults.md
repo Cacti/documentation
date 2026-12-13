@@ -156,6 +156,13 @@ Those options include:
 
 - **Ping Retry Count** - The number of times to retry the ping if it fails
 
+- **Exclude Lost Probes from Advanced Ping Times** - Affects the Advanced Ping
+  script, `scripts/ss_fping.php`.  When checked, a probe that times out or
+  fails counts only toward packet loss, and the minimum, average, maximum and
+  deviation describe answered probes alone.  When unchecked, the default, a
+  failed probe also adds its elapsed time to those values, as in earlier
+  releases.  This setting is part of the development source.
+
 ## Up / Down Settings
 
 The Up / Down Settings define how many polling cycles that a Device must not
