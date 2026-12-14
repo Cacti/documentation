@@ -151,11 +151,25 @@ then refused, so it never waits unlinked.
 **Link Accounts Created Before Identity Linking** covers accounts that this
 provider created before Cacti linked accounts by issuer and subject. Such an
 account has no link, so it would otherwise be locked out. With the setting on,
-any account in the provider's realm that has never been linked to any
-identity, including one an administrator created there by hand, is linked at
-the first sign-in whose username claim matches it, after the usual enabled,
-locked, and access checks. The upgrade to 1.3 turns it on for providers that
-already exist; a new provider starts with it off.
+an account in the provider's realm that has never been linked to any identity
+is linked at the first sign-in whose username claim matches it, after the
+usual enabled, locked, and access checks, but only when all of these hold:
+
+- the account already existed when the setting was turned on; accounts
+  created later, by the provider or by hand, are never linked automatically
+- fewer than 90 days have passed since the setting was turned on; the
+  provider's settings page shows the date automatic linking stops
+- every permission the account holds, directly or through any User Group
+  (disabled groups included), is one of View Graphs, Realtime Graphs, Update
+  Profile, External Links, Show Graph Action Icons, or Show User Help Links;
+  any other permission, including Console Access and every plugin
+  permission, means the account is not linked automatically
+
+Any other account needs **Link Existing Accounts**. The upgrade to 1.3 turns
+the setting on for providers that already exist, starts the 90 days, and
+writes a `SECURITY` line to the Cacti log for each provider. A new provider
+starts with it off. Turning the setting off and on again starts a new window
+that covers only the accounts that exist at that moment.
 
 > **Warning:** This setting trusts the username claim once for each unlinked
 > account. If users can change that claim, as many identity providers allow
