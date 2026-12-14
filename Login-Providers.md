@@ -147,7 +147,10 @@ is refused and logged. If an account's stored name differs from the claim
 only in this way, for example `Alice` against `alice`, rename the account to
 match the claim exactly. An account the provider creates is linked to the
 identity it was created for straight away, even when that first sign-in is
-then refused, so it never waits unlinked.
+then refused, so it never waits unlinked. If that link cannot be written, the
+new account is removed, unless a concurrent sign-in has linked it first. If
+another sign-in creates an account of the same name at the same moment, this
+sign-in is refused and changes no account.
 
 **Link Accounts Created Before Identity Linking** covers accounts that this
 provider created before Cacti linked accounts by issuer and subject. Such an
@@ -161,9 +164,7 @@ usual enabled, locked, and access checks, but only when all of these hold:
   moment, and only those can be linked automatically. An account created
   later, by the provider or by hand, never can, even when it reuses the id of
   a deleted account, as MySQL before 8.0 and older MariaDB releases can after
-  a restart. A provider saved for the first time records none, so accounts
-  left behind by a deleted provider whose id is reused are never covered.
-  Deleting an account or the provider removes its record.
+  a restart. Deleting an account or the provider removes its record.
 - fewer than 90 days have passed since the setting was turned on; the
   provider's settings page shows the date automatic linking stops
 - every permission the account holds, directly or through any User Group
@@ -180,7 +181,9 @@ one-time sign-in with **Link Existing Accounts** on.
 Any other account needs **Link Existing Accounts**. The upgrade to 1.3 turns
 the setting on for providers that already exist, starts the 90 days, and
 writes a `SECURITY` line to the Cacti log for each provider. A new provider
-starts with it off. Turning the setting off and on again starts a new window
+starts with it off, and the setting can be turned on only after the provider
+has been saved once, so accounts left behind by a deleted provider whose id
+is reused are never covered. Turning the setting off and on again starts a new window
 that covers only the accounts that exist at that moment.
 
 A development-branch install that ran the 1.3 upgrade before this setting
