@@ -43,8 +43,9 @@ Cacti rejects them.
 it as mutable. Cacti uses it to name a new account and follows the issuer and
 subject afterwards, but with **Link Existing Accounts** or **Link Accounts
 Created Before Identity Linking** on it also adopts an unlinked account of the
-same name, so keep both off or turn them on only for a one-time migration. Do not set the **Username Claim** to `email`:
-Entra ID does not send `email_verified`, so Cacti refuses that claim.
+same name, so keep both off or turn them on only for a one-time migration. Do
+not set the **Username Claim** to `email`: Entra ID does not send
+`email_verified`, so Cacti refuses that claim.
 
 By default every user in the tenant, guests included, can sign in to a new
 app registration. Set **Assignment required** to **Yes** on the enterprise
