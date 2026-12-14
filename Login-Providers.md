@@ -111,7 +111,8 @@ a private (RFC 1918 or IPv6 unique local) or loopback address, but only at the
 Issuer URL's scheme, host, and port. Every other host the discovery document
 names, such as a token or JWKS endpoint elsewhere, must still resolve to a
 public address. Link-local addresses, which include cloud metadata services,
-stay refused, and redirects are still not followed. Cacti connects to the
+stay refused, as does the IPv6 instance metadata range `fd00:ec2::/32`, and
+redirects are still not followed. Cacti connects to the
 addresses it checked, so a DNS answer that changes between the check and the
 connection is not used.
 
@@ -155,8 +156,12 @@ an account in the provider's realm that has never been linked to any identity
 is linked at the first sign-in whose username claim matches it, after the
 usual enabled, locked, and access checks, but only when all of these hold:
 
-- the account already existed when the setting was turned on; accounts
-  created later, by the provider or by hand, are never linked automatically
+- the account already existed when the setting was turned on. Turning the
+  setting on records the exact accounts in the provider's realm at that
+  moment, and only those can be linked automatically. An account created
+  later, by the provider or by hand, never can, even when it reuses the id of
+  a deleted account, as MySQL before 8.0 and older MariaDB releases can after
+  a restart. Deleting an account or the provider removes its record.
 - fewer than 90 days have passed since the setting was turned on; the
   provider's settings page shows the date automatic linking stops
 - every permission the account holds, directly or through any User Group
@@ -165,11 +170,30 @@ usual enabled, locked, and access checks, but only when all of these hold:
   any other permission, including Console Access and every plugin
   permission, means the account is not linked automatically
 
+This list covers graph viewing only, and is deliberately stricter than the
+**Normal User** role in [Permission Model](Permission-Model.md). An account
+that holds anything else, including Log Viewing or Reports Creation, needs a
+one-time sign-in with **Link Existing Accounts** on.
+
 Any other account needs **Link Existing Accounts**. The upgrade to 1.3 turns
 the setting on for providers that already exist, starts the 90 days, and
 writes a `SECURITY` line to the Cacti log for each provider. A new provider
 starts with it off. Turning the setting off and on again starts a new window
 that covers only the accounts that exist at that moment.
+
+A development-branch install that ran the 1.3 upgrade before this setting
+existed must run that upgrade again to create the table of recorded accounts
+and turn the setting on for its existing providers. Installs from
+`cacti.sql` and upgrades from 1.2 get both without further steps. To re-run
+the upgrade from the command line, start it from the last 1.2 release that
+the development branch knows, so that only the 1.3 step runs:
+
+```bash
+php cli/upgrade_database.php --forcever=1.2.32
+```
+
+Running the step again keeps each provider's saved choice and window, and
+does not record accounts created since the window started.
 
 > **Warning:** This setting trusts the username claim once for each unlinked
 > account. If users can change that claim, as many identity providers allow
@@ -202,7 +226,8 @@ and [automatic User Group assignment](User-Group-Management.md) rules an
 administrator configures. A disabled or locked Cacti account stays unable to
 sign in.
 
-Deleting a user or a provider also deletes its identity links.
+Deleting a user or a provider also deletes its identity links and its record
+for **Link Accounts Created Before Identity Linking**.
 
 ## Permissions, cookies, and troubleshooting
 
