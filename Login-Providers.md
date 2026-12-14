@@ -100,9 +100,24 @@ Cacti makes every request to the identity provider from the web server: the
 discovery document, the token exchange, the JWKS, and UserInfo. Each request
 must use HTTPS with a certificate the server trusts, and Cacti does not follow
 redirects. Cacti also refuses an identity provider whose host name resolves to
-a private, loopback, link-local, or reserved address, so an identity provider
-reachable only on an internal network cannot be used directly. See
-[Single Sign-On](Single-Sign-On.md) for alternatives.
+a private, loopback, link-local, or reserved address.
+
+To use an identity provider on your own network, turn on **Allow a Private
+Network Address**. It is off by default and only administrators who can edit
+Login Providers can change it; each change is written to the Cacti log with
+the administrator's name, as are changes to the two account linking settings
+below. With it on, the **Issuer URL**'s host may resolve to
+a private (RFC 1918 or IPv6 unique local) or loopback address, but only at the
+Issuer URL's scheme, host, and port. Every other host the discovery document
+names, such as a token or JWKS endpoint elsewhere, must still resolve to a
+public address. Link-local addresses, which include cloud metadata services,
+stay refused, and redirects are still not followed. Cacti connects to the
+addresses it checked, so a DNS answer that changes between the check and the
+connection is not used.
+
+> **Caution:** This setting lets the provider send requests into your network
+> from the web server. Turn it on only for an identity provider you operate,
+> and only when its Issuer URL points at that identity provider.
 
 ### Accounts and claims
 
@@ -120,16 +135,50 @@ surrounding spaces or control characters, is refused; this includes a subject
 used as the fallback. A **User Template** is required to create accounts;
 without one, only existing accounts can sign in.
 
-**Link Existing Accounts** controls an existing Cacti account in the
-provider's realm that has never signed in through OpenID Connect. When it is
-off, the default, such an account is refused rather than adopted, because
-its username alone does not prove who the person is. Turn it on only when the
-identity provider's administrators assign the username claim and users cannot
-change it, for example to adopt accounts created before an upgrade or by
-hand, and turn it off again once those accounts have signed in. An account
-already linked to another subject at the same issuer is always refused.
-Links are kept per issuer: changing the **Issuer URL** leaves every account
-unlinked for the new issuer.
+Only accounts in the provider's own realm are ever linked. A local, LDAP, or
+other provider's account with the same name is never adopted: the sign-in
+creates a separate account from the User Template, or is refused without
+one. When the username claim matches more than one account in the realm,
+the sign-in is refused and logged. An account is adopted only when its name
+matches the claim exactly: a claim that differs only in case, accents, width,
+or invisible characters, which the database would otherwise treat as equal,
+is refused and logged. If an account's stored name differs from the claim
+only in this way, for example `Alice` against `alice`, rename the account to
+match the claim exactly. An account the provider creates is linked to the
+identity it was created for straight away, even when that first sign-in is
+then refused, so it never waits unlinked.
+
+**Link Accounts Created Before Identity Linking** covers accounts that this
+provider created before Cacti linked accounts by issuer and subject. Such an
+account has no link, so it would otherwise be locked out. With the setting on,
+any account in the provider's realm that has never been linked to any
+identity, including one an administrator created there by hand, is linked at
+the first sign-in whose username claim matches it, after the usual enabled,
+locked, and access checks. The upgrade to 1.3 turns it on for providers that
+already exist; a new provider starts with it off.
+
+> **Warning:** This setting trusts the username claim once for each unlinked
+> account. If users can change that claim, as many identity providers allow
+> for `preferred_username`, a user could rename themselves to match another
+> person's unlinked account and take it over. Turn the setting off once the
+> existing users have signed in, or as soon as the upgrade completes if users
+> can change the username claim.
+
+**Link Existing Accounts** lets the first sign-in adopt any existing account
+in the provider's realm whose name matches the username claim, including one
+linked under a different issuer. When it is off, the default, such an account
+is refused rather than adopted, because its username alone does not prove who
+the person is. Turn it on only when the identity provider's administrators
+assign the username claim and users cannot change it, for example to adopt
+accounts created by hand or to move accounts after the **Issuer URL**
+changes, and turn it off again once those accounts have signed in. An
+account already linked to another subject at the same issuer is always
+refused. Links are kept per issuer: changing the **Issuer URL** leaves every
+account unlinked for the new issuer.
+
+Cacti logs every new link with the account, the issuer, the subject, and the
+setting that allowed it. A refused sign-in to a never-linked account is
+logged with the setting to turn on.
 
 Map the full-name and email claims used for new accounts. Configure the group
 claim and required group if access must be limited to particular users. The

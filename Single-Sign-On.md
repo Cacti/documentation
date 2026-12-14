@@ -23,7 +23,8 @@ URI shown on the provider's edit page,
 such as `TENANT_ID` stand for your own values.
 
 The identity provider must be reachable from the Cacti web server over HTTPS
-at a public address with a trusted certificate. See the
+with a trusted certificate, at a public address unless **Allow a Private
+Network Address** is on. See the
 [requirements](Login-Providers.md#openid-connect) on the Login Providers page.
 
 ### Microsoft Entra ID
@@ -40,9 +41,9 @@ Cacti rejects them.
 
 `preferred_username` is normally the user principal name. Microsoft documents
 it as mutable. Cacti uses it to name a new account and follows the issuer and
-subject afterwards, but with **Link Existing Accounts** on it also adopts an
-unlinked account of the same name, so keep that option off or turn it on only
-for a one-time migration. Do not set the **Username Claim** to `email`:
+subject afterwards, but with **Link Existing Accounts** or **Link Accounts
+Created Before Identity Linking** on it also adopts an unlinked account of the
+same name, so keep both off or turn them on only for a one-time migration. Do not set the **Username Claim** to `email`:
 Entra ID does not send `email_verified`, so Cacti refuses that claim.
 
 By default every user in the tenant, guests included, can sign in to a new
@@ -113,8 +114,9 @@ group names.
 Any user of the realm can use the client by default, and the realm may allow
 self-registration. Turn off **User registration** if Cacti creates accounts
 from a User Template, and restrict access with a **Required Group**. If the
-realm lets users edit their own username, keep **Link Existing Accounts** off
-in Cacti.
+realm lets users edit their own username, keep **Link Existing Accounts** and
+**Link Accounts Created Before Identity Linking** off in Cacti. For a Keycloak
+server on your own network, turn on **Allow a Private Network Address**.
 
 ### authentik
 
