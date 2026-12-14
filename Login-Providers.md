@@ -161,7 +161,9 @@ usual enabled, locked, and access checks, but only when all of these hold:
   moment, and only those can be linked automatically. An account created
   later, by the provider or by hand, never can, even when it reuses the id of
   a deleted account, as MySQL before 8.0 and older MariaDB releases can after
-  a restart. Deleting an account or the provider removes its record.
+  a restart. A provider saved for the first time records none, so accounts
+  left behind by a deleted provider whose id is reused are never covered.
+  Deleting an account or the provider removes its record.
 - fewer than 90 days have passed since the setting was turned on; the
   provider's settings page shows the date automatic linking stops
 - every permission the account holds, directly or through any User Group
