@@ -102,6 +102,7 @@ Organize monitoring, automate discovery, manage access, and create reports.
 - [Report Preview](Reports-Preview.md)
 - [Report Events](Reports-Events.md)
 - [Other Report Management Options](Reports-Other-Options.md)
+- [Admin Notifications](Admin-Notifications.md)
 - [System Utilities](System-Utilities.md)
 - [SNMP Agent and Notification Receivers](SNMP-Agent.md)
 
