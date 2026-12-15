@@ -19,9 +19,11 @@ it you can:
 The page requires the **Settings/Utilities** permission.
 
 > **Note:** Admin Notifications only decides whether a notification is sent.
-> Where it is sent is still set by the **Primary Admin** and **Notify Primary
-> Admin** options under `Console > Configuration > Settings > Mail/Reporting/DNS`.
-> If those are not set, notifications are counted here but no email is sent.
+> It is sent to the account selected as the **Primary Admin** under
+> `Console > Configuration > Settings > Authentication`, and only when
+> **Notify Primary Admin of Issues** is checked under
+> `Console > Configuration > Settings > Mail/Reporting/DNS`. If either is not
+> set, notifications are counted here but no email is sent.
 
 ## The Admin Notifications List
 
@@ -44,10 +46,10 @@ Each row is one notification:
 | Status | **Enabled** notifications are sent. **Disabled** notifications are still counted, but never sent. |
 | Debounce Interval | After the notification is sent, how long the same notification is suppressed. **Always Notify** sends every occurrence. |
 | Instances | How many different ids the pattern has matched. Each one is debounced separately. |
-| Last Sent | When the notification was last sent, or **Never**. |
+| Last Sent | When any Instance of the notification was last sent, or **Never**. |
 | Total Logged | How many times the notification was raised, including the times it was suppressed or disabled. |
 | Total Sent | How many times the notification was sent. |
-| Next Send | The earliest time the notification can be sent again: **Immediately**, a date and time, or **Disabled**. |
+| Next Send | When the Instance sent most recently can be sent again: **Immediately**, a date and time, or **Disabled**. Other Instances are debounced separately, so one of them may already be able to send while this shows a later time. |
 
 ### Notification Patterns
 
@@ -79,8 +81,9 @@ Select one or more notifications with their check boxes, then choose an action:
   The intervals are Always Notify, 10, 20 and 30 Minutes, 1, 2, 4, 8 and 12
   Hours, 1 Day and 1 Week.
 - **Delete**: remove notifications a Plugin registered or that were
-  discovered. Core notifications can not be deleted, and are skipped. A
-  deleted notification is registered again the next time it is raised.
+  discovered. The notifications Cacti registers can not be deleted, and are
+  skipped. A deleted notification is registered again the next time it is
+  raised.
 
 ## Editing an Admin Notification
 
@@ -90,19 +93,27 @@ Click a notification's **Name** to edit it.
 
 | Field | Description |
 | --- | --- |
-| Name | The name shown in the list. Fixed for Core notifications. |
-| Notification Pattern | The ids the notification applies to. Fixed for Core notifications. Two notifications can not use the same pattern. |
+| Name | The name shown in the list. Fixed for the notifications Cacti registers. |
+| Notification Pattern | The ids the notification applies to. Fixed for the notifications Cacti registers. Two notifications can not use the same pattern. |
 | Source | Core, or the Plugin that raises the notification. |
 | Enabled | Whether the notification is sent. |
 | Debounce Interval | How long the notification is suppressed after it is sent. |
 
-The Name and Notification Pattern of a Plugin's notification can be changed.
+The Name and Notification Pattern of a Plugin's notification, and of any
+**Discovered Debounce**, including one Cacti itself raised, can be changed.
 For example, when a Plugin raises a separate id for each Device, such as
 `thold_breach:42` and `thold_breach:43`, change one of them to
 `thold_breach:*` and delete the others, so that a single row controls them all.
 
-Changes you make here are kept when a Plugin registers its notifications again,
-for example when it is upgraded.
+When a Plugin registers its notifications again, for example when it is
+upgraded, the Name, Debounce Interval and Status you set on its patterns are
+kept. If you changed a pattern itself, the Plugin's original pattern no longer
+exists, so registering it again creates the original as a new row with the
+Plugin's defaults. An exact pattern is used before a `*` pattern, so disable or
+delete the recreated row if you want your own pattern to apply.
+
+A Plugin can not register a pattern that Cacti or another Plugin already uses.
+It can only take over a **Discovered Debounce** you have not changed.
 
 ## Resetting Admin Notifications
 
@@ -119,9 +130,13 @@ When you click **Reset** in the dialog:
 - The **Last Sent** time of each notification, and of every Instance its
   pattern matched, is cleared. **Last Sent** shows **Never** and **Next Send**
   shows **Immediately**.
-- The next occurrence of each notification is sent immediately, even if its
-  Debounce Interval has not passed, and the Debounce Interval starts again
-  from that send.
+- The next occurrence of each enabled notification is sent immediately, even
+  if its Debounce Interval has not passed, and the Debounce Interval starts
+  again from that send. Disabled notifications stay disabled, and their
+  **Next Send** still shows **Disabled**.
+- Reset does not affect the once a day and once an hour checks that some
+  notifications make before they are raised, listed under
+  [Notifications Cacti Raises](#notifications-cacti-raises).
 - **Total Logged**, **Total Sent**, **Instances**, the **Status** and the
   **Debounce Interval** are not changed. Reset does not send anything itself.
 
@@ -129,6 +144,13 @@ Use Reset after fixing a problem, so that you are notified right away if it
 happens again, or to confirm that email delivery works.
 
 Click **Cancel** to close the dialog without changing anything.
+
+## Remote Data Collectors
+
+A Remote Data Collector that is connected to the main Cacti server uses the
+main server's Admin Notifications, so their Status, Debounce Interval, totals
+and Reset apply to it too. While it is offline it uses its own database, with
+the default settings, until it reconnects.
 
 ## Notifications Cacti Raises
 
@@ -155,7 +177,7 @@ Click **Cancel** to close the dialog without changing anything.
 | Data Collector Using Default Processes and Threads | `poller_default_threads:*` | Always Notify |
 | Data Source Step Lower than the Poller Interval | `poller_interval_mismatch` | Always Notify |
 | Key Cacti Include File Missing | `missing:*` | 2 Hours |
-| LDAP Search Account Rejected or Not Configured | `ldap_search_account` | Always Notify |
+| LDAP Search Account Rejected or Not Configured | `ldap_search_account` | 1 Hour |
 | Main Cacti Database Offline or in Recovery | `db_offline` | 2 Hours |
 | Plugin Disabled Due to an Error | `plugin_disabled:*` | Always Notify |
 | Plugin Hook Function Missing | `mpf_*` | 2 Hours |
@@ -164,9 +186,8 @@ Click **Cancel** to close the dialog without changing anything.
 
 Some notifications also have their own built-in limits, which apply before the
 Debounce Interval. The four Data Collector processes and CPU core
-notifications are checked at most once a day, LDAP Search Account Rejected or
-Not Configured at most once an hour, and the 24 Hour and Hourly Run Time
-Threshold notifications once a day and once an hour.
+notifications are checked at most once a day, and the 24 Hour and Hourly Run
+Time Threshold notifications once a day and once an hour.
 
 ## Notifications From Plugins
 
