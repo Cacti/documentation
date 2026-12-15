@@ -326,31 +326,33 @@ the maintained Enterprise Linux instructions.
 
 11. [Configuration - Plugins](Plugins.md)
 
-12. Utilities
+12. [Configuration - Admin Notifications](Admin-Notifications.md)
 
-    12.1. [System Utilities](System-Utilities.md)
+13. Utilities
 
-    12.2. [Data Debug](Data-Debug.md)
+    13.1. [System Utilities](System-Utilities.md)
 
-    12.3. [External Links](External-Links.md)
+    13.2. [Data Debug](Data-Debug.md)
 
-    12.4. [SNMP Agent and Notification Receivers](SNMP-Agent.md)
+    13.3. [External Links](External-Links.md)
 
-13. Reporting
+    13.4. [SNMP Agent and Notification Receivers](SNMP-Agent.md)
 
-    13.1. [Reports Administrative Interface](Reports-Admin.md)
+14. Reporting
 
-    13.2. [Reports User Interface](Reports-User.md)
+    14.1. [Reports Administrative Interface](Reports-Admin.md)
 
-    13.3. [Report Items Page](Reports-Items.md)
+    14.2. [Reports User Interface](Reports-User.md)
 
-    13.4. [Report Preview Page](Reports-Preview.md)
+    14.3. [Report Items Page](Reports-Items.md)
 
-    13.5. [Report Events Page](Reports-Events.md)
+    14.4. [Report Preview Page](Reports-Preview.md)
 
-    13.6. [Other Options for Adding Report Items](Reports-Other-Options.md)
+    14.5. [Report Events Page](Reports-Events.md)
 
-14. [The Cacti Log](Cacti-Log.md)
+    14.6. [Other Options for Adding Report Items](Reports-Other-Options.md)
+
+15. [The Cacti Log](Cacti-Log.md)
 
 ### Advanced Operations
 
