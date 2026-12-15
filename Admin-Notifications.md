@@ -212,4 +212,5 @@ and removes them from the settings table, so notifications that were recently
 sent stay suppressed.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group
