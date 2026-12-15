@@ -109,11 +109,13 @@ When a Plugin registers its notifications again, for example when it is
 upgraded, the Name, Debounce Interval and Status you set on its patterns are
 kept. If you changed a pattern itself, the Plugin's original pattern no longer
 exists, so registering it again creates the original as a new row with the
-Plugin's defaults. An exact pattern is used before a `*` pattern, so disable or
-delete the recreated row if you want your own pattern to apply.
+Plugin's defaults. An exact pattern is used before a `*` pattern even when it is
+disabled, so delete the recreated row if you want your own pattern to apply.
+Disabling it instead stops the notifications it matches.
 
-A Plugin can not register a pattern that Cacti or another Plugin already uses.
-It can only take over a **Discovered Debounce** you have not changed.
+A Plugin can not register a pattern that Cacti or another Plugin already uses,
+or one that covers an id Cacti raises. It can only take over a **Discovered
+Debounce** you have not changed.
 
 ## Resetting Admin Notifications
 
@@ -158,8 +160,8 @@ the default settings, until it reconnects.
 | Boost Poller Overrun Detected | `boost_overrun` | Always Notify |
 | Boost Processing Failure | `boost_failure:queue` | 1 Day |
 | Boost Processing Failure Needing Urgent Attention | `boost_failure:urgent` | 5 Minutes |
-| Cacti Daemon Started | `cactid_started` | Always Notify |
-| Cacti Daemon Terminated | `cactid_terminated` | Always Notify |
+| Cacti Daemon Started | `cactid_started:*` | Always Notify |
+| Cacti Daemon Terminated | `cactid_terminated:*` | Always Notify |
 | Cacti Page Generated a Fatal Error | `page_error_*` | 2 Hours |
 | Data Collector Hostname Not Resolvable | `poller_down:*` | 2 Hours |
 | Data Collector in Heartbeat Mode | `poller_heartbeat_*` | 30 Minutes |
