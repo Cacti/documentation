@@ -10,7 +10,6 @@ include/*
 manual/*
 # Ignore any CertBot files
 .well-known
-.well-known/*
 # Ignore Git internals but allow .github directory for CI workflows
 .git*
 !.github
@@ -26,6 +25,7 @@ html-artifacts/
 /manual-artifacts/
 navigation-report.json
 !.gitattributes
+!.gitignore
 # Generated manual editions are published as release assets
 /resource/manuals/
 /resource/pdf/cacti-manual.pdf

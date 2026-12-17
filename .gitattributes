@@ -1,3 +1,13 @@
+* text=auto eol=lf
+
+# Binary files
+*.png binary
+*.gif binary
+*.pdf binary
+*.zip binary
+*.tgz binary
+*.docx binary
+
 # Preserve the pinned upstream schema and extracted DDL formatting.
 resources/manuals/source/cacti.sql -whitespace
 resource/manuals/cacti-schema.sql -whitespace
