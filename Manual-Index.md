@@ -10,37 +10,25 @@ show an earlier release or a different theme.
 [Current editions and contributed archives](Other-Manuals.md) include PDF,
 text, localized installation guides, and the development schema reference.
 
-Browse by task: [start here](#start-here),
-[monitor and operate](#monitor-and-operate),
-[customize and extend](#customize-and-extend),
-[troubleshooting and reference](#troubleshooting-and-reference),
-[contribute and develop](#contribute-and-develop), or
+Browse by task: [get started](#get-started), [use Cacti](#use-cacti),
+[administer](#administer-cacti), [operate](#operate-cacti),
+[build templates and queries](#build-templates-and-data-queries),
+[reference](#reference), [plugins](#plugins),
+[develop and contribute](#develop-and-contribute), or
 [downloads and community](#downloads-and-community).
 
-## Start Here
+## Get Started
 
-### Deployment guides
+<a id="start-here"></a>
 
-- [Deploy Cacti across multiple sites](Multi-Site-Deployment.md)
-- [Telecommunications and Internet service providers](ISP-Deployment.md)
-- [Hospital IT infrastructure](Hospital-Deployment.md)
-- [Higher education and campus networks](Campus-Deployment.md)
-- [Manufacturing plants](Manufacturing-Deployment.md)
-- [Retail stores and logistics sites](Retail-Logistics-Deployment.md)
-- [Data centers and colocation providers](Colocation-Deployment.md)
+Install Cacti, learn how it works, and create the first graphs.
 
-### Operating Cacti
+### Install Cacti
 
-- [Restore Cacti on a replacement server](Restore-Cacti.md)
-- [Diagnose an empty or stale graph](Diagnose-Stale-Graphs.md)
-- [Measure and size a collector](Size-a-Collector.md)
-- [Test the alert path end to end](Test-Alert-Delivery.md)
-- [Accept and report on an ISP circuit](ISP-Circuit-Acceptance.md)
-- [Hand over a clinic WAN incident](Hospital-WAN-Handover.md)
+<a id="install-or-upgrade-cacti"></a>
 
-### Install or Upgrade Cacti
-
-Choose the guide for your operating system and installation method.
+Choose the guide for your operating system and installation method. To
+upgrade, see [Upgrade or convert an installation][upgrade].
 Earlier [LAMP][previous-lamp] and [LEMP][previous-lemp] guide URLs point to
 the maintained Enterprise Linux instructions.
 
@@ -51,60 +39,101 @@ the maintained Enterprise Linux instructions.
 - [Ubuntu/Debian with Apache (LAMP)](Installing-Under-Ubuntu-Debian.md)
 - [Ubuntu Server 26.04 LTS and 26.10 with Nginx (LEMP)][ubuntu-lemp]
 - [Installing Under Windows](Installing-Under-Windows.md)
-- [Upgrading Cacti Under UNIX Compatible Operating Systems](Upgrading-Cacti.md)
-- [Upgrading Cacti Under Windows](Upgrading-Cacti-Under-Windows.md)
-- [Upgrading Cacti Under FreeBSD](Upgrading-Cacti-Under-FreeBSD.md)
-- [Convert a Debian/Ubuntu package install to source][guide-1]
-- [Hardening a Cacti Installation](Hardening-Cacti-Installation.md)
-- [Configuring SSL for Cacti](Cacti-SSL-Configuration.md)
-- [Version Specific Release Notes](Version-Specific-Release-Notes.md)
 
 ### Create Your First Graphs
 
 Start with the interface and concepts, then add a device and its graphs.
 
 - [Navigating the Cacti User Interface](Navigating-The-User-Interface.md)
-- [Themes and Plugin Appearance](Themes.md)
 - [Principles of Operation](Principles-of-Operation.md)
 - [How to Graph Your Network](How-to-Graph-Your-Network.md)
-- [Device Management](Devices.md)
-- [Graph Overview](Graph-Overview.md)
-- [Graph Management](Graphs.md)
-- [Viewing Graphs](Viewing-Graphs.md)
 - [Creating a Graph for a Single SNMP OID](Graph-a-Single-SNMP-OID.md)
 
-## Monitor and Operate
+## Use Cacti
 
-### Manage Your Installation
+View graphs, set personal preferences, and schedule reports.
 
-Organize monitoring, automate discovery, manage access, and create reports.
+- [Viewing Graphs](Viewing-Graphs.md)
+- [User Profile](User-Profile.md)
+- [Themes and Plugin Appearance](Themes.md)
+- [Reports User](Reports-User.md)
+- [Report Items](Reports-Items.md)
+- [Report Preview](Reports-Preview.md)
+- [Report Events](Reports-Events.md)
+- [Other Report Management Options](Reports-Other-Options.md)
 
+## Administer Cacti
+
+<a id="monitor-and-operate"></a>
+<a id="manage-your-installation"></a>
+
+Organize monitoring, automate discovery, and manage access.
+
+### Devices, Graphs, and Trees
+
+- [Device Management](Devices.md)
 - [Site Management](Sites.md)
-- [Cacti Trees](Trees.md)
+- [Graph Overview](Graph-Overview.md)
+- [Graph Management](Graphs.md)
 - [Data Source Management](Data-Sources.md)
 - [Aggregate Graphs](Aggregates.md)
+- [Cacti Trees](Trees.md)
+
+### Automation
+
 - [Automation Networks](Automation-Networks.md)
 - [Automation Discovered Devices](Discovered-Devices.md)
 - [Automation Device Rules](Device-Rules.md)
 - [Automation Graph Rules](Graph-Rules.md)
 - [Automation Tree Rules](Tree-Rules.md)
 - [Automation SNMP Options](SNMP-Options.md)
+
+### Users and Access
+
+The [settings reference](#settings-reference) lists the options for each
+authentication method.
+
 - [User Management](User-Management.md)
 - [User Group Management](User-Group-Management.md)
 - [Permission Model](Permission-Model.md)
-- [User Profile](User-Profile.md)
 - [Login Providers](Login-Providers.md)
 - [Single Sign-On](Single-Sign-On.md)
 - [User Domains (1.2)](User-Domains.md)
+
+### Security
+
+- [Hardening a Cacti Installation](Hardening-Cacti-Installation.md)
+- [Configuring SSL for Cacti](Cacti-SSL-Configuration.md)
+
+### Reports and Notifications
+
 - [Reports Administration](Reports-Admin.md)
-- [Reports User](Reports-User.md)
-- [Report Items](Reports-Items.md)
-- [Report Preview](Reports-Preview.md)
-- [Report Events](Reports-Events.md)
-- [Other Report Management Options](Reports-Other-Options.md)
 - [Admin Notifications](Admin-Notifications.md)
-- [System Utilities](System-Utilities.md)
 - [SNMP Agent and Notification Receivers](SNMP-Agent.md)
+
+## Operate Cacti
+
+Keep a running installation healthy, current, and recoverable.
+
+### Troubleshoot a Problem
+
+Start with [missing or incorrect graphs](Debugging.md). The earlier
+[stale graph guide][previous-stale] URL points to the same page.
+
+- [Troubleshoot missing or incorrect graphs](Debugging.md)
+- [Data Source Debugging](Data-Debug.md)
+- [The Cacti Log Interface](Cacti-Log.md)
+- [Spikekill](Spikekill.md)
+- [Frequently Asked Questions](Frequently-Asked-Questions.md)
+- [Known Issues](Known-Issues.md)
+
+### Upgrade or Convert an Installation
+
+- [Upgrading Cacti Under UNIX Compatible Operating Systems](Upgrading-Cacti.md)
+- [Upgrading Cacti Under Windows](Upgrading-Cacti-Under-Windows.md)
+- [Upgrading Cacti Under FreeBSD](Upgrading-Cacti-Under-FreeBSD.md)
+- [Convert a Debian/Ubuntu package install to source][guide-1]
+- [Version Specific Release Notes](Version-Specific-Release-Notes.md)
 
 ### Configure Data Collection
 
@@ -117,16 +146,42 @@ Configure local and remote collection and diagnose performance constraints.
 - [Performance Boosting Settings](Boost.md)
 - [rrdproxy](RRDproxy.md)
 - [Remote Poller Setup](How-To-Setup-Remote-Pollers.md)
-- [Database High Availability](Database-High-Availability.md)
 - [Change the polling interval](How-To-Poller-5-to-1-min.md)
 - [SSH tunnels for remote Unix monitoring](How-To-SSH-Tunnels.md)
 - [How To Extend snmpd with custom script/data](How-To-SNMP-Custom-Script.md)
 
-## Customize and Extend
+### Maintain and Recover
 
-### Create and Reuse Templates
+<a id="operating-cacti"></a>
 
-Find template concepts, query procedures, packaging, and device-specific guides.
+- [System Utilities](System-Utilities.md)
+- [Restore Cacti on a replacement server](Restore-Cacti.md)
+- [Database High Availability](Database-High-Availability.md)
+- [Measure and size a collector](Size-a-Collector.md)
+- [Test the alert path end to end](Test-Alert-Delivery.md)
+- [Accept and report on an ISP circuit](ISP-Circuit-Acceptance.md)
+- [Hand over a clinic WAN incident](Hospital-WAN-Handover.md)
+
+### Deployment Guides
+
+Plan Cacti for an industry or for several sites.
+
+- [Deploy Cacti across multiple sites](Multi-Site-Deployment.md)
+- [Telecommunications and Internet service providers](ISP-Deployment.md)
+- [Hospital IT infrastructure](Hospital-Deployment.md)
+- [Higher education and campus networks](Campus-Deployment.md)
+- [Manufacturing plants](Manufacturing-Deployment.md)
+- [Retail stores and logistics sites](Retail-Logistics-Deployment.md)
+- [Data centers and colocation providers](Colocation-Deployment.md)
+
+## Build Templates and Data Queries
+
+<a id="customize-and-extend"></a>
+<a id="create-and-reuse-templates"></a>
+
+Collect new measurements and package them for reuse.
+
+### Templates
 
 - [Templates](Templates.md)
 - [How To Work with Templates](How-To-Work-With-Templates.md)
@@ -135,6 +190,10 @@ Find template concepts, query procedures, packaging, and device-specific guides.
 - [Data Source Templates](Data-Source-Templates.md)
 - [Aggregate Templates](Aggregate-Templates.md)
 - [Color Templates](Color-Templates.md)
+- [Determine a template version](How-To-Determine-Template-Version.md)
+
+### Data Input Methods and Data Queries
+
 - [Data Input Methods](Data-Input-Methods.md)
 - [Create a data input method](How-To-Create-Data-Input-Method.md)
 - [Data Queries](Data-Queries.md)
@@ -142,23 +201,69 @@ Find template concepts, query procedures, packaging, and device-specific guides.
 - [SNMP Data Queries](How-To-Existing-SNMP-Data-Queries.md)
 - [SNMP Data Query Walkthrough](How-To-New-SNMP-Data-Queries.md)
 - [Script Data Query Walkthrough](How-To-Script-Data-Queries.md)
-- [Determine a template version](How-To-Determine-Template-Version.md)
+
+### Import, Export, and Packages
+
 - [Import Packages](Import-Packages.md)
 - [Template Import](Import-Template.md)
 - [Template Exporting](Export-Template.md)
 - [Create Packages](Create-Packages.md)
 - [Package Repositories](Package-Repositories.md)
 - [Package Public Keys](Public-Keys.md)
+
+### Device-Specific Templates
+
 - [Apache Template Config](template_apache_config.md)
 - [ESXi/VMware Template](template_esxi_config.md)
 - [Proxmox - external storage usage](device-template-specific-proxmox.md)
 
-### Plugins
+## Reference
 
-Install and use plugins, or develop an extension.
+<a id="troubleshooting-and-reference"></a>
+
+Look up an option, command, variable, or expression.
+
+### Settings Reference
+
+Use the settings for your branch. Development and 1.2 authentication differ.
+
+- [Settings](Settings.md)
+- [General Settings](Settings-General.md)
+- [Path Settings](Settings-Paths.md)
+- [Device Default Settings](Settings-Device-Defaults.md)
+- [Data Settings](Settings-Data.md)
+- [Visual Settings](Settings-Visual.md)
+- [Performance Settings (Boost)](Settings-Performance.md)
+- [Spike Kill](Settings-Spikes.md)
+- [Mail/Reporting/DNS Settings/Proxy](Settings-Mail-Reporting-DNS.md)
+- [Authentication](Settings-Auth.md)
+- [Local Authentication](Settings-Auth-Local.md)
+- [LDAP Authentication](Settings-Auth-LDAP.md)
+- [Basic Authentication](Settings-Auth-Basic.md)
+- [Multiple LDAP/AD Domains (1.2)](Settings-Domains.md)
+- [Users, groups, and login providers](Settings-Users-Groups-Domains.md)
+
+### Graph and Data Reference
+
+- [Data Source Profiles](Data-Profiles.md)
+- [CDEFs](CDEFs.md)
+- [VDEFs](VDEFs.md)
+- [Colors](Colors.md)
+- [GPRINT Presets](GPRINTs.md)
+- [Variables](Variables.md)
+- [RRDtool Specific Features](RRDtool-Specific-Features.md)
+- [Command Line Scripts (CLI)](Command-Line-Scripts.md)
+
+## Plugins
+
+Install and manage plugins, or read the guide for one. To write a plugin, see
+[Develop Plugins](#develop-plugins).
 
 - [Plugin Management](Plugins.md)
 - [Supported plugins](supported-plugins.md)
+
+### Plugin Guides
+
 - [syslog](Plugin-Syslog.md)
 - [MacTrack](Plugin-Mactrack.md)
 - [Alarm Manager](Plugin-Alarmmanager.md)
@@ -187,63 +292,28 @@ Install and use plugins, or develop an extension.
 - [Weathermap](Plugin-Weathermap.md)
 - [Webseer](Plugin-Webseer.md)
 - [WMI](Plugin-Wmi.md)
+- [ReportIt 3.0 development manual (PDF)](resource/pdf/manual_reportit_3.0.pdf)
+- [ReportIt plugin manual (historical PDF)](resource/pdf/manual_reportit.pdf)
+
+## Develop and Contribute
+
+<a id="contribute-and-develop"></a>
+
+Write plugins, change Cacti, or improve this manual.
+
+### Develop Plugins
+
 - [Plugin Development](Plugin-Development.md)
 - [Plugin Guidelines](Plugin-Guidelines.md)
 - [Creating a plugin](Plugin-Creating-Plugins.md)
 - [Reference Plugins](Plugin-Reference.md)
 - [Plugin Hook API Reference](Plugin-Hook-API-Ref.md)
+- [Build a filterable plugin page](Plugin-Filterable-Page.md)
+- [Upgrade a plugin with existing data](Plugin-Schema-Upgrades.md)
+- [Test a plugin through the browser](Plugin-Browser-Testing.md)
+- [Handle poller output on a remote collector](Plugin-Remote-Collection.md)
 - [Card API Developer Guide](Card-API.md)
 - [Card API Chart Reference](Card-API-Charts.md)
-- [ReportIt 3.0 development manual (PDF)](resource/pdf/manual_reportit_3.0.pdf)
-- [ReportIt plugin manual (historical PDF)](resource/pdf/manual_reportit.pdf)
-
-## Troubleshooting and Reference
-
-### Troubleshoot a Problem
-
-Start with the symptom, polling output, and log messages.
-
-- [Data Source Debugging](Data-Debug.md)
-- [The Cacti Log Interface](Cacti-Log.md)
-- [Debugging](Debugging.md)
-- [Frequently Asked Questions](Frequently-Asked-Questions.md)
-- [Known Issues](Known-Issues.md)
-- [Spikekill](Spikekill.md)
-
-### Settings Reference
-
-Use the settings for your branch. Development and 1.2 authentication differ.
-
-- [Settings](Settings.md)
-- [General Settings](Settings-General.md)
-- [Path Settings](Settings-Paths.md)
-- [Device Default Settings](Settings-Device-Defaults.md)
-- [Data Settings](Settings-Data.md)
-- [Visual Settings](Settings-Visual.md)
-- [Performance Settings (Boost)](Settings-Performance.md)
-- [Spike Kill](Settings-Spikes.md)
-- [Mail/Reporting/DNS Settings/Proxy](Settings-Mail-Reporting-DNS.md)
-- [Authentication](Settings-Auth.md)
-- [Local Authentication](Settings-Auth-Local.md)
-- [LDAP Authentication](Settings-Auth-LDAP.md)
-- [Basic Authentication](Settings-Auth-Basic.md)
-- [Multiple LDAP/AD Domains (1.2)](Settings-Domains.md)
-- [Users, groups, and login providers](Settings-Users-Groups-Domains.md)
-
-### Graph and Data Reference
-
-Look up data profiles, expressions, formatting, and command-line tools.
-
-- [Data Source Profiles](Data-Profiles.md)
-- [CDEFs](CDEFs.md)
-- [VDEFs](VDEFs.md)
-- [Colors](Colors.md)
-- [GPRINT Presets](GPRINTs.md)
-- [Variables](Variables.md)
-- [RRDtool Specific Features](RRDtool-Specific-Features.md)
-- [Command Line Scripts (CLI)](Command-Line-Scripts.md)
-
-## Contribute and Develop
 
 ### Contributing
 
@@ -297,6 +367,8 @@ Find project credits, licensing, support, and additional resources.
 [ubuntu-lemp]: Installing-Under-Ubuntu-LEMP.md
 [previous-lamp]: Install-Under-CentOS_LAMP.md
 [previous-lemp]: Install-Under-CentOS_LEMP.md
+[previous-stale]: Diagnose-Stale-Graphs.md
+[upgrade]: #upgrade-or-convert-an-installation
 
 ---
 

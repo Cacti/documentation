@@ -19,7 +19,7 @@ For a five-minute schedule expect 12 completed slots in a fully elapsed
 hour when the data source also has a five-minute step. Count the slots in
 the same time zone with a consistent start/end convention. A log line
 saying a poll completed does not prove every expected data source produced
-a usable result. Use [stale graph diagnosis](Diagnose-Stale-Graphs.md) to
+a usable result. Use [the graph troubleshooting guide](Debugging.md) to
 locate missing values.
 
 On MariaDB, a DBA can read `SHOW GLOBAL STATUS LIKE 'Questions'` at both

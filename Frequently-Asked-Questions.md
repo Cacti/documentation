@@ -242,7 +242,8 @@ Values outside the RRD data source bounds become Unknown. For counters, the
 bounds apply to the calculated rate, so use the data source's units when
 choosing a maximum. A traffic graph may convert byte rates to bits for display.
 Counter-based sources also need successive samples before a rate is available.
-See [Data Sources](Data-Sources.md) and [Debugging](Debugging.md).
+See [Data Sources](Data-Sources.md) and
+[Troubleshoot Missing or Incorrect Graphs](Debugging.md).
 
 ---
 

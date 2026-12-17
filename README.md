@@ -43,34 +43,39 @@ For restore drills, collector sizing and incident response, see
 
 <a id="cacti-installation"></a>
 
-- **[Install or upgrade Cacti](Manual-Index.md#install-or-upgrade-cacti)**:
-  Check requirements, choose your platform, install, upgrade, and secure Cacti.
+- **[Get started](Manual-Index.md#get-started)**:
+  Check requirements, install Cacti on your platform, and create your first
+  graphs.
 
 <a id="cacti-overview"></a>
 
-- **[Create your first graphs](Manual-Index.md#create-your-first-graphs)**:
-  Add a device, configure SNMP, create graphs, and verify data collection.
-- **[Manage your installation](Manual-Index.md#manage-your-installation)**:
-  Organize devices and graphs, automate discovery, manage access, and report.
+- **[Use Cacti](Manual-Index.md#use-cacti)**:
+  View graphs, set personal preferences and themes, and schedule reports.
+- **[Administer Cacti](Manual-Index.md#administer-cacti)**:
+  Organize devices, graphs, and trees, automate discovery, and manage users,
+  access, and security.
 
 <a id="advanced-operations"></a>
 
-- **[Configure data collection](Manual-Index.md#configure-data-collection)**:
-  Set up collectors, Spine, remote polling, scheduling, and performance.
-- **[Create and reuse templates](Manual-Index.md#create-and-reuse-templates)**:
-  Work with templates, data queries, and package import and export.
-- **[Choose a theme or check plugin appearance](Themes.md)**:
-  Find global and personal theme settings and report display problems.
-- **[Troubleshoot a problem](#troubleshoot-a-problem)**:
-  Investigate missing data, failed SNMP queries, and polling errors.
+- **[Operate Cacti](Manual-Index.md#operate-cacti)**:
+  Troubleshoot, upgrade, tune data collection, and plan for recovery.
+- **[Build templates and data queries][build]**:
+  Collect new measurements and share them as packages.
+- **[Look something up](Manual-Index.md#reference)**:
+  Find a setting, command, variable, or graph expression.
+- **[Use plugins](Manual-Index.md#plugins)**:
+  Install and manage plugins, or read the guide for one.
+- **[Develop and contribute](Manual-Index.md#develop-and-contribute)**:
+  Write plugins, change Cacti, or improve this manual.
 
 ## Troubleshoot a Problem
 
-- **[Graphs have no data](Data-Debug.md)**: Check polling and RRD updates.
+- **[Graphs are empty, stale, or wrong](Debugging.md)**: Find where the problem
+  is and follow a sample from the device to the graph.
+- **[Check a data source](Data-Debug.md)**: Let Cacti run its own checks on
+  polling and RRD updates.
 - **[Find errors in the log](Cacti-Log.md)**: Inspect collection and system
   logs.
-- **[Investigate SNMP and graph failures](Debugging.md)**: Follow the debugging
-  guide for polling and rendering problems.
 - **[Common questions and polling problems](Frequently-Asked-Questions.md)**:
   Find answers about SNMP, scheduling, password recovery, and graph errors.
 
@@ -151,6 +156,7 @@ For downloads and news, visit the [Cacti website](https://www.cacti.net/).
 For community support, use the [Cacti Forums](https://forums.cacti.net/).
 
 [manual-1.2]: https://github.com/Cacti/documentation/tree/1.2.x
+[build]: Manual-Index.md#build-templates-and-data-queries
 [videos]: https://www.youtube.com/channel/UC6ROmUGuuLa9BdHWzvGSY1w
 
 ---

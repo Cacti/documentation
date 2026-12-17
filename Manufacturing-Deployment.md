@@ -62,7 +62,7 @@ During the actual change, reconcile the replacement switch's interface
 names and query indexes with the recorded ports. Close the ticket with the
 window end, first good sample on each line, destination that received the
 recovery, and the owner of any remaining gap. If a graph stays empty,
-follow [stale graph diagnosis](Diagnose-Stale-Graphs.md).
+follow [the graph troubleshooting guide](Debugging.md).
 
 ---
 
