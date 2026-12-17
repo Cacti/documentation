@@ -20,7 +20,7 @@ version. Do not mix extensions from different PHP versions.
 
 ```console
 apt-get update
-apt-get install -y apache2 libapache2-mod-php mariadb-server rrdtool snmp git cron \
+apt-get install -y apache2 libapache2-mod-php mariadb-server rrdtool snmp git cron curl \
   php-cli php-mysql php-snmp php-xml php-mbstring php-gd php-gmp php-zip php-ldap php-intl php-sqlite3
 systemctl enable --now apache2 mariadb cron
 ```
@@ -42,6 +42,63 @@ mv cacti /var/www/html/cacti
 ```
 
 Do not overwrite an existing installation with these fresh-install commands.
+
+## Block access to private directories
+
+> **Warning**: Complete this step before you continue. The default Apache
+> configuration on Debian and Ubuntu ignores Cacti's `.htaccess` files, so
+> anyone who can reach the server can download the Cacti log and other private
+> files.
+
+1. Save this configuration as `/etc/apache2/conf-available/cacti.conf`:
+
+   ```apache
+   <Directory /var/www/html/cacti>
+       Options -Indexes
+       AllowOverride All
+       Require all granted
+       <FilesMatch "^\.">
+           Require all denied
+       </FilesMatch>
+   </Directory>
+
+   # Cacti 1.2.31 ships no .htaccess file for these paths.
+   <DirectoryMatch "^/var/www/html/cacti/(service|tests|(.*/)?\.[^/]+)(/|$)">
+       Require all denied
+   </DirectoryMatch>
+   <Directory /var/www/html/cacti/include>
+       <FilesMatch "^config(_local)?\.php">
+           Require all denied
+       </FilesMatch>
+   </Directory>
+   <Directory /var/www/html/cacti/include/vendor>
+       <FilesMatch "\.php$">
+           Require all denied
+       </FilesMatch>
+   </Directory>
+   ```
+
+2. Enable the configuration, check it, and reload Apache:
+
+   ```console
+   a2enconf cacti
+   apache2ctl configtest
+   systemctl reload apache2
+   ```
+
+3. Request two private paths:
+
+   ```console
+   curl -s -o /dev/null -w '%{http_code}\n' http://localhost/cacti/log/
+   curl -s -o /dev/null -w '%{http_code}\n' http://localhost/cacti/.git/config
+   ```
+
+   Both commands must print `403`. If you use HTTPS or a virtual host, repeat
+   the check with that address.
+
+If your policy does not allow `.htaccess` overrides, deny the same directories
+in the server configuration. See the list in the
+[Ubuntu LEMP guide](Installing-Under-Ubuntu-LEMP.md#configure-nginx-and-https).
 
 ## Create the database
 
