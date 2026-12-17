@@ -158,9 +158,8 @@ changing SQL modes for every application on the server.
 
 ## Requirements
 
-This page follows the plugin's `develop` branch, which is unreleased and can
-change. That branch declares version 5.0 and Cacti compatibility 1.2.23 in its
-`INFO` file. Use the README and release notes of the release you install.
+The current release is 5.1. Also read the README and release notes of the
+release you install.
 
 - Cacti 1.2.23 or later, as declared in `INFO`, and PHP 8.0 or later as stated
   in the plugin README. Cacti's own PHP and database requirements also apply.
@@ -201,11 +200,11 @@ change. That branch declares version 5.0 and Cacti compatibility 1.2.23 in its
 6. Configure your log forwarder to write to `syslog_incoming`, then verify that
    Cacti's poller processes messages and that search and alert rules work.
 
-The screenshot below shows an older setup advisor. Current development installs
-use partitioned history; settings and available migration choices depend on the
-installed release and existing schema.
+The following screenshot shows the advisor for a new installation on MariaDB.
+MySQL offers neither the Aria storage engine nor the **Timestamp Precision**
+setting. An upgrade shows its own advisor.
 
-![Earlier Syslog setup advisor](images/syslog_install_advisor.png)
+![Syslog Install Advisor](images/syslog_install_advisor.png)
 
 ## Permissions
 

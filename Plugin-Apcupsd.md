@@ -7,13 +7,11 @@ database, and shows them on a fleet dashboard and on a dashboard for each UPS.
 It is for administrators who need to track data center or office UPS units that
 do not offer SNMP themselves but are reachable through `apcupsd` or NUT.
 
-This page follows the plugin's `develop` branch, which is unreleased and can
-change. That branch declares plugin version 1.4.0 and Cacti compatibility
-1.2.29 in its `INFO` file. Check the release you install for differences.
+The current release is 2.0.2.
 
 ## Requirements
 
-- Plugin version 1.4.0 and Cacti 1.2.29 or later, as declared in `INFO`.
+- Cacti 1.2.29 or later, as declared in the plugin's `INFO` file.
 - The plugin does not require other plugins.
 - For a UPS of type **APC UPSD Based**, the `apcupsd` daemon on the UPS host
   with its network information server enabled (`NETSERVER on`, TCP port 3551
@@ -67,10 +65,11 @@ is opened.
 
 | Realm | Pages |
 | --- | --- |
-| **Manage UPS's** | `upses.php`: the UPS list, UPS editor, UPS dashboards, and fleet dashboard |
+| **Manage UPS's** | `upses.php`: the UPS list and UPS editor |
+| **View UPS Dashboards** | `apcupsd.php`: the Fleet Dashboard and the UPS dashboards |
 
-The plugin adds this realm to Cacti's **System Administration** role when the
-role helper exists.
+Both realms belong to Cacti's **System Administration** role. **View UPS
+Dashboards** also belongs to the **Normal User** role.
 
 ## Settings
 
@@ -113,11 +112,10 @@ SNMP agent.
 
 ## Using APC UPS
 
-**Console > Management > UPSes** opens the UPS list, with the tabs **UPSes** and
-**Fleet Dashboard**. The list shows, per UPS, the name, status, collector, UPS
-status, model, line voltage, load percent, estimated power, time left,
-`Hostname:Port`, enabled state, and last update time. Select UPSes and use the
-action drop-down:
+**Console > Management > UPSes** opens the UPS list. The list shows, per UPS,
+the name, status, collector, UPS status, model, line voltage, load percent,
+estimated power, time left, `Hostname:Port`, enabled state, and last update
+time. Select UPSes and use the action drop-down:
 
 | Action | Effect |
 | --- | --- |
@@ -128,9 +126,11 @@ action drop-down:
 | **Reset Detection** | Clears the stored list of SNMP readings that the poller skipped for the UPS. |
 | **Run Graph Automation** | Runs graph automation for the linked Cacti device. |
 
-The **Fleet Dashboard** shows these cards: Fleet Overview, Status Distribution,
-Fleet Readings, Fleet Power, Fleet Gauges, and UPSes. A **Timespan** drop-down
-sets the period for the readings, **Add a card** adds a card you removed, and
+The **UPS** tab at the top of Cacti opens the **Fleet Dashboard**. Only users
+with the **View UPS Dashboards** realm see the tab. The dashboard shows these
+cards: Fleet Overview, Status Distribution, Fleet Readings, Fleet Power, Fleet
+Gauges, and UPSes. **Site** limits the dashboard to one site, **Timespan** sets
+the period for the readings, **Add card** adds a card you removed, and
 **Refresh** sets an automatic refresh interval.
 
 The following screenshot shows the Fleet Dashboard. The example uses synthetic
