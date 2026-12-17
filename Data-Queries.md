@@ -264,7 +264,7 @@ The script receives these arguments:
 | name | Optional. A name for the script query. Cacti does not use it. |
 | description | Optional. A description of the script query. Cacti does not use it. |
 | script_path | The command that handles the query. Cacti replaces `\|path_cacti\|` and `\|path_php_binary\|` in this setting and no other path tokens. Use full paths for programs: a bare name, such as `perl` in the example, works only if the poller's `PATH` finds it. Cacti refuses a path that contains `..` or a control character. On Windows it also refuses a path that contains any of `& \| < > ^ % ; $ # * ? [ ] { }`, a backtick, or an unpaired double quote; on other systems it escapes shell characters. |
-| arg_prepend | Optional. A list of device variables, for example `\|host_hostname\|`, that Cacti puts in front of the other arguments. Cacti splits the list at spaces and quotes each item as one argument. |
+| arg_prepend | Optional. A list of device variables, for example `\|host_hostname\|`, that Cacti puts in front of the other arguments. Cacti splits the list at spaces and commas, keeps a quoted string together as one item, and quotes each item as one argument. |
 | arg_index | The argument that makes the script return the list of indexes. |
 | arg_query | The argument that makes the script return the values of one field for all indexes. Cacti adds the `query_name` of the field. |
 | arg_get | The argument that makes the script return one value. Cacti adds the `query_name` of the field and the index. |
