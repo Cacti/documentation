@@ -1,17 +1,25 @@
 # How To Work with Data Queries
 
-During the past few weeks as I've made various SNMP Data Query templates I've
-run into a few 'tricks' (which existing user scripts use) to make them work
-with most devices. It'd probably be beneficial to publish these in some manner
-on the documentation site so others don't have to stumble.
+This page shows how to define the index of an SNMP data query. The index is the
+hardest part of a data query. It identifies each row that Cacti finds, so you
+must get it right. You need the SNMP walk of the table that you want to query
+and a basic understanding of [Data Queries](Data-Queries.md).
 
-As you already know, getting an index is the hardest thing users struggle with.
-I've run across three scenarios and their solutions:
+The page covers three cases:
+
+- The table has an index OID.
+- The index is a string that you must parse out of the OID.
+- The table has no index, so you create one from part of the OID.
+
+The verbose query samples show the steps that Cacti takes. They are abbreviated
+and come from an older release. Current releases word some lines differently
+and add a time stamp to each line. To see the real output, select the
+**Verbose Query** icon next to the data query on the device page.
 
 ## SNMP index is present
 
-Basically mimic the interface.xml template which comes with Cacti
-`(cacti/resource/snmp_queries/interface.xml)`.
+Copy the structure of the `interface.xml` file that comes with Cacti
+(`resource/snmp_queries/interface.xml`).
 
 SNMPWALK:
 
@@ -51,7 +59,7 @@ In the SNMP XML file, specify the `<oid_index>` and optional
 </interface>
 ```
 
-A verbose query from inside Cacti shows the following:
+A verbose query from inside Cacti shows output like the following:
 
 ```shell
 + Running data query [1].
@@ -70,7 +78,7 @@ A verbose query from inside Cacti shows the following:
 ## SNMP Index is a STRING
 
 Some devices (like on an F5 BigIP) use a STRING to represent the Index due to
-the fact it is user configurable. In this case we need Cacti to parse out the
+the fact it is user configurable. In this case Cacti must parse out the
 variable length Index.
 
 Sample of a STRING Index:
@@ -89,12 +97,11 @@ F5-BIGIP-LOCAL-MIB::ltmVirtualServStatName."LXWEB" = STRING: LXWEB
 F5-BIGIP-LOCAL-MIB::ltmVirtualServStatName."EPXWEB" = STRING: EPXWEB
 ```
 
-Next we need to define an OID/REGEXP that will look for the start of the STRING
-and create the Index.  In this case the regexp "^.{32}" matches the first 32
-characters beginning at the start of the OID -- this is the length of the OID
-from the leading dot up to the start of the index. Then the capturing parens
-"(.*)" grab the remainder of the OID as a backreference. Use the following SNMP
-XML script:
+Define an `OID/REGEXP` that finds the start of the string and creates the
+index. In this case the expression `^.{32}` matches the first 32 characters of
+the OID, which is the length of the OID from the leading dot up to the start of
+the index. The capturing parentheses `(.*)` capture the remainder of the OID as
+the index. Use the following SNMP XML file:
 
 ```XML
 <interface>
@@ -115,7 +122,7 @@ XML script:
 ```
 
 After creating the Data Query Data & Graph templates in Cacti a verbose query
-will spit out the following:
+shows output like the following:
 
 ```shell
 + Running data query [20].
@@ -133,9 +140,10 @@ will spit out the following:
 
 ## SNMP Index does not exist
 
-Some devices do not offer a traditional Index OID to query. Here we need to
-create/fake the index for Cacti. This is accomplished once again with a simple
-REGEX to split off the last OID (or middle, etc) to create the index for Cacti.
+Some devices do not offer a traditional Index OID to query. Here you create the
+index for Cacti. You do this with a
+regular expression that splits off the last part of the OID, or a part in the
+middle, to create the index for Cacti.
 
 SNMPWALK:
 
@@ -157,9 +165,8 @@ UDP-MIB::udpInErrors.0 = Counter32: 0
 UDP-MIB::udpOutDatagrams.0 = Counter32: 64471
 ```
 
-Consulting the MIB file for these OIDs, we know that the associated index will
-always be "0" for each OID.  We'll want to split this off with the
-REGEX.
+The MIB file for these OIDs shows that the associated index is always `0`.
+Split it off with the regular expression.
 
 Create the following SNMP XML file:
 
@@ -182,8 +189,8 @@ Create the following SNMP XML file:
 </interface>
 ```
 
-Once all of the required templates have been created, a verbose query from
-Cacti results in the following:
+Once you have created all of the required templates, a verbose query from Cacti
+shows output like the following:
 
 ```shell
 + Running data query [23].
@@ -198,16 +205,17 @@ Cacti results in the following:
 
 ## A note on Textual SNMP MIBS and SPINE
 
-Please be aware that Spine does not parse out textual MIBs.  This means that if
-you were to use an OID that contained a string reference rather than numerical
-this will cause Graphs to fail as they will not be generated due to Spine not
-receiving a value at each poll.
+Use numeric OIDs in data queries and data templates. Spine passes each OID to
+the Net-SNMP library, which resolves a textual name only when it has the
+matching MIB loaded. When Spine cannot parse an OID, it logs an error and
+stores no value, so the graph shows gaps.
 
-Example of a bad OID reference for Spine:
+Example of an OID reference that Spine can fail to parse:
 
 ```shell
 interfaces.mib.1.1.1.1.1
 ```
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

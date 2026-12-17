@@ -18,9 +18,9 @@ sections of the documentation.
 
 ## Creating a Data Input Method
 
-To create a new **Data Input Method**, from the Cacti Console, select **Data
-Collection > Data Input Methods**. Once on that screen, click the plus (+) glyph
-on the right which will allow you to add a new **Data Input Method**. You will
+To create a new **Data Input Method**, open **Console > Data Collection > Data
+Input Methods**. Select the plus (+) icon on the right to add a new **Data
+Input Method**. You will
 be presented with a few fields to populate on the following screen.
 
 ###### Table 11-1. Field Description: Data Input Methods
@@ -33,14 +33,14 @@ Input String | This field is only used when the Input Type is set to **Script/Co
 
 The `Name` specified will be used throughout Cacti to identify the human
 readable name given to the **Data Input Method**.  Careful consideration should
-be made to help uniquely identify the **Data Source**.  Having very similar
-names can lead to confusion when utilizing them as your Cacti system grows.
+be made to identify the **Data Input Method** uniquely. Very similar names
+lead to confusion as your Cacti system grows.
 
-Valid options for `Input Type` are **Script/Command**, and **Script Server**.
-As mentioned previously, Cacti provides built in **Data Input Methods** for SNMP
-data gathering and for SNMP, **Script**, and **Script Server** based **Data
-Queries**.  Though present in the Cacti database, they are hidden from user
-view.
+Valid options for `Input Type` are **Script/Command** and **Script Server**.
+Cacti also provides built-in **Data Input Methods** of the types **SNMP Get**,
+**SNMP Query**, **Script Query**, **Script Server Query**, **Stream Data**, and
+**Stream Data Query**. You cannot create methods of these types. They are in
+the Cacti database but hidden from the list.
 
 When the type is set to `Script/Command`, the `Input String` specifies the full
 path to the script including any per **Data Source** input variables.  **Data
@@ -54,7 +54,7 @@ When you are finished filling in all necessary fields, click the Create button
 to continue. Upon saving the new **Data Input Method**, you will be presented
 with two new sections to complete.  Those sections will instruct Cacti what to
 pass to the Script, known as `Input Fields` otherwise known as `Input
-Parameters` and how to handle the output data, which we refer to as `Output
+Parameters` and how to handle the output data, which Cacti calls `Output
 Fields`.
 
 The `Input Fields` box is used to define any fields that require information
@@ -144,7 +144,7 @@ field. See the previous section, [Creating a Data Input
 Method](Data-Input-Methods.md#creating-a-data-input-method) for more
 information about how to create a
 **Data Input Method**. To gather data using your **Data Input Method**, Cacti
-simply executes the shell command specified in the Input String field. Because
+executes the shell command specified in the Input String field. Because
 of this, you can have Cacti run any shell command or call any script which can
 be written in almost any language.
 
@@ -158,16 +158,15 @@ should output its value in the following format:
 <numeric value>
 ```
 
-So if I wrote a script that outputs the number of running processes, its output
-might look like the following:
+For example, a script that outputs the number of running processes might
+output the following:
 
 ```console
 67
 ```
 
-Data Input Methods with more than one output field are handled a bit differently
-when writing scripts. Scripts that output more than one value should be
-formatted like the following:
+A script for a **Data Input Method** with more than one output field outputs
+all values on one line in this format:
 
 ```console
 <fieldname_1>:<value_1> <fieldname_2>:<value_2> ... <fieldname_n>:<value_n>
@@ -179,10 +178,9 @@ the output of the script should look like the following:
 
 `1min:0.40 5min:0.32 15min:0.01`
 
-One last thing to keep in mind when writing scripts for Cacti is that they will
-be executed as the user the data gatherer runs as. Sometimes a script may work
-correctly when executed as root, but fails due to permissions problems when
-executed as a less privileged user.
+Cacti runs a script as the user that the data collector runs as. Sometimes a
+script may work correctly when executed as root, but fails due to permissions
+problems when executed as a less privileged user.
 
 ## Walkthrough
 
@@ -191,4 +189,5 @@ simple command output in the following example
 [How To Create a Data Input Method](How-To-Create-Data-Input-Method.md).
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

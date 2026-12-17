@@ -1,14 +1,20 @@
 # How To Extend snmpd with custom script/data
 
-Some SNMP servers can be extended with custom scripts or programs. The output of the running script can then
-be read using the OID and can therefore be easily used in Cacti. An example is the thermometer on the USB port.
-In combination with [Graph a Single SNMP OID](Graph-a-Single-SNMP-OID.md), this is a very simple way to display such data.
+Some SNMP agents can run custom scripts or programs. You can read the output of
+the script through an OID and graph it in Cacti. An example is the thermometer
+on a USB port. This page shows how to expose the output with Net-SNMP and with
+the FreeBSD BSNMPD. Then follow [Graph a Single SNMP
+OID](Graph-a-Single-SNMP-OID.md) to graph the OID. Use the data source type
+`GAUGE` for a value that goes up and down, and `COUNTER` for a value that only
+increases.
 
-We will show the procedure for the very extensive Net-SNMP and FreeBSD BSNMPD.
+The SNMP agent runs the command that you configure, so use only a trusted
+command with a full path. Check the access rules of the agent, because the
+user that runs the agent must be able to run the command.
 
 ## Linux Net-SNMP
 
-Simply add a line to `/etc/snmpd.conf` and restart snmpd:
+Add a line to `/etc/snmpd.conf` and restart snmpd:
 
 ```console
 extend test /bin/echo hello
@@ -30,7 +36,7 @@ For Cacti you need a numeric OID. Use snmptranslate:
 snmptranslate -On NET-SNMP-EXTEND-MIB::nsExtendOutput1Line."test"
 ```
 
-The result is an OID that we can use:
+The result is the numeric OID that you can use in Cacti:
 
 ```console
 .1.3.6.1.4.1.8072.1.3.2.3.1.1.4.116.101.115.116
@@ -66,4 +72,5 @@ snmpwalk -v2c -c testing 127.0.0.1 .1.3.6.1.4.1.2021.8.1.101.0
 ```
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

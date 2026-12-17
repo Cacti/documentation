@@ -1,32 +1,38 @@
 # Data Source Templates
 
-Data sources serve an important role in Cacti data sources are data points
-collected from the devices you monitor in Cacti.
+A data source template, also called a Data Template, describes how Cacti
+stores the values that the poller collects. This page helps you choose the
+data input method and the data source type, and set the item fields. A graph
+template then reads the values from the data source items of the template.
 
-Data sources take the data that has been collected by the poller.
+A data source holds the values that the poller collects from a device, for
+example the incoming traffic of an interface. The template tells Cacti which
+type of data to expect. You can also associate a data source template with a
+data query.
 
-The Data source then holds the value to be presented to the graph.
+Choose the **Data Input Method** first:
 
-The Data source template is then associated with a graph template.
+- Select **Get SNMP Data** for a single OID that does not change, for example
+  the CPU usage of a device. This method has no index.
+- Select **Get SNMP Data (Indexed)** for data that has one value per row, for
+  example the traffic of each interface. Cacti queries the device to find the
+  index of each interface. See [Data Queries](Data-Queries.md).
 
-These data sources can be for example incoming traffic on an interface. Cacti
-allows you to create data source templates to associate to data queries the
-template allows you to describe what type of data Cacti should expect.
+Then set the data source type. The most common types are `GAUGE` and `COUNTER`.
+These types come from RRDtool. The sections below describe the types that Cacti
+offers. For more information, see the [RRDtool create
+documentation](https://oss.oetiker.ch/rrdtool/doc/rrdcreate.en.html).
 
-To create a Data source you will need to select the proper data input there are
-several options but the most popular ones would be Get SNMP Data or Get SNMP
-Data (Indexed).
+Each data source item has these fields:
 
-You would use Get SNMP Data (Indexed) for interfaces for example as Cacti would
-need to query the device to find the interface index. You would use Get SNMP
-Data and put in a single OID for an OID that won't change for example CPU usage
-generally does not have an index and the OID won't change
-
-You will also need to tell the template what the data source type is. The most
-common ones being Gauge and Counter. These data types come from the RRDtool its
-self. Below are the supported data types and their uses. For more information
-see
-[RRD Tool Create Function](https://oss.oetiker.ch/rrdtool/doc/rrdcreate.en.html)
+| Field | Description |
+| ----- | ----------- |
+| Internal Data Source Name | The name of the item in the RRD file. The default is `ds`. |
+| Minimum Value | The lowest value that RRDtool accepts. Enter `U` for no minimum. The default is `0`. |
+| Maximum Value | The highest value that RRDtool accepts. Enter `U` for no maximum. The default is `U`. |
+| Data Source Type | One of the types below. |
+| Heartbeat | The maximum number of seconds between updates before RRDtool stores unknown data. The default is `600`, which is two 300-second intervals. |
+| Output Field | The field of the data input method whose value Cacti stores in this item. |
 
 ## GAUGE
 
@@ -45,12 +51,13 @@ accordingly by adding an appropriate value to the result.
 
 ## DCOUNTER
 
-Available when the configured RRDtool version is 1.5 or later.
+Requires RRDtool 1.5 or later to create the RRD file. Cacti lists this type
+for every RRDtool version and does not hide it on older versions.
 
-DCOUNTER the same as COUNTER, but for quantities expressed as double-precision
-floating point number. It could be used to track quantities that increment by
-non-integer numbers, i.e. number of seconds that some routine has taken to run,
-total weight processed by some technology equipment etc.
+DCOUNTER is the same as COUNTER, but for quantities expressed as
+double-precision floating-point numbers. Use it to track quantities that
+increment by non-integer numbers, for example the number of seconds that a
+routine took to run or the total weight that a machine processed.
 
 The only substantial difference is that DCOUNTER can either be upward counting
 or downward counting, but not both at the same time. The current direction is
@@ -69,10 +76,11 @@ like COUNTER but without overflow checks. So if your counter does not reset at
 
 ## DDERIVE
 
-Available when the configured RRDtool version is 1.5 or later.
+Requires RRDtool 1.5 or later to create the RRD file. Cacti lists this type
+for every RRDtool version and does not hide it on older versions.
 
-DDERIVE the same as DERIVE, but for quantities expressed as double-precision
-floating point number.
+DDERIVE is the same as DERIVE, but for quantities expressed as
+double-precision floating-point numbers.
 
 > **NOTE**: on COUNTER vs DERIVE
 >
@@ -86,8 +94,8 @@ floating point number.
 > counter resets for a legitimate counter wrap.
 >
 > For a 5 minute step and 32-bit counter, the probability of mistaking a counter
-> resetfor a legitimate wrap is arguably about 0.8% per 1Mbps of maximum
-> bandwidth. Note that this equates to 80% for 100Mbps interfaces, so for high
+> reset for a legitimate wrap is arguably about 0.8% per 1Mbps of maximum
+> bandwidth. This equates to 80% for 100Mbps interfaces, so for high
 > bandwidth interfaces and a 32bit counter, DERIVE with min=0 is probably
 > preferable. If you are using a 64bit counter, just about any max setting will
 > eliminate the possibility of mistaking a reset for a counter wrap.
@@ -116,10 +124,8 @@ support.
 
 ![Data-Source-Templates](images/datasource-template-create.png)
 
-You are also able to use Variables to set the name for the data source. The
-available Variables can be seen on the
-[Variables](https://github.com/Cacti/documentation/blob/develop/Variables.md)
-documentation page.
+You can use variables in the name of the data source. See
+[Variables](Variables.md) for the list.
 
 ![Data-Source-Templates](images/datasource-template.png)
 

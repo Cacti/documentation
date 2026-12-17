@@ -12,8 +12,9 @@ the profile of the data source amongst other things.
 
 The tool allows you to run a debug on one or many data sources. To request debug
 information, tick all applicable data sources you require information on, then
-select 'Run Check' in the actions drop down list.  This will put all of the
-selected data sources into debug mode.
+select **Run Check** in the Actions drop-down list. This puts all of the
+selected data sources into debug mode. **Delete Check** removes the stored
+checks of the selected data sources.
 
 For a single data source, you can click the data source name which will also
 put it into debug mode.

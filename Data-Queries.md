@@ -1,168 +1,171 @@
 # Data Queries
 
-## Overview
+This page explains what a data query is, how to add one to Cacti, and which
+settings the XML file of a data query accepts. It is for administrators who
+create or change data queries. You need a device that Cacti can reach, a
+Graph Template that uses a Data Template with the input method **Get SNMP
+Data (Indexed)**, **Get Script Data (Indexed)**, or **Get Script Server Data
+(Indexed)**, and permission to edit templates. The page describes Cacti 1.3.
 
-Cacti **Data Queries** are not a replacement for **Data Input Methods** in
-Cacti. Instead, they provide an easy way to extend Data Input methods to
-interpret multidimensional objects, or list data based upon an index, making the
-data easier to graph. The most common use of a **Data Query** within Cacti is to
-retrieve a list of network interfaces via SNMP.
+<a id="overview"></a>
 
-If you want to graph the traffic of a network interface, first Cacti must
-retrieve a list of interfaces on the host. Second, Cacti can use that
-information to create the necessary **Graphs** and **Data Sources**. **Data
-Queries** are only concerned with the first step of the process, that is
-obtaining a list of network interfaces and not creating the graphs/data sources
-for them. While listing network interfaces is a common use for **Data
-Queries**, they also have other uses such as listing partitions, processors,
-or even cards in a router.
+## How a Data Query Works
 
-One requirement for any **Data Query** in Cacti, is that it has some unique
-value that defines each row in the list. This concept follows that of a 'primary
-key' in SQL, and makes sure that each row in the list can be uniquely
-referenced. Examples of these index values are 'ifIndex' for SNMP network
-interfaces or the device name for partitions.
+A data query lists the objects of one kind on a device, for example the
+network interfaces, disk partitions, or processors, so that you can choose
+which ones to graph. A data query does not create graphs. It returns a table
+of rows. Cacti stores that table for each device and uses it when you create
+graphs from the **New Graphs** page.
 
-There are three types of **Data queries** that you will see referred to
-throughout Cacti. They are script queries, script server queries, and SNMP
-queries. Script, Script Server and SNMP queries are virtually identical in their
-functionality and only differ in how they obtain their information. Script and
-Script Server queries will call an external command or script and an SNMP query
-will make an SNMP call to retrieve a list of data.
+Every row needs a unique value, the index, that Cacti can use like a primary
+key in SQL. Examples are `ifIndex` for SNMP network interfaces and the device
+name for disk partitions.
 
-## User Interface
+Cacti knows three types of data query. They return the same kind of table
+and differ in how they collect it.
 
-Below, you can see Cacti's default **Data Queries** interface. From the
-interface, you can see the Name, ID, Data Input Method, and other information
-about the Data Query.
+| Type | How it collects the table |
+| ---- | ------------------------- |
+| SNMP query | Cacti sends SNMP requests to the device. |
+| Script query | Cacti runs an external command for every request. |
+| Script server query | Cacti sends the request to a PHP script that stays loaded. See [PHP Script Server](PHP-Script-Server.md). |
+
+A data query has two parts:
+
+- An XML file that defines where each value is and how to get it.
+- A definition in Cacti that points to the XML file and connects the query to
+  one or more Graph Templates.
+
+<a id="user-interface"></a>
+
+## Data Queries List
+
+Open **Console > Data Collection > Data Queries** to see the data queries.
+The table shows the name, the ID, the number of graphs and Graph Templates
+that use the query, the Data Input Method, and the last update time. Cacti
+does not delete a data query that a Graph or a Graph Template uses.
 
 ![Data Query Interface](images/data-queries.png)
 
-When you edit an existing Data Query, you will see an interface like the one
-below. In that interface, you will note that there is an XML file path included.
-The XML file is a key component of a Cacti **Data Query**. For Script based
-**Data Queries**, there will also be a script that must be called to gather
-information about the **Data Query**, the script name is included in the XML
-file.
+Select a data query to edit it. The edit page shows the XML Path, the Data
+Input Method, and the list of Associated Graph Templates.
 
 ![Data Query Edit Interface](images/data-queries-edit1.png)
 
-In this Interface, you can see the Name, Description, XML Path, and **Data Input
-Method**. In the section below that, you have the `Associated Graph Templates`
-section which includes all the various **Graph Templates** that can be used for
-the **Data Query**.
-
-Once a **Data Query** **Graph Template** is in use, it can no longer be removed
-from Cacti. This feature is there to prevent **Graphs** from becoming
-unrenderable if someone accidentally were to remove the **Graph Template**
-association.
-
-When you click on any of the `Associated Graph Template` name, you will be taken
-to the interface below.
-
-![Data Query Associated Graph Template Edit Interface][ref-1]
-
-From here, you map the various matching **Data Template** RRDfile Data Source
-names to Data Source names that exist in the XML file. There can be many Data
-Source names in the XML file, but a Graph Template may only require a few of
-them, which explains the reason for having the `Associated Data Templates`
-section of the **Data Query**. To associate the XML field with the **Data
-Templates** RRDfile Data Source, you simply select the correct one, and then
-toggle on the checkbox to the right of the XML field Data Source name.
-
-Below the `Associated Data Templates`, you will find two sections which are
-referred to as `Suggested Values` for both the **Data Source** and the **Graph**
-names. When creating **Graphs** and their associated **Data Sources** Cacti will
-use the first name in the `Suggested Values` pattern that fully replaces all the
-tags that are identified by opening and closing vertical bars. So, in the
-example above, when creating an Interface Graph, if that Interface does not have
-an ifAlias, Cacti will likely use the second `Suggested Value`, unless the
-interface does not have an IP Address, in which case it will use the third
-`Suggested Value`.
-
-Cacti also allows `Suggested Values` to replace both **Graph** and **Data
-Source** values, as in the case above, where the "rrd_maximum" column is
-replaced by the Network Interfaces maximum speed, otherwise known as the
-"ifSpeed" from an SNMP perspective.
-
-All data queries have two parts, the XML file and the definition within Cacti.
-An XML file must be created for each query, that defines where each piece of
-information is and how to retrieve it. This could be thought of as the actual
-query. The second part is a definition within Cacti, which tells Cacti where to
-find the XML file and associates the data query with one or more graph
-templates.
-
 ## Creating a Data Query
 
-Once you have created the XML file that defines your data query, you must add
-the data query within Cacti. Open **Console > Data Collection > Data Queries**
-and select **Add**. You will be prompted for some basic
-information about the data query, described in more detail below.
+Create the XML file first. The sections [SNMP Query XML
+Syntax](#snmp-query-xml-syntax), [Script Query XML
+Syntax](#script-query-xml-syntax), and [Script Server XML
+Syntax](#script-server-xml-syntax) describe it. Cacti ships examples in
+`resource/snmp_queries/`, `resource/script_queries/`, and
+`resource/script_server/`.
+
+1. Open **Console > Data Collection > Data Queries** and select **Add**.
+2. Fill in the fields in Table 12-1.
+3. Select **Create**. Cacti shows the edit page of the new data query.
+4. Read the message above the Associated Graph Templates list. If it says
+   **Could not locate XML file.**, correct the **XML Path** and select
+   **Save**. Cacti locks the associations until it finds the file.
 
 ###### Table 12-1. Field Description: Data Queries
 
-| Name                   | Description                                                                                                                                                                                                                                            |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Name                   | Give the **Data Query** a name that you will use to identify it. This name will be used throughout Cacti when presented with a list of **Data Queries**.                                                                                               |
-| Description (Optional) | Enter a more detailed description of the data query including the information it queries or additional requirements.                                                                                                                                   |
-| XML Path               | Fill in the full path to the XML file that defines this query. You can optionally use the `path_cacti` variable that will be substituted with the full path to Cacti. On the next screen, Cacti will check to make sure that it can find the XML file. |
-| Data Input Method      | This is how you tell Cacti to handle the data it receives from the data query. Typically, you will select `Get SNMP Data (Indexed)` for an SNMP query and `Get Script Data (Indexed)` for a script query.                                              |
+| Name | Description |
+| ---- | ----------- |
+| Name | A name that identifies the data query in lists throughout Cacti. |
+| Description | An optional description. Describe what the query returns and any requirements. |
+| XML Path | The full path to the XML file. The default is `<path_cacti>/resource/`. Cacti replaces the tokens `<path_cacti>`, `<path_snmpget>`, and `<path_php_binary>` with the Cacti directory and the configured paths. The file must be inside the Cacti directory. Cacti refuses a path outside it, writes a `SECURITY` entry to the log, and the query returns no data. |
+| Data Input Method | How Cacti handles the data from the query. Select **Get SNMP Data (Indexed)** for an SNMP query, **Get Script Data (Indexed)** for a script query, and **Get Script Server Data (Indexed)** for a script server query. |
 
-When you are finished filling in all necessary fields, click the Create button
-to continue. You will be redirected back to the same page, but this time with
-some additional information to fill in. If you receive a red warning that says
-'XML File Does Not Exist', correct the value specified in the 'XML Path' field.
+<a id="associated-graph-templates"></a>
 
 ### Associated Graph Templates
 
-Every data query must have at least one graph template associated with it, and
-possibly more depending on the number of output fields specified in the XML
-file. This is where you get to choose what kind of graphs to generate from this
-query. For instance, the interface data query has multiple graph template
-associations, used to graph traffic, errors, or packets. To add a new graph
-template association, simply click Add at the right of the Associated Graph
-Templates box. You will be presented with a few fields to fill in:
+Each data query needs at least one association with a Graph Template. The
+association decides which kind of graph a user can create from the query. The
+interface query, for example, has associations for traffic, errors, and
+packets.
+
+1. On the edit page of the data query, select **Add** in the **Associated
+   Graph Templates** box.
+2. Fill in the fields in Table 12-2 and select **Create**.
+3. In **Associated Data Templates**, find each Data Source that the Graph
+   Template uses. Choose the XML output field that supplies its value, then
+   enable the check box to the right of the field. Cacti does not save the
+   mapping of a Data Source whose check box is off.
+4. Fill in **Suggested Values - Graphs** and **Suggested Values - Data
+   Sources** (described below).
+5. Select **Save**.
+
+Repeat these steps for every kind of graph that the data query supports.
 
 ###### Table 12-2. Field Description: Associated Graph Templates
 
-| Name           | Description                                                                                                                                                                                                                 |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Name           | Give a name describing what kind of data you are trying to represent or graph. When the user creates a graph using this data query, they will see a list of graph template associations that they will have to choose from. |
-| Graph Template | Choose the actual graph template that you want to make the association with.                                                                                                                                                |
+| Name | Description |
+| ---- | ----------- |
+| Name | A name for the kind of graph. A user sees this name as a choice when creating a graph from the data query. |
+| Graph Template | The Graph Template for this association. The list contains only Graph Templates whose Data Templates use a data query input method. |
 
-When you are finished filling in these fields, click the Create button. You will
-be redirected back to the same page with some additional information to fill in.
-Cacti will make a list of each **Data Template** referenced in your selected
-**Graph Template** and display them under the `Associated Data Templates` box.
-As previously mentioned, for each **Data Source** item listed, you must select
-the **Data Query** output field that corresponds with it. _Do not forget to
-check the checkbox to the right of each selection, or your settings will not be
-saved._
+![Data Query Associated Graph Template Edit Interface](images/data-queries-edit2.png)
 
-The `Suggested Values` form provides you a way to control field values of **Data
-Sources** and **Graphs** created using the **Data Query**. If you specify
-multiple `Suggested Values` for the same field, Cacti will evaluate them in
-order which you can control using the up or down arrow icons. For more
-information about valid field names and variables, read the section on
-`Suggested Values`.
+**Associated Data Templates** maps the Data Sources of the Graph Template to
+output fields in the XML file. The XML file can define many output fields,
+and a Graph Template needs only some of them.
 
-When you are finished filling in all necessary fields on this form, click the
-Save button to return to the data queries edit screen. Repeat the steps under
-this heading as many times as necessary to represent all data in your XML file.
-When you are finished with this, you should be ready to start adding your data
-query to hosts.
+Cacti does not allow you to remove an association while graphs use it. The
+delete icon of an association with graphs is disabled, so that existing graphs
+stay renderable.
 
-### SNMP Query XML Syntax
+#### Suggested Values
+
+Suggested Values set the title of new graphs and the field values of new Data
+Sources. Each entry has a **Field Name**, for example `title`, and a
+**Suggested Value**. The value is text that can contain `|query_<field>|`
+variables, where `<field>` is the name of a field in the XML file. For
+example, `|query_ifAlias|` inserts the interface alias.
+
+When you give a field several Suggested Values, Cacti tries them in the
+order shown and uses the first one in which it can replace every variable.
+Use the arrow icons to change the order. If an interface has no `ifAlias`,
+Cacti uses the next Suggested Value, and so on. Put the most specific value
+first and a value that always resolves last.
+
+Cacti cuts each substituted value to the number of characters set in
+**Console > Configuration > Settings > Visual** as **Data Source Field
+Length** (default 40).
+
+Suggested Values can also set Data Source settings. In the interface query,
+for example, the `rrd_maximum` field takes its value from the interface speed
+(`ifSpeed`).
+
+### Verify the Data Query
+
+1. Open **Console > Management > Devices** and edit a device.
+2. In **Associated Data Queries**, select **Add Data Query**, choose your data
+   query and a re-index method, then select **Add**.
+3. Select the **Verbose Query** icon next to the data query.
+
+The output lists each step and each row that Cacti found. If it lists no rows,
+check the XML file, the SNMP settings of the device, or the script output.
+
+Next, create graphs from the query on **Console > Create > New Graphs**, and
+see [How To Work with Data Queries](How-To-Data-Queries.md).
+
+<a id="snmp-query-xml-syntax"></a>
+
+## SNMP Query XML Syntax
+
+The root element of the file is not significant. Cacti ships its files with
+`<interface>` as the root. This example is a shortened version of
+`resource/snmp_queries/interface.xml`:
 
 ```xml
-<query>
+<interface>
    <name>Get SNMP Interfaces</name>
    <description>Queries a host for a list of monitorable interfaces</description>
-   <oid_uptime>.1.3.x.x.x</oid_uptime>
    <oid_index>.1.3.6.1.2.1.2.2.1.1</oid_index>
-   <oid_index_parse>OID/REGEXP:.*.([0-9]{1,3}.[0-9]{1,3})$</oid_index_parse>
    <oid_num_indexes>.1.3.6.1.2.1.2.1.0</oid_num_indexes>
-   <index_order>ifDescr:ifName:ifIndex</index_order>
+   <index_order>ifName:ifDescr:ifHwAddr:ifIndex</index_order>
    <index_order_type>numeric</index_order_type>
    <index_title_format>|chosen_order_field|</index_title_format>
 
@@ -175,59 +178,64 @@ query to hosts.
          <oid>.1.3.6.1.2.1.2.2.1.1</oid>
       </ifIndex>
    </fields>
-</query>
+</interface>
 ```
 
 ###### Table 12-3. SNMP Query XML Settings Reference
 
-| Field              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| name               | (Optional) You can enter a "friendly name" for the SNMP Query here. It will not be used by Cacti, and is for identification only.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| description        | (Optional) You can enter a description for the SNMP Query here. It will not be used by Cacti, and is for identification only.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| oid_uptime         | If you have another OID that contains ticks (time), say for example a Java VM. Then, you can create a data query that specifies an alternate uptime OID. To implement this for a data query, simply add the oid_uptime XML parameter to your XML file. Then, if you select your re-index method to be Uptime Goes Backward, Cacti will use that OID to detect whether it is time to re-index the host instead of the standard SNMP OID for uptime.                                                                                                                                                                                                                                                                       |
-| oid_index          | Every SNMP Query must have an OID that represents the index values for the query when walked. As described above, any data query in Cacti must contain a field that uniquely identifies each row returned by the query. In the example above, the oid_index points to the OID of ifIndex in the interface MIB. Note: Cacti is able to parse unique indexes from the OID itself. While the regular expression used for parsing the value from the OID is defined below, you must still specify an OID that can be walked by Cacti in order to obtain the list of OIDs. Any OID defined for one of your input fields should work in this case. The values returned from the snmpwalk will be completely disregarded.      |
-| non_unique         | If set to true, Cacti will allow the Data Query index to be non-unique, and it will not attempt to change the index_order if for some reason, the chosen index field is not unique.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| oid_index_parse    | This field should only be used if you are trying to parse the unique index from the OID itself. If this field is defined, to obtain a list of indexes, Cacti walks the OID provided in the oid_index field above. It then applies the regular expression provided in this field to the list of OIDs that are returned. The matched substrings that remain become the list of indexes for this SNMP Query.                                                                                                                                                                                                                                                                                                               |
-| value_index_parse  | This field uses regular expressions to restrict the list of data returned from the get or walk method. For example: `<oid_index>.1.3.6.1.2.1.2.2.1.8</oid_index>` `<value_index_parse>OID/REGEXP:1</value_index_parse>` will only show the list of up-state interfaces. Tip - When using this field it is also worth using oid_index_parse, example: `<oid_index_parse>OID/REGEXP:.\*\.([0-9]+)$</oid_index_parse>`                                                                                                                                                                                                                                                                                                            |
-| oid_num_indexes    | An OID that can be queried to determine the total number of available indexes. If specified, this will be used to determine when to automatically re-cache this SNMP Query when it is attached to a device.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| index_order        | Cacti will attempt to find the best field to index off of based on whether each row in the query is unique and non-null. If specified, Cacti will perform this check on the fields listed here in the order specified. Only input fields can be specified and multiple fields should be delimited with a colon.                                                                                                                                                                                                                                                                                                                                                                                                          |
-| index_transient    | If set to 'true', this field instructs Cacti not to stop attempting to Graph an index if it disappears from the host cache as a result of a re-index. This setting is for indexes that come and go, for example PPPoE statistics or user statistics which appear when a user logs in, but disappear a few hours after the connection is terminated.                                                                                                                                                                                                                                                                                                                                                                      |
-| index_order_type   | For sorting purposes, specify whether the index is numeric or alphabetic. numeric: The indexes in this SNMP Query are to be sorted numerically (ie. 1,2,3,10,20,31) alphabetic: The indexes in this SNMP Query are to be sorted alphabetically (1,10,2,20,3,31).                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| index_title_format | Specify the title format to use when representing an index to the user. Any input field name can be used as a variable if enclosed in pipes (&#124;). The variable `&#124;chosen_order_field&#124;` will be substituted with the field chosen by Cacti to index off of (see index_order above).                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Field | Description |
+| ----- | ----------- |
+| name | Optional. A name for the SNMP query. Cacti does not use it. |
+| description | Optional. A description of the SNMP query. Cacti does not use it. |
+| oid_uptime | An OID that holds the uptime of the monitored object in ticks, for example for a Java virtual machine. When the device uses the re-index method **Uptime**, Cacti reads this OID instead of the standard SNMP uptime OID to decide whether to re-index. The alias `uptime_oid` also works. |
+| oid_index | Required. An OID that Cacti walks to get the index values. Every row of a query needs a unique index. In the example, `oid_index` is the OID of `ifIndex`. When you parse the index from the OID with `oid_index_parse`, you still must give an OID that Cacti can walk, because Cacti discards the returned values. Any OID of an input field works. |
+| index_type | Set to `nonunique` to let Cacti accept an index field whose values are not unique. By default Cacti skips such a field when it chooses the field to index on. |
+| oid_index_parse | Use this only to parse the index from the OID itself. Cacti walks `oid_index`, applies the regular expression to each returned OID, and uses the first captured group as the index. Write it as `OID/REGEXP:` followed by the expression. |
+| value_index_parse | Restricts the rows to those whose value from the `oid_index` walk matches a regular expression. Write it as `VALUE/REGEXP:` followed by the expression. For example, `<oid_index>.1.3.6.1.2.1.2.2.1.8</oid_index>` with `<value_index_parse>VALUE/REGEXP:^1$</value_index_parse>` keeps only the interfaces whose status is up. Combine it with `oid_index_parse` to get the index from the OID: `<oid_index_parse>OID/REGEXP:.*\.([0-9]+)$</oid_index_parse>`. |
+| oid_num_indexes | An OID that returns the number of rows. The re-index method **Index Count** reads it to decide when to rebuild the table. Without it, Cacti counts the rows that the walk of `oid_index` returns. |
+| index_order | A colon-separated list of fields. Cacti picks the first field in the list whose values are unique and not empty and uses it as the index. List only fields with the direction `input` or `input-output`. If you omit the setting, Cacti uses the first field whose `source` is `index`. |
+| index_transient | Set to `true` to keep graphing an index that disappears from the device cache after a re-index. Use it for indexes that come and go, for example PPPoE or user sessions. |
+| index_orphan_removal | Set to `true` to let Cacti delete the poller items of data sources whose index no longer exists after a re-index. Cacti keeps them when the setting is absent. |
+| index_order_type | How to sort the index. `numeric` sorts 1, 2, 3, 10, 20, 31. `alphabetic` (or `alpha`) sorts 1, 10, 2, 20, 3, 31. `alphanumeric` is also accepted. Cacti logs a warning for any other value. |
+| index_title_format | The title that Cacti shows for a row. Use any input field name as a variable between vertical bars, for example `\|ifDescr\|`. The variable `\|chosen_order_field\|` stands for the field that Cacti chose from `index_order`. |
 
 ###### Table 12-4. SNMP Query XML Field Settings Reference
 
-Each field contained within the SNMP Query must be defined under the field tag
-as shown in the example above. In addition, each defined field in the SNMP
-Query must have a unique name given to it. Do not use spaces or any
-non-alphanumeric characters; this name must be identifiable within Cacti.
+Define each field of the query inside the `<fields>` element, as the example
+shows. The element name of a field is its identifier. Use a name that is
+unique in the query and has only letters and digits.
 
-| Field                   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| name                    | Here you can specify a "friendly name" for the field. This name will be used by Cacti to help the user identify this field.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| method                  | Tell Cacti how you want it to gather SNMP information for this field. get: The `get` method performs an snmpget for the OID specified for this field appended by the index values derived from `<oid_index>/<oid_index_parse>`. walk: The `walk` method does a walk of the OID specified for this field. If all OIDs belong to the same SNMP table, both methods will return the same values, even though the 'walk' method is typically more efficient.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| source                  | When Cacti obtains a list for this field, you need to tell it how to derive its value for each row. value: The 'value' option simply returns the result of the snmpget for each row. **OID/REGEXP** (regexp_match): The **OID/REGEXP** modifier can be used when you need to use a Perl-compatible regular expression to derive the value from the OID. The most common example of this is to retrieve the IP address of an interface, and can be seen in the 'interface.xml' file. **VALUE/REGEXP** (regexp_match): The **VALUE/REGEXP** modifier can be used to parse the value based on a regular expression, returning the first match. index: Simply use the value of the index for this row as the value. If the index is being parsed from the OID using the oid_index_parse field, you must specify index here. Omit the `<oid>...</oid>` field, then. **OID2HEX/REGEXP** (regexp_match): The **OID2HEX/REGEXP** modifier can be used to parse the OID to extract IPv6 addresses. This is useful for input type fields. It also supports the 'oid_index_parse' expression as well. |
-| direction               | input: Input values are the "known" values that you will use to derive the output values, this is where the "query" part of SNMP query comes in. When you create a graph based on an SNMP query, Cacti will prompt you to choose the input value to base the graph on. output: Output values are "unknown" values that are returned from the script. An SNMP query may return multiple statistics for a single index. For instance, a single interface could return bytes/sec in, errors, packets/sec, etc. A rule of thumb is that input fields contain semi-static data that is not graphable, while the output fields contain the data that will be graphed.                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| oid                     | You must specify the actual OID that corresponds with the field. Each value for this field can be obtained by doing an snmpget on `oid.(each)snmpindex`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| oid_rewrite_pattern     | You can specify an **OID/REGEXP** string which will be replaced by the oid_rewrite_replacement string if found.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| oid_rewrite_replacement | The replacement string that Cacti substitutes for the part of each OID that matches oid_rewrite_pattern. The rewrite only occurs when both fields are set.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| oid_suffix              | The suffix, if specified will be appended to the each oid from the walk or get response, prior to the oid_rewrite_pattern to oid_rewrite_replace regular expression replace. If the method is get, Cacti will issue an snmpget to obtain the resulting data.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| rewrite_index           | Modifies the snmp values using the rewrite_index expression.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| output_format           | Determines the output format of the column values. Options are 'ascii', 'hex'. If not specified, Cacti will allow SNMP to 'guess' the output format.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Field | Description |
+| ----- | ----------- |
+| name | A name that Cacti shows to the user for this field. |
+| method | How Cacti collects the field. `get` sends an SNMP get for the field OID followed by the index. `walk` walks the field OID. Both return the same values when all OIDs belong to one SNMP table, and `walk` is usually faster. |
+| source | How Cacti derives the value of each row. `value` uses the value that SNMP returns. `index` uses the index of the row. Use it with `oid_index_parse`, and omit `<oid>`. `OID/REGEXP:` applies a regular expression to the OID and uses the first captured group. The IP address of an interface in `interface.xml` uses it. `VALUE/REGEXP:` applies a regular expression to the value and uses the first captured group. `OIDVALUE/REGEXP:` takes the form `OIDVALUE/REGEXP:<pattern>:<replacement>`, and Cacti applies it to the OID. `OID2HEX/REGEXP:` parses the OID to extract values such as IPv6 addresses and also honors `oid_index_parse`. The next three forms work with the `walk` method only. `VALUE/TEST:<value>:<then>:<else>` returns `<then>` when the SNMP value equals `<value>`, otherwise `<else>`. `VALUE/TABLE:<key>:<text>[:<key>:<text>...]` translates a value through a table and returns `N/A` for a value that is not in the table. `VALUE/HEX2IP:<start>:<length>` converts a hexadecimal value to a dotted IP address. |
+| direction | `input` fields are the known, mostly static values that identify a row. When a user creates a graph, Cacti asks the user to choose among the input values. `output` fields are the values that Cacti graphs, for example bytes or errors for an interface. `input-output` fields are both. |
+| oid | The OID of the field. Cacti reads the value of a row at `oid.<index>`. |
+| oid_rewrite_pattern | A regular expression, written as `OID/REGEXP:` followed by the expression. Cacti replaces each match in the OID with `oid_rewrite_replacement`. |
+| oid_rewrite_replacement | The replacement text for `oid_rewrite_pattern`. The rewrite takes place only when you set both settings. |
+| oid_suffix | A suffix that Cacti appends to each OID of the get or walk. Cacti applies it before the OID rewrite. For an input field, Cacti then collects the values with an SNMP get. |
+| rewrite_index | Builds the index of an input field from the values of other fields. The text is a dotted number in which `\|query_<field>\|` stands for the numeric value of another field and `\|index\|` for the row index, for example `\|query_ifIndex\|.1`. The result must contain only digits and dots, and the fields that it uses must already be processed. For an input field, Cacti then collects the values with an SNMP get. |
+| rewrite_value | A translation map of one or more entries with `<match>` and `<replace>` elements. Cacti replaces a value that equals a `<match>` with the `<replace>` text. Use it to turn codes into words. |
+| output_format | How Cacti asks for the value: `ascii` or `hex`. Any other value, or none, lets SNMP choose the format. |
+
+<a id="script-query-xml-syntax"></a>
 
 ## Script Query XML Syntax
 
+This example is a shortened version of `resource/script_queries/unix_disk.xml`:
+
 ```xml
-<query>
+<interface>
    <name>Get Unix Mounted Partitions</name>
-   <description>Queries a list of mounted partitions on a unix-based host  with the 'df' command.</description>
+   <description>Queries a list of mounted partitions on a unix-based host with the 'df' command.</description>
    <script_path>perl |path_cacti|/scripts/query_unix_partitions.pl</script_path>
    <arg_index>index</arg_index>
    <arg_query>query</arg_query>
    <arg_get>get</arg_get>
    <arg_num_indexes>num_indexes</arg_num_indexes>
    <output_delimiter>:</output_delimiter>
-   <index_order>dskDevice:dskMount</index_order>
+   <index_order>dskDevice</index_order>
    <index_order_type>alphabetic</index_order_type>
    <index_title_format>|chosen_order_field|</index_title_format>
 
@@ -238,51 +246,61 @@ non-alphanumeric characters; this name must be identifiable within Cacti.
          <query_name>device</query_name>
       </dskDevice>
    </fields>
-</query>
+</interface>
 ```
+
+The script receives these arguments:
+
+- `<arg_index>`: print one index per line.
+- `<arg_query> <query_name>`: print one `index<delimiter>value` line for every
+  row.
+- `<arg_get> <query_name> <index>`: print the value for one row.
+- `<arg_num_indexes>`: print the number of rows.
 
 ###### Table 12-5. Script Query XML Settings
 
-| Field              | Description                                                                                                                                                                                                                                                                                                                                         |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| name               | (Optional) You can enter a "friendly name" for the script query here. It will not be used by Cacti, and is for identification only.                                                                                                                                                                                                                 |
-| description        | (Optional) You can enter a description for the script query here. It will not be used by Cacti, and is for identification only.                                                                                                                                                                                                                     |
-| script_path        | Enter the complete path to the script or executable that is going to handle your script query. When in doubt, specify the full path to all binaries referenced in this path, the query may not execute otherwise.                                                                                                                                   |
-| arg_index          | Enter the argument that is to be passed to the script to retrieve a list of indexes.                                                                                                                                                                                                                                                                |
-| arg_query          | Enter the argument that is to be passed to the script to retrieve a list of values given a field name.                                                                                                                                                                                                                                              |
-| arg_get            | Enter the argument that is to be passed to the script to retrieve a single value given a field name and index value.                                                                                                                                                                                                                                |
-| arg_num_indexes    | Enter the argument that is to be passed to the script to determine the total number of available indexes. If specified, this will be used to determine when to automatically re-cache this script query when it is attached to a device.                                                                                                            |
-| output_delimiter   | Enter the one character delimiter that will be used to separate output values. This is only used when you "query" the script in which case it outputs 'index(delimiter)value'.                                                                                                                                                                      |
-| index_order        | Cacti will attempt to find the best field to index off of based on whether each row in the query is unique and non-null. If specified, Cacti will perform this check on the fields listed here in the order specified. Only input fields can be specified; separate multiple fields with a colon, as in `ifDescr:ifName:ifIndex`.                                     |
-| index_transient    | If set to 'true', this field instructs Cacti not to stop attempting to Graph an index if it disappears from the host cache as a result of a re-index. This setting is for indexes that come and go, for example PPPoE statistics or user statistics which appear when a user logs in, but disappear a few hours after the connection is terminated. |
-| index_order_type   | For sorting purposes, specify whether the index is numeric or alphabetic. numeric: The indexes in this script query are to be sorted numerically (ie. 1,2,3,10,20,31) alphabetic: The indexes in this script query are to be sorted alphabetically (1,10,2,20,3,31).                                                                                |
-| index_title_format | Specify the title format to use when representing an index to the user. Any input field name can be used as a variable if enclosed in pipes (&#124;). The variable &#124;chosen_order_field&#124; will be substituted with the field chosen by Cacti to index off of (see index_order above).                                                       |
-
-Cacti also still accepts the old misspelling `<output_delimeter>` for Script
-Queries.
+| Field | Description |
+| ----- | ----------- |
+| name | Optional. A name for the script query. Cacti does not use it. |
+| description | Optional. A description of the script query. Cacti does not use it. |
+| script_path | The command that handles the query. Cacti replaces `\|path_cacti\|` and `\|path_php_binary\|` in this setting and no other path tokens. Use full paths for every program. The command may not run otherwise. Cacti refuses a path that contains `..` or a control character. |
+| arg_prepend | Optional. A list of device variables, for example `\|host_hostname\|`, that Cacti puts in front of the other arguments. Cacti quotes each value as one argument. |
+| arg_index | The argument that makes the script return the list of indexes. |
+| arg_query | The argument that makes the script return the values of one field for all indexes. Cacti adds the `query_name` of the field. |
+| arg_get | The argument that makes the script return one value. Cacti adds the `query_name` of the field and the index. |
+| arg_num_indexes | The argument that makes the script return the number of rows. The re-index method **Index Count** uses it to decide when to rebuild the table. Without it, Cacti counts the rows that `arg_index` returns. |
+| output_delimiter | The one-character delimiter between index and value in the output of `arg_query`. Cacti also accepts the old misspelling `output_delimeter`. |
+| index_order | A colon-separated list of input fields, for example `dskDevice:dskMount`. Cacti picks the first field whose values are unique and not empty. List only fields with the direction `input` or `input-output`. |
+| index_transient | Set to `true` to keep graphing an index that disappears from the device cache after a re-index. |
+| index_order_type | `numeric`, `alphabetic` (or `alpha`), or `alphanumeric`. See Table 12-3. |
+| index_title_format | The title that Cacti shows for a row. Use input field names and `\|chosen_order_field\|` between vertical bars. |
 
 ###### Table 12-6. Script Query XML Field Settings
 
-Each field contained within the Script Query must be defined under the field tag
-as shown in the example above. In addition, each defined field in the Script
-Query must have a unique name given to it. Do not use spaces or any
-non-alphanumeric characters; this name must be identifiable within Cacti.
+Define each field of the query inside the `<fields>` element. Use a unique
+name that has only letters and digits for each field.
 
-| Field      | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| name       | Here you can specify a "friendly name" for the field. This name will be used by Cacti to help the user identify this field.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| direction  | input: Input values are the "known" values that you will use to derive the output values, this is where the "query" part of script query comes in. When you create a graph based on a script query, Cacti will prompt you to choose the input value to base the graph on. output: Output values are "unknown" values that are returned from the script. A script query may return multiple statistics for a single index. For instance, a single partition could return free disk space, total disk space, fragmentation percentage, etc. A rule of thumb is that input fields contain semi-static data that is not graphable, while the output fields contain the data that will be graphed. |
-| query_name | Enter the name that Cacti must use when asking the script for information about this field. For instance, the following should return values: '(script_name) query (query_name)'.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Field | Description |
+| ----- | ----------- |
+| name | A name that Cacti shows to the user for this field. |
+| direction | `input`, `output`, or `input-output`. Input fields are the values that identify a row. A user chooses among them when creating a graph. Output fields are the values that Cacti graphs, for example the free space of a partition. |
+| query_name | The name that Cacti passes to the script to ask for this field. For example, the command `<script> query <query_name>` must return the values. |
+
+<a id="script-server-xml-syntax"></a>
 
 ## Script Server XML Syntax
 
+A script server query uses the same settings as a script query, plus two that
+select the PHP function and the script server. This example is a shortened
+version of `resource/script_server/host_cpu.xml`:
+
 ```xml
-<query>
+<interface>
     <name>Get Host MIB CPUs</name>
     <script_path>|path_cacti|/scripts/ss_host_cpu.php</script_path>
     <script_function>ss_host_cpu</script_function>
     <script_server>php</script_server>
-    <arg_prepend>|host_hostname| |host_id| |host_snmp_version|:|host_snmp_port|:|host_snmp_timeout|:|host_ping_retries|:|host_max_oids|:|host_snmp_community|:|host_snmp_username|:|host_snmp_password|:|host_snmp_auth_protocol|:|host_snmp_priv_passphrase|:|host_snmp_priv_protocol|:|host_snmp_context|</arg_prepend>
+    <arg_prepend>|host_hostname| |host_id| |host_snmp_version|:|host_snmp_port|:|host_snmp_timeout|:|host_ping_retries|:|host_max_oids|</arg_prepend>
     <arg_index>index</arg_index>
     <arg_query>query</arg_query>
     <arg_get>get</arg_get>
@@ -305,43 +323,45 @@ non-alphanumeric characters; this name must be identifiable within Cacti.
             <query_name>usage</query_name>
         </hrProcessorLoad>
     </fields>
-</query>
-
+</interface>
 ```
 
 ###### Table 12-7. Script Server XML Settings
 
-| Field              | Description                                                                                                                                                                                                                                                                                                                                         |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| name               | (Optional) You can enter a "friendly name" for the script query here. It will not be used by Cacti, and is for identification only.                                                                                                                                                                                                                 |
-| description        | (Optional) You can enter a description for the script query here. It will not be used by Cacti, and is for identification only.                                                                                                                                                                                                                     |
-| script_path        | Enter the complete path to the script or executable that is going to handle your script query. When in doubt, specify the full path to all binaries referenced in this path, the query may not execute otherwise.                                                                                                                                   |
-| script_function    | The function within the script in the case where the script can be used for multiple data collection functions. Most script server scripts are associated with only one Data Query, but it's possible to have one script perform the collection for multiple Data Queries.                                                                          |
-| arg_prepend        | A list of device variables from the host to prepend after the script function when calling the script. This information can be used to identify the device that is being monitored or pass certain device information to the script.                                                                                                                |
-| arg_index          | Enter the argument that is to be passed to the script to retrieve a list of indexes.                                                                                                                                                                                                                                                                |
-| arg_query          | Enter the argument that is to be passed to the script to retrieve a list of values given a field name.                                                                                                                                                                                                                                              |
-| arg_get            | Enter the argument that is to be passed to the script to retrieve a single value given a field name and index value.                                                                                                                                                                                                                                |
-| arg_num_indexes    | Enter the argument that is to be passed to the script to determine the total number of available indexes. If specified, this will be used to determine when to automatically re-cache this script query when it is attached to a device.                                                                                                            |
-| output_delimiter   | Enter the one character delimiter that will be used to separate output values. This is only used when you "query" the script in which case it outputs 'index(delimiter)value'.                                                                                                                                                                      |
-| index_order        | Cacti will attempt to find the best field to index off of based on whether each row in the query is unique and non-null. If specified, Cacti will perform this check on the fields listed here in the order specified. Only input fields can be specified; separate multiple fields with a colon, as in `ifDescr:ifName:ifIndex`.                                     |
-| index_transient    | If set to 'true', this field instructs Cacti not to stop attempting to Graph an index if it disappears from the host cache as a result of a re-index. This setting is for indexes that come and go, for example PPPoE statistics or user statistics which appear when a user logs in, but disappear a few hours after the connection is terminated. |
-| index_order_type   | For sorting purposes, specify whether the index is numeric or alphabetic. numeric: The indexes in this script query are to be sorted numerically (ie. 1,2,3,10,20,31) alphabetic: The indexes in this script query are to be sorted alphabetically (1,10,2,20,3,31).                                                                                |
-| index_title_format | Specify the title format to use when representing an index to the user. Any input field name can be used as a variable if enclosed in pipes (&#124;). The variable &#124;chosen_order_field&#124; will be substituted with the field chosen by Cacti to index off of (see index_order above).                                                       |
+| Field | Description |
+| ----- | ----------- |
+| name | Optional. A name for the query. Cacti does not use it. |
+| description | Optional. A description of the query. Cacti does not use it. |
+| script_path | The path of the PHP script. Cacti starts it with the PHP binary that is set in **Console > Configuration > Settings > Paths** and replaces `\|path_cacti\|` and `\|path_php_binary\|`. |
+| script_function | The function in the script that Cacti calls. One script can hold the functions of several data queries. |
+| script_server | The script server that runs the script. The shipped file uses `php`. |
+| arg_prepend | A list of device variables that Cacti passes after the function name. The script uses them to identify the device and to read its SNMP settings. Cacti puts the values on the command line, so any user on the Cacti server can see them in the process list while the script runs. Use only the variables that the script needs. See the note after this table. |
+| arg_index | The argument that makes the script return the list of indexes. |
+| arg_query | The argument that makes the script return the values of one field for all indexes. |
+| arg_get | The argument that makes the script return one value for a field and an index. |
+| arg_num_indexes | The argument that makes the script return the number of rows. |
+| output_delimiter | The one-character delimiter between index and value in the output of `arg_query`. |
+| index_order | A colon-separated list of input fields. Cacti picks the first field whose values are unique and not empty. |
+| index_transient | Set to `true` to keep graphing an index that disappears after a re-index. |
+| index_order_type | `numeric`, `alphabetic` (or `alpha`), or `alphanumeric`. |
+| index_title_format | The title that Cacti shows for a row. Use input field names and `\|chosen_order_field\|` between vertical bars. |
+
+Variables such as `|host_snmp_community|`, `|host_snmp_password|`, and
+`|host_snmp_priv_passphrase|` are valid in `arg_prepend`. Cacti escapes them,
+but a script that receives credentials as arguments shows them in the process
+list. Prefer to read the credentials of a device from the Cacti database in
+the script.
 
 ###### Table 12-8. Script Server XML Field Settings
 
-Each field contained within the Script Query must be defined under the field tag
-as shown in the example above. In addition, each defined field in the Script
-Query must have a unique name given to it. Do not use spaces or any
-non-alphanumeric characters; this name must be identifiable within Cacti.
+Script server fields use the same settings as the script query fields in
+Table 12-6.
 
-| Field      | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| name       | Here you can specify a "friendly name" for the field. This name will be used by Cacti to help the user identify this field.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| direction  | input: Input values are the "known" values that you will use to derive the output values, this is where the "query" part of script query comes in. When you create a graph based on a script query, Cacti will prompt you to choose the input value to base the graph on. output: Output values are "unknown" values that are returned from the script. A script query may return multiple statistics for a single index. For instance, a single partition could return free disk space, total disk space, fragmentation percentage, etc. A rule of thumb is that input fields contain semi-static data that is not graphable, while the output fields contain the data that will be graphed. |
-| query_name | Enter the name that Cacti must use when asking the script for information about this field. For instance, the following should return values: '(script_name) query (query_name)'.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-
-[ref-1]: images/data-queries-edit2.png
+| Field | Description |
+| ----- | ----------- |
+| name | A name that Cacti shows to the user for this field. |
+| direction | `input`, `output`, or `input-output`, as in Table 12-6. |
+| query_name | The name that Cacti passes to the script to ask for this field. |
 
 ---
 

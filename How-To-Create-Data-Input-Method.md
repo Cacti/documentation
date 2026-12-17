@@ -1,55 +1,131 @@
 # Data Input Methods - From Script Output to Complete Graph
 
-In this How-To we will take you through the process of creating a script and
-then from the scripts output generate a complete **Graph Template** that you can
+This How-To takes you through the process of creating a script and then
+generating a complete **Graph Template** that you can
 apply to your Cacti system. You should be able to reproduce this process
 regardless of the script type in question.
 
 ## Data Input Method returning a single value
 
-Lets start with a simple script that takes a hostname or IP address as input
+Start with a simple script that takes a hostname or IP address as input
 parameter returning a single value.
 
-`<path_cacti>/scripts/ping.pl`:
+This is the `<path_cacti>/scripts/ping.pl` script that Cacti ships:
 
-```shell
-#!/usr/bin/perl
+```perl
+#!/usr/bin/env perl
+
+use strict;
+use warnings;
+use IPC::Open3;
+use Symbol 'gensym';
+
+delete @ENV{qw(PATH)};
+$ENV{PATH} = '/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/usr/local/sbin';
 
 # take care for tcp:hostname or TCP:ip@
-$host = $ARGV[0];
-$host =~ s/tcp:/$1/gis;
+my $host = $ARGV[0] // '';
+$host =~ s/^(?:tcp|udp)6?://gis;
 
-# old Linux version use "icmp_seq"
-# newer use "icmp_req" instead
-open(PROCESS, "ping -c 1 $host | grep 'icmp_[s|r]eq' | grep time |");
-$ping = <PROCESS>;
-close(PROCESS);
-$ping =~ m/(.*time=)(.*) (ms|usec)/;
+# leave IPv6 in tact
+my $host_copy = $host;
+if (($host_copy =~ tr/://) == 0) {
+	$host =~ s/:[0-9]{1,5}$//gis;
+}
 
-if ($2 == "") {
-    print "U";              # avoid cacti errors, but do not fake RRDtool stats
-}elsif ($3 eq "usec") {
-    print $2/1000;  # re-calculate in units of "ms"
-}else{
-    print $2;
+# Addition2
+# A leading '-' would be parsed by ping as an option rather than a host.
+($host) = $host =~ /^([\w.:][\w.:-]*)$/;
+if (!defined $host) {
+	print 'U';
+	exit 1;
+}
+
+# always have the language in english; LC_ALL overrides any inherited LANG
+$ENV{LC_ALL}='C';
+
+#
+# Get the OS name
+#
+my $osname = "$^O";
+
+sub run_ping {
+	my (@cmd) = @_;
+	my $err = gensym;
+	my $pid = open3(undef, my $out, $err, @cmd);
+	my @lines = (<$out>, <$err>);
+	waitpid($pid, 0);
+	return join('', @lines);
+}
+
+my @ping_cmd;
+if ($osname =~ /solaris/i) {
+	# Solaris needs a different ping command
+	@ping_cmd = ('ping', '-s', $host, '64', '1');
+} else {
+	@ping_cmd = ('ping', '-c', '1', $host);
+}
+
+my $output = run_ping(@ping_cmd);
+my $ping = '';
+for my $line (split /\n/, $output) {
+	if ($line =~ /((?:icmp_)?[sr]eq=.*t(ime|emps)|unknown host|Unknown host|not supported|Name or service not known|No address associated with name)/) {
+		$ping = $line;
+		last;
+	}
+}
+chomp($ping);
+
+if (($ping =~ 'unknown host') || ($ping =~ 'Unknown host') || ($ping =~ 'not supported') || ($ping =~ 'Name or service not known') || ($ping =~ 'No address associated with name')) {
+	if ((-f '/bin/ping6') || (-f '/sbin/ping6')) {
+		my $output6 = run_ping('ping6', '-c', '1', $host);
+		for my $line (split /\n/, $output6) {
+			if ($line =~ /((?:icmp_)?[sr]eq=.*t(ime|emps))/) {
+				$ping = $line;
+				last;
+			}
+		}
+		chomp($ping);
+	}
+}
+
+if ($ping =~ m/(.*t(?:ime|emps)=)([\w\.]*).*(ms|usec)/) {
+	my ($value, $unit) = ($2, $3);
+	if ($value eq '') {
+		print 'U'; 		# avoid cacti errors, but do not fake rrdtool stats
+	} elsif ($unit eq 'usec') {
+		print $value/1000;	# re-calculate in units of 'ms'
+	} else {
+		print $value;
+	}
+} else {
+	print 'U';
 }
 ```
+
+The device name comes from the device record, but a script must not trust it.
+The script removes a `tcp:` or `udp:` prefix and accepts the result only when
+it looks like a host name or an address. Then it starts `ping` with the
+arguments as a list, so no shell reads the host name, and it sets a fixed
+`PATH`. Keep this pattern in your own scripts. Never put a value that Cacti
+passes to your script into a shell command string, for example with
+`open(PROCESS, "ping -c 1 $host |")`.
 
 To define this script as a **Data Input Method** to Cacti go to **Data Input
 Methods** and click **Add**. You should see:
 
 ![Data Input Methods New](images/r-dim1-0.png)
 
-Please fill in **Name**, select **Script/Command** as Input Type and provide the
+Fill in **Name**, select **Script/Command** as Input Type and provide the
 command that should be used to retrieve the data. You may use `<path_cacti>` as
-a symbolical name for the path_to_your_Cacti_installation. Those commands will
-be executed from crontab; so pay attention to providing full path to binaries if
-required (e.g. `/usr/bin/perl` instead of `perl`). Enter all **Input
+a symbolical name for the path_to_your_Cacti_installation. The poller runs
+these commands, usually from cron, so give the full path to binaries when
+required, for example `/usr/bin/perl` instead of `perl`. Enter all **Input
 Parameters** in `<>` brackets. Click create to see:
 
 ![Data Input Methods edit](images/r-dim2.png)
 
-Now lets define the **Input Fields**. Click **Add** as given above to see:
+Now define the **Input Fields**. Click **Add** as given above to see:
 
 ![Input Fields](images/r-dim3.png)
 
@@ -75,7 +151,7 @@ Click **Save** and you're done.
 ## Creating the Data Template
 
 Now you want to tell Cacti, how to store the data retrieved from this script.
-Please go to **Data Templates** and click Add. You should see:
+Go to **Data Templates** and click Add. You should see:
 
 ![Data Templates New](images/r-dt1.png)
 
@@ -98,14 +174,14 @@ may look nicer. Click create to see:
 ![Data Source Item](images/r-dt3.png)
 
 Notice the new drop down **Output Field**. As there is only one Output Field
-defined by our **Data Input Method**, you'll see only this. Here's how to
-connect the **Data Source Name** (used in the RRDfile) to the Output Field of
-the Script. Click **Save** and you're done.
+defined by the **Data Input Method**, you see only this. It connects
+the **Data Source Name** (used in the RRD file) to the Output Field of the
+script. Click **Save** and you're done.
 
 ## Creating the Graph Template
 
 Now you want to tell Cacti, how to present the data retrieved from this script.
-Please go to **Graph Templates** and click **Add**. You should see:
+Go to **Graph Templates** and click **Add**. You should see:
 
 ![Graph Template New](images/r-gt1.png)
 
@@ -190,9 +266,8 @@ may look like:
 
 ## Walkthrough: Script with more Output Parameters
 
-The script below will be implemented in perl. Please note that any supported
-language is supported using Cacti from direct command execution to scripts
-written in perl, python, php, bash, etc.
+The script below is written in Perl. Cacti can run a command in any language,
+for example Perl, Python, PHP, or Bash.
 
 ```shell
 #!/usr/bin/perl -w
@@ -305,7 +380,7 @@ You should see:
 ![More Scripts dim 2](images/dim-add02.preview.png)
 
 Enter the name of the new **Data Input Method**, select **Script/Command** and
-type in the command to call the script. Please use the **full path to the
+type in the command to call the script. Use the **full path to the
 command interpreter**. Instead of entering the specific parameters, type
 `<symbolic variable name>` for each parameter the script needs. **Save**:
 
@@ -328,14 +403,20 @@ the other. All of them are listed in sequence, starting with `<host>`:
 
 ![More Scripts dim 7](images/dim-add07.png)
 
-We've used some of Cacti builtin parameters. When applied to a host, those
-variables will be replaced by the hosts actual settings. Then, this command will
-be stored in the poller_command table. Now **Save** your work to see
+This example uses some of the built-in Cacti parameters. When you apply the
+method to a device, Cacti replaces those variables with the actual settings of
+the device. Then, this command will
+be stored in the `poller_item` table. Now **Save** your work to see
 
 ![More Scripts dim 8](images/dim-add08.preview.png)
 
-After having entered all **Input Fields**, let's now turn to the **Output
-Fields**, respectively. Add the first one, udpInDatagrams:
+> **NOTE**: The command line contains the SNMP community. Any user on the Cacti
+> server can read it in the process list while the script runs. Use this
+> pattern only where that is acceptable, or use an SNMP version 3 account that
+> is limited to the data that the script reads.
+
+After having entered all **Input Fields**, add the **Output
+Fields**. Add the first one, udpInDatagrams:
 
 ![More Scripts dim 9](images/dim-add09.preview.png)
 
@@ -359,17 +440,18 @@ The previous step explained how to call the script that retrieves the data. Now
 it's time to tell Cacti, how to store them in RRDfiles. You will need a single
 **Data Template** only, even if two different output fields will be stored. RRD
 files are able to store more than one output fields; RRDtool's name for those is
-**Data Source**. So we will create
+**Data Source**. So you create
 
 1. One single **Data Template** representing one RRDfile
 
 2. Two output fields/data sources
 
 The first step is quite the same as Create the **Data Template** for a simple
-**Data Input Method**. For sure, we provide a different name, **Example - UDP
-Packets**. Now, let's enter the first **Data Source**. Again, its like above.
-But we now provide the name of **udpInPackets**, enter a **Maximum value** of
-100,000 and select the **Data Source Type** of COUNTER.
+**Data Input Method**. Use a different name, **Example - UDP
+Packets**. Now enter the first **Data Source**. It works as above,
+but use the name **udpInPackets**. The data source name is free and
+does not have to match the output field name **udpInDatagrams**. Enter a
+**Maximum value** of 100,000 and select the **Data Source Type** of COUNTER.
 
 ![Data Template - Two DS, Step1](images/dim-add13.preview.png)
 
@@ -382,7 +464,7 @@ to create the association.
 
 Then, add the second **Data Source** by pressing the plus (+) glyph and
 providing data for _udpOutPackets_. Pay attention to select the correct _Output
-Field_ defined by the **Data Input Method** as we did with the _udpInDatagrams_.
+Field_ defined by the **Data Input Method** as for _udpInDatagrams_.
 
 ![Data Template - Two DS, Step3](images/dim-add15.preview.png)
 
@@ -393,7 +475,7 @@ before.
 ## The Graph Template
 
 Most of this task of creating a **Graph Template** has already been covered in
-our example. You will basically create a new **Graph Template**, provide a
+the example. Create a new **Graph Template**, provide a
 _Line_ or an _Area Fill_ followed by a _Legend_ for both the _udpInDatagrams_
 and _udpOutDatagrams_. The result of those actions will be the image below:
 

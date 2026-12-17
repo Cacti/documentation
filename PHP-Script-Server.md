@@ -17,13 +17,11 @@ The reason that the **PHP Script Server** is so fast is that the PHP interpreter
 is started in memory one time, and for every **Data Source** polled, its
 controlling function is interpreted only once. This results in much faster
 script execution and reduced load average during the **Data Collector's** life
-cycle.
-Using the **PHP Script Server** process over the traditional exec() process nets
-roughly a 20+ fold speed improvement in Cacti's **Data Collection** process.
+cycle. Compared with the traditional exec() process, the **PHP Script Server**
+shortens the time that **Data Collection** needs.
 
-Since PHP is such a powerful language, this Cacti feature enables rapid
-collection of virtually any **Data Source** metric.  It's an excellent choice
-for both SNMP and non-SNMP based data.
+Because PHP can collect nearly any **Data Source** metric, the script server
+suits both SNMP and non-SNMP data.
 
 ## Using the Script Server
 
@@ -45,35 +43,39 @@ format.
 First, if your script is written in another language, say Perl or Python, you
 need to convert it to PHP.  Then, each PHP Script file must be changed to the
 new Script Server format. The changes are not dramatic, but required for the
-proper operation of the **PHP Script Server**. Note that you should use PHP
-internal functions for calling services rather than forking binaries within the
-PHP script as this will defeat the purpose of the **PHP Script Server**.  Follow
+proper operation of the **PHP Script Server**. Use PHP internal functions to
+call services. Do not fork binaries inside the PHP script, because that defeats
+the purpose of the **PHP Script Server**.  Follow
 the steps below to complete the migration.
 
 1. Copy your existing script to a new name. The name must begin `ss_` followed
    by your script name. The `ss_` identifies the script as being a script server
-   variety of a PHP script and is named that way to easily identify them in
-   your install. For example, if you previously had a script called
+   variety of a PHP script and makes them easy to identify in your
+   installation. For example, if you previously had a script called
    `get_mysql_stats.php`, its new name would be `ss_get_mysql_stats.php`.
 
-2. Edit the new PHP script and add the following required lines to the file,
-   where `ss_myfunction` is the same as your filename.
+2. Edit the new PHP script and add the following lines at the top of the
+   file, where `ss_myfunction` is the name of your function. They match the
+   scripts that Cacti ships, for example `scripts/ss_host_cpu.php`.
 
    ```php
    <?php
-   $no_http_headers = true;
-
-   /* display No errors */
-   error_reporting(E_ERROR);
+   error_reporting(0);
 
    if (!isset($called_by_script_server)) {
-       array_shift($_SERVER["argv"]);
-       print call_user_func_array("ss_myfunction", $_SERVER["argv"]);
+       include_once(__DIR__ . '/../include/cli_check.php');
+
+       array_shift($_SERVER['argv']);
+
+       print call_user_func_array(ss_myfunction(...), $_SERVER['argv']);
    }
-   ?>
    ```
 
-3. What was originally just mainline code must be replaced with a function
+   The `if` block runs only when you start the script from the command line.
+   The script server sets `$called_by_script_server` and calls the function
+   itself.
+
+3. What was originally mainline code must be replaced with a function
    name. For example, if your program previously contained the following three
    lines of code:
 
@@ -96,8 +98,8 @@ the steps below to complete the migration.
    ```
 
 4. If you have any additional functions declared within your script file, you
-   must prefix them to make them unique among all functions. Our recommendation
-   would be to prefix all functions with the name of the main function. For
+   must prefix them to make them unique among all functions. The recommendation
+   is to prefix all functions with the name of the main function. For
    example if you have a function called "meme" you would rename it to
    `ss_myfunction_meme`. This guarantees correct **PHP Script Server**
    functionality.
@@ -136,10 +138,9 @@ the steps below to complete the migration.
 ### XML File Changes
 
 If your **Data Sources** are based upon a **Data Query**, then you must also
-change your XML file contents and location. Please reference the XML files in
-the `<path_cacti>/resource/script_server` directory for the specifics related to
-your required modifications. However, you may also follow the instructions
-below:
+change your XML file contents and location. See the XML files in the
+`<path_cacti>/resource/script_server` directory for the details. You can also
+follow the instructions below:
 
 1. Modify the `<script_path>` tag. Change it from:
 
@@ -147,7 +148,7 @@ below:
    <script_path>|path_php_binary| -q |path_cacti|/scripts/myfunction.php</script_path>
    ```
 
-   simply to the following:
+   to the following:
 
    ```xml
    <script_path>|path_cacti|/scripts/ss_myfunction.php</script_path>
@@ -176,7 +177,7 @@ somewhat self-explanatory by now, you must make the following changes:
    (Indexed)` and change the XML file path to point to the new XML file in the
    `<path_cacti>/resource/script_server/` directory.
 
-3. Your final step is to go to the **Console > System Utilities > Rebuild Poller
+3. Open **Console > Utilities > System Utilities** and select **Rebuild Poller
    Cache** to apply the new settings.
 
 If your **PHP Script Server** script is operating correctly, you should now be
@@ -184,9 +185,9 @@ migrated to the **PHP Script Server**.
 
 ## Testing Your Script in the Script Server
 
-To test your script in the script server, simply follow the instructions below.
-When you have finished your testing, simply type "quit" + `<CR>` at the **PHP
-Script Server** command line to exit the script server.
+To test your script in the script server, follow the instructions below. When
+you have finished, type `quit` and press Enter at the **PHP Script Server**
+command line to exit the script server.
 
 1. Start the script server - You can do this by typing the following command:
 
@@ -217,10 +218,11 @@ Script Server** command line to exit the script server.
    nameA:valueA nameB:valueB ...
    ```
 
-4. To quit the script server, simply type `quit <CR>` at the command line.
+4. To quit the script server, type `quit` and press Enter at the command line.
 
-   > **Note**: If there are errors in your script, you must restart the script
-   > server before you retest your code.
+   > **NOTE**: If your script has errors, restart the script server before you
+   > retest your code.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

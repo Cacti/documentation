@@ -85,10 +85,14 @@ name.
 |input_ip_address|
 ```
 
+The name after `input_` is the name of a field of the data input method of
+the data source. The Data Streams plugin adds `|stream_<field>|` variables
+for the data that it receives. See [Data Streams](Plugin-Stream.md).
+
 ## Nth Percentile
 
 ```regex
-|[0-9]:(bits|bytes):[0-9]:(current|total|max|total_peak|all_max_current|all_max_peak|aggregate_max|aggregate_sum|aggregate_sum_peak|aggregate_current|aggregate_current_peak|aggregate_peak|aggregate):[0-9]|
+|[0-9]{1,2}:(bits|bytes):[0-9]:(current|total|max|total_peak|all_max_current|all_max_peak|aggregate_max|aggregate_sum|aggregate_sum_peak|aggregate_current|aggregate_current_peak|aggregate_peak|aggregate):[0-9]?|
 ```
 
 Nth percentile is often used by hosting providers to bill customers based on
@@ -102,18 +106,18 @@ the syntax will be parsed and the resulting numeric value will replace the
 formula. They are used in both 95th Percentile and Bandwidth Traffic Graphs
 today.
 
-In Cacti, Nth percentile works just like any other graph variable. To use this
+In Cacti, Nth percentile works like any other graph variable. To use this
 variable you must give it five arguments:
 
 ###### Table 15-1. Nth Percentile Argument Description
 
 | Name                                                                                                                        | Description                                                                                                                                                               |
 | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [0-9]                                                                                                                       | The first argument is a number between 1 and 99. This number represents the Nth percentile that you would like to calculate.                                              |
+| [0-9]{1,2}                                                                                                                     | The first argument is a number between 1 and 99. This number represents the Nth percentile that you would like to calculate.                                              |
 | (bits \| bytes)                                                                                                             | Choose whether you want to represent your Nth percentile in bits or bytes. The only valid values for this field are 'bits' and 'bytes'.                                   |
 | [0-9]                                                                                                                       | This field determines the power of 10 divisor that will be applied to your Nth percentile number. Enter '0' to leave the number alone, '3' for kilo or '6' for mega, etc. |
 | ( current \| total \| max \| total_peak \| all_max_current \| all_max_peak \| aggregate_max \| aggregate_sum \| aggregate_sum_peak \| aggregate_current \| aggregate_current_peak \| aggregate_peak \| aggregate ) | Nth Percentile Type - Refer to Nth Types below                                                                                                                            |
-| [0-9]                                                                                                                       | Enter the number of digits to use for floating point precision when printing out the final number. The default value for this field is two decimal places.                |
+| [0-9]?                                                                                                                     | Enter the number of digits to use for floating point precision when printing out the final number. The default value for this field is two decimal places.                |
 
 ###### Table 15-2. Nth Percentile Types
 
@@ -137,7 +141,7 @@ variable you must give it five arguments:
 >
 > All data sources used in a graph MUST have the same RRA definitions. If the
 > number of rows do not match when calculations are attempted, the results may
-> produce errors and invalid results. Please also be aware the aggregate
+> produce errors and invalid results. Be aware that the aggregate
 > functions take more memory and processor power when used. Recommended minimum
 > of 64 megs memory limit for PHP when querying large ranges or graphs with a
 > large amount of aggregated data sources.
@@ -158,7 +162,7 @@ Bandwidth summation is useful for summing up all values in an RRDfile for a
 given time range. This is typically useful on traffic graphs where you can see a
 total of all traffic that has gone through an interface in a given time period.
 
-In Cacti, bandwidth summation works just like any other graph variable. To use
+In Cacti, bandwidth summation works like any other graph variable. To use
 this variable you must give it four arguments:
 
 ###### Table 15-3. Bandwidth Summation Argument Description
@@ -222,14 +226,23 @@ host fields they correspond to.
 
 ## Data Collector and Site Variables
 
-Any column of the Data Collector that polls the device, or of the device's Site,
-can be used by adding the column name to a `poller_` or `site_` prefix.  For
-example, `|poller_name|` and `|site_name|`.  The variables can be placed in
+You can use a column of the Data Collector that polls the device, or of the
+device's Site, by adding the column name to a `poller_` or `site_` prefix. For
+example, `|poller_name|` and `|site_name|`. You can place the variables in
 graph text.
+
+Cacti makes only these Data Collector columns available: `id`, `disabled`,
+`name`, `notes`, `status`, `log_level`, `timezone`, `hostname`, `total_time`,
+`max_time`, `min_time`, `avg_time`, `total_polls`, `processes`, `threads`,
+`sync_interval`, `devices`, `snmp`, `script`, `server`, `last_update`,
+`last_status`, `last_sync`, and `requires_sync`. A new column of the
+Data Collector table is not available in graph text until it is added to this
+list. All columns of the Site are available.
 
 ## Path Variables
 
-Script query paths can use the following variables:
+Script query paths use the following variables in the form `|name|`. The
+`script_path` setting of a data query replaces only these two variables.
 
 ###### Table 15-5. Path Variables
 
@@ -237,6 +250,11 @@ Script query paths can use the following variables:
 | :---------------------- | :------------------------------------------------ |
 | \|path_cacti\|          | The Cacti base path                               |
 | \|path_php_binary\|     | The PHP binary path from the Cacti Paths settings |
+
+The XML Path of a data query and the input string of a data input method use
+the angle-bracket form instead: `<path_cacti>`, `<path_php_binary>`, and
+`<path_snmpget>`. The XML Path and the input string of a data input method
+accept all three.
 
 ## Example Use
 
