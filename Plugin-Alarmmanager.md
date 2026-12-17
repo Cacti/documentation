@@ -49,12 +49,13 @@ name must be `alarmmanager`, not `plugin_alarmmanager`.
      https://github.com/Cacti/plugin_alarmmanager.git alarmmanager
    ```
 
-3. Give the web server account ownership of the plugin files. Use `apache` on
-   Enterprise Linux, or `www-data` on Debian and Ubuntu:
+3. Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. The web server does not need
+   write access to the plugin code.
 
-   ```sh
-   sudo chown -R apache:apache /var/www/html/cacti/plugins/alarmmanager
-   ```
+   At run time the poller user writes `workers.json` in `cache/alarmmanager/`
+   under the Cacti folder, outside the plugin directory, and creates that
+   folder when it can.
 
 4. Open **Console > Configuration > Plugins**, then install and enable **Alarm
    Manager**. Installation creates the database schema and an encryption key.

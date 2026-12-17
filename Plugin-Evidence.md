@@ -83,12 +83,9 @@ name must be `evidence`.
      https://github.com/Cacti/plugin_evidence.git evidence
    ```
 
-2. Give the web server account ownership of the plugin files. Use `apache` on
-   Enterprise Linux, or `www-data` on Debian and Ubuntu:
-
-   ```sh
-   sudo chown -R apache:apache /var/www/html/cacti/plugins/evidence
-   ```
+2. Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. The web server does not need
+   write access to the plugin code.
 
 3. Open **Console > Configuration > Plugins**, then install and enable the
    plugin. The Plugins page lists it as **Evidence - SN, HW, version, ...**.

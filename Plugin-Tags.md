@@ -39,12 +39,9 @@ name must be `tags`, not `plugin_tags`.
      https://github.com/Cacti/plugin_tags.git tags
    ```
 
-2. Give the web server account ownership of the plugin files. Use `apache` on
-   Enterprise Linux, or `www-data` on Debian and Ubuntu:
-
-   ```sh
-   sudo chown -R apache:apache /var/www/html/cacti/plugins/tags
-   ```
+2. Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. The web server does not need
+   write access to the plugin code.
 
 3. Open **Console > Configuration > Plugins**, then install and enable
    **Tags**.
@@ -214,8 +211,9 @@ begin with `plugin_tags` or `tags_`. Back up the database first.
 
 Cacti 1.2.x has no such action, so the tables and settings stay. Back up the
 database first. Then, after you uninstall, you can drop the four tables
-yourself, naming each one, and nothing else: `plugin_tags_event`, `plugin_tags_event_archive`, `plugin_tags_uptime`,
-and `plugin_tags_state`. The plugin has no other removal step in 1.2.x.
+yourself, naming each one, and nothing else: `plugin_tags_event`,
+`plugin_tags_event_archive`, `plugin_tags_uptime`, and `plugin_tags_state`.
+The plugin has no other removal step in 1.2.x.
 
 ## Related pages
 
