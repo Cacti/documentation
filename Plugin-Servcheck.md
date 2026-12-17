@@ -1,195 +1,275 @@
 # Service Check
 
-Servcheck monitors network services from Cacti. An administrator defines a
-service check, chooses a service type (HTTP, mail, DNS, LDAP, FTP, SNMP, SSH
-and others), optionally gives a string that a healthy response must contain,
-and Servcheck runs the check on every poller cycle, records the result and
-connection statistics, and sends email when the state changes, a certificate
-is about to expire, or a check is slow. It is for administrators who want
-service-level checks beside device monitoring. The plugin is based on the
-Webseer plugin and has its own menu entry and tables.
+Servcheck monitors network services from Cacti. You define a service check,
+choose a service type (HTTP, mail, DNS, LDAP, FTP, SNMP, SSH, and others), and
+optionally give a string that a healthy response must contain. Servcheck runs
+the check on the poller cycle, records the result and connection statistics,
+and sends email when the state changes, a certificate is about to expire, or a
+check is slow. Use it for service-level checks beside device monitoring. It is
+based on the Webseer plugin and replaces it.
 
-This page follows the plugin's `main` branch, which is unreleased and can
-change. The branch declares version 0.4 and Cacti compatibility 1.2.29 in its
-`INFO` file. Its display name in `INFO` is Service Monitor, and its menu entry
-is **Service Checker**. Do not treat this page as a description of a released
-version.
+This page describes plugin version 1.0.3, the latest release. The plugin's
+display name is Service Monitor, and its menu entry is **Service Checker**. It
+requires Cacti 1.2.29 or later.
 
 ## Requirements
 
-- Version 0.4 and Cacti 1.2.29 or later, as declared in `INFO`.
-- The PHP cURL library for the cURL based checks (HTTP, HTTPS, mail, LDAP,
-  FTP, SCP, SMB, MQTT, DNS over HTTPS and REST). The README notes that a
-  default libcurl build does not compile in every service, so protocols such
-  as SMB and LDAP can need a libcurl built with them.
-- Cacti's SNMP functions for the **SNMP get** and **SNMP walk** types. The
-  **SSH command** and **SFTP** types use the phpseclib 3 library classes.
-- The OpenSSL PHP extension, which the plugin uses to store credentials in
-  encrypted form.
-- The Maintenance (`maint`) plugin is optional. When it is enabled, Servcheck
-  skips tests that have an active maintenance schedule.
-- The `INFO` file declares remote collection support. Tests, credentials,
-  proxies and CA chains are replicated to remote pollers.
-- The PHP binary path from Cacti's **Paths** settings, which the poller uses
-  to start the check processes. If it is empty, `php` is used.
+- Cacti 1.2.29 or later, and the PHP version that your Cacti release requires.
+- The PHP cURL extension for the cURL-based checks: HTTP, HTTPS, mail, LDAP,
+  FTP, SCP, SMB, MQTT, DNS over HTTPS, and REST. A default libcurl build does
+  not include every protocol, so SMB or LDAP can need a libcurl built with
+  them.
+- Cacti's SNMP functions for **SNMP get** and **SNMP walk**.
+- The phpseclib 3 or 4 library that Cacti supplies, for **SSH command on
+  remote system** and **SFTP**.
+- The OpenSSL PHP extension, which the plugin uses to encrypt credentials.
+- The PHP binary path in **Console > Configuration > Settings > Paths**. The
+  poller uses it to start the check processes. If it is empty, the plugin uses
+  `php`.
+- Optional: the Maintenance (`maint`) plugin. Servcheck skips tests that have
+  an active maintenance schedule.
 
-## Installation
+Servcheck supports remote Data Collectors. It replicates tests, credentials,
+proxies, and CA chains to them.
 
-Follow the generic steps in [Plugin Management](Plugins.md), installing the
-plugin in `plugins/servcheck`. Grant the **Service Check Admin** realm to the
-users who manage checks, then open **Console > Management > Service Checker**.
+<a id="installation"></a>
+## Install
 
-When you upgrade the plugin files, restart the Servcheck background process:
-`poller_servcheck.php` runs for a while and keeps the old code in memory.
-Stop the running `poller_servcheck.php`, and Cacti's poller starts it again on
-the next cycle. On upgrade the plugin also removes its own development-only
-files, such as the `tests` directory.
+1. Download the release into the plugins folder under the directory name
+   `servcheck`, not `plugin_servcheck`. Replace `<cacti-root>` with your Cacti
+   directory, and `www-data` with the account your web server runs as (for
+   example `apache` on Enterprise Linux):
 
-On Cacti releases below 1.2.31, the Cancel buttons on forms need a click
-binding for the `cactiReturnTo` class in `include/layout.js`. The README has
-the snippet.
+   ```bash
+   cd <cacti-root>/plugins
+   sudo git clone --branch v1.0.3 --depth 1 \
+     https://github.com/Cacti/plugin_servcheck.git servcheck
+   sudo chown -R www-data:www-data servcheck
+   ```
 
-Uninstalling the plugin drops its tables, including all tests and logs.
+2. Open **Console > Configuration > Plugins**, then install and enable
+   **Service Monitor**. See [Plugin Management](Plugins.md).
+3. Grant **Service Check Admin** to the users who manage checks.
+4. Open **Console > Management > Service Checker**.
+
+On Cacti releases before 1.2.31, the **Cancel** buttons on forms need a click
+binding for the `cactiReturnTo` class in `include/layout.js`. The [plugin
+README][readme] has the snippet.
+
+Installation creates the tables `plugin_servcheck_test`,
+`plugin_servcheck_log`, `plugin_servcheck_proxy`, `plugin_servcheck_ca`, and
+`plugin_servcheck_credential`. It registers one realm and adds the menu
+entry. It also registers Intropage panels
+if the Intropage plugin is installed.
+
+## Upgrade
+
+1. Back up the Cacti database and the `plugins/servcheck` directory.
+2. Replace the files with the new release, keeping the directory name
+   `servcheck` and the web server ownership.
+3. Stop the running `poller_servcheck.php` process. It runs for a while and
+   keeps the old code in memory. Cacti's poller starts it again on the next
+   cycle.
+
+On upgrade, the plugin updates its tables, removes files that the release no
+longer ships, and removes the `tests` directory.
+
+Read these notes when you upgrade from an earlier release:
+
+- Release 1.0 encrypts credentials with AES-256-GCM under a random key and
+  re-encrypts the credentials that earlier releases saved. The plugin logs any
+  credential it cannot read. Enter those again on the **Credential** tab.
+- Release 1.0.3 encodes the user name and password in FTP, SCP, and MQTT
+  addresses and in SMB and proxy logins. If you stored a value pre-encoded as a
+  workaround, such as `%2F` for `/` or `%25` for `%`, save it again with the
+  real character.
+- Release 1.0 sends certificate expiry notices daily once the certificate
+  expires within 5 days, not only after it expires.
+
+Do not uninstall the plugin as an upgrade step. Uninstalling drops the tables,
+which deletes all tests, credentials, and logs.
 
 ## Permissions
 
-The plugin registers one realm in `setup.php`.
+The plugin registers one realm.
 
-| Realm | Pages covered |
+| Realm | Allows |
 | --- | --- |
-| Service Check Admin | `servcheck_test.php`, `servcheck_credential.php`, `servcheck_curl_code.php`, `servcheck_proxy.php`, `servcheck_ca.php` |
+| **Service Check Admin** | Opens every page of the plugin: the dashboard, tests, CA certificates, proxies, credentials, and cURL return codes. |
+
+A check makes the Cacti server, or the Data Collector you select, connect to
+the address you enter, with the credential you choose. Grant the realm only to
+administrators you trust with that.
 
 ## Settings
 
-Settings are on the **Servcheck** tab of **Console > Configuration >
-Settings**.
+Open **Console > Configuration > Settings** and select the **Servcheck** tab.
 
 ### Notification Preferences
 
-| Setting | Default | Purpose |
+| Setting | Default | What it changes |
 | --- | --- | --- |
-| **Send Email separately for each address** | off | Send each email separately for each address. |
-| **Stop sending all notification** | off | Servcheck sends no email at all. Notification can also be turned off for a single test. |
-| **Enable Command Execution** | off | Allow running a command on Servcheck events. Each test can opt in or out. |
-| **Status Change Command** | empty | Command to run when a basic, search or certificate expiration test returns a different result. It cannot have command line arguments. The test details are passed in environment variables such as `SERVCHECK_TEST_NAME`, `SERVCHECK_EXTERNAL_ID` and `SERVCHECK_TEST_TYPE`. |
-| **Concurrent Check Processes** | 8 | Number of service check processes to run at the same time. The description advises against going above twice the number of cores. |
-| **Certificate expiry date advanced notification email** | 7 | Days before certificate expiry to send a notice. Choices are Disabled, 3 days, 1 week, 3 weeks, 30, 60 or 90 days. |
-| **Certificate expiry notification email interval** | 10 | Days between expiry notices. After the expiry date, the notice is sent every day. |
-| **How long to keep logs** | see note | Age after which older logs are deleted: Never, 24 hours, 7 days, 90 days, 180 days or 1 year. |
-| **Maximum test duration in seconds** | 3 | Default for tests that do not use a duration threshold. With a threshold, the maximum is the threshold plus 2 seconds. |
+| **Send Email separately for each address** | Off | Sends each email separately for each address. |
+| **Stop sending all notification** | Off | Servcheck sends no email at all. You can also turn notification off for one test. |
+| **Enable Command Execution** | Off | Allows a command to run on Servcheck events. Each test can opt in or out. |
+| **Status Change Command** | Empty | The command to run when a basic, search, or certificate expiration test returns a different result. It cannot take command-line arguments. The test details arrive in environment variables such as `SERVCHECK_TEST_NAME`, `SERVCHECK_EXTERNAL_ID`, and `SERVCHECK_TEST_TYPE`. |
+| **Concurrent Check Processes** | 8 | The number of check processes that run at once, from 1 to 30. Do not go above twice the number of CPU cores. |
+| **Certificate expiry date advanced notification email** | 1 week in advance | Days before expiry to start notices: Disabled, 3 days, 1 week, 3 weeks, 30, 60, or 90 days. |
+| **Certificate expiry notification email interval** | 10 days | Days between notices: 1, 3, 5, 7, 10, 15, 20, or 30. Notices are daily once the certificate expires within 5 days, and after it expires. |
+| **How long to keep logs** | 90 days | The age after which Servcheck deletes log entries: Never, 24 hours, 7 days, 90 days, 180 days, or 1 year. A stored value that is not in the list counts as 90 days. |
+| **Maximum test duration in seconds** | 3 | The default limit for tests without a duration threshold. With a threshold, the limit is the threshold plus 2 seconds. |
 
-The code gives **How long to keep logs** a default of 8, which is not one of
-the listed choices. Select a value explicitly.
+The **Status Change Command** runs on the Cacti server with the poller's
+rights. Use a command you control and keep its file writable only by trusted
+accounts. The plugin's `example_script.sh` shows how to use the variables.
 
 ### HTTP/HTTPS Check Settings
 
-| Setting | Default | Purpose |
+| Setting | Default | What it changes |
 | --- | --- | --- |
-| **User Agent** | a current desktop browser string | User-Agent sent with HTTP, HTTPS and other cURL based checks. Leave blank to use the built-in default. |
+| **User Agent** | A current desktop browser string | The User-Agent that HTTP, HTTPS, and other cURL-based checks send. Leave it empty for the built-in default. |
 
-## Using Service Check
+<a id="using-service-check"></a>
+## Use Service Check
 
-Open **Console > Management > Service Checker**. The page has five tabs:
-**Tests**, **CA certificates**, **Proxies**, **Credential** and **Curl return
-codes**.
+Open **Console > Management > Service Checker**. The page has six tabs:
+**Dashboard**, **Tests**, **CA certificates**, **Proxies**, **Credential**,
+and **Curl return codes**.
 
-The following screenshot shows the **Tests** tab with synthetic data: one test
-that is disabled, one in error and several healthy ones, with their last check,
-statistics, duration, trigger state and result.
+The **Dashboard** shows cards for service health, a status grid, certificate
+expiry, and, over the timespan you choose, availability, failed runs, response
+time, the slowest checks, and the top offenders. Use the **Site** filter to
+limit the cards to Cacti sites. Cacti remembers your layout, sites, and
+refresh interval. When Intropage is installed, the cards are also available as
+Intropage panels. Only users who hold **Service Check Admin** see data in them.
+
+The **Tests** tab lists the checks. This screenshot shows synthetic data: one
+disabled test, one in error, and several healthy ones.
 
 ![Test list with synthetic tests in several states][img-servcheck-tests]
 
-The list has a regular expression search and **State**, **Refresh** and
-**Checks** filters. The status colors are Error, Long duration, Warning,
-Failing, Ok and Disabled. Each row has icons to edit the test, enable or
-disable it, view its history, view the last returned data and view its graph.
-Bulk actions are **Delete**, **Disable**, **Enable**, **Duplicate**, **Clear
-statistics** and **Clear log**.
+The list has a regular expression search and the **State**, **Refresh**, and
+**Checks** filters. The states are Error, Long duration, Warning, Failing, Ok,
+and Disabled. Each row has icons to edit the test, enable or disable it, view
+its history, view the last returned data, and view its graph. The bulk actions
+are **Delete**, **Disable**, **Enable**, **Duplicate**, **Clear statistics**,
+and **Clear log**.
 
 ### Add a service check
 
 1. On the **Tests** tab, add a test.
 2. Under **General Settings**, set **Service Check Name**, **How many
    attempts** (default 3), **Enable test** (default on), **Enable run script
-   for this test** (default on) and the **Poller**. The first successful
-   attempt ends the check. If none succeeds, a failure is recorded.
-3. Choose **Type of service**. The types are HTTP and HTTPS, SMTP (plain,
-   STARTTLS and SMTPS), IMAP and POP3 (plain, STARTTLS and encrypted), DNS and
-   DNS over HTTPS, LDAP and LDAPS, FTP, TFTP, SCP, SMB and SMBS, MQTT, REST API
-   with Basic, API key, OAuth2/Bearer or cookie authentication, SNMP get and
-   walk, SSH command and SFTP. The page shows the default port of each type.
-4. Enter **IP Address or DNS name of server**. Add `:port` to use another port.
-   **Resolve DNS to Address** forces a name to resolve to an address that you
+   for this test** (default on), and **Poller**. The first successful attempt
+   ends the check. If none succeeds, Servcheck records a failure.
+3. Choose **Type of service**. The default is HTTP plaintext. The list shows
+   the default port of each type. It includes HTTP and HTTPS, SMTP, IMAP, and
+   POP3 (plain, STARTTLS, and encrypted), DNS and DNS over HTTPS, LDAP and
+   LDAPS, FTP, TFTP, SCP, SMB and SMBS, MQTT, REST API (Basic, API key,
+   OAuth2/Bearer, and cookie), SNMP get and walk, SSH command, and SFTP.
+4. Enter **IP Address or DNS name of server**. Add `:port` to use another
+   port. **Resolve DNS to Address** makes a name resolve to an address that you
    give.
-5. Under **Service settings**, fill in the fields that apply to the type. They
-   include **Credential**, **SNMP OID**, **SSH command**, **LDAP Search**,
-   **DNS Name for Query**, **Path Part of URL**, **Requires Authentication**,
-   **Proxy Server**, **Check Certificate** and **Check and notify Certificate
-   expiration**. For a custom certificate authority, choose a **CA Chain**.
+5. Under **Service settings**, fill in the fields that apply to the type, such
+   as **Credential**, **SNMP OID**, **SSH command**, **LDAP Search**, **DNS
+   Name for Query**, **Path Part of URL**, **Proxy Server**, and **CA Chain**.
+   Leave **Check Certificate** on. See
+   [Certificate and host key checks](#certificate-and-host-key-checks).
 6. Under **Parameters**, set **How Often to Test** (every N poller runs),
    **Trigger** (how many times the service must be down before an alert),
-   **Long duration alert** and **Number of duration violations in a row**.
-7. Under **Verification Strings**, set **Response Search String**,
-   **Response Search String - Maintenance** and **Response Search String -
-   Failed**. The maintenance string marks a response that shows the service is
-   under maintenance. The failed string alerts only when it is found.
+   **Long duration alert**, and **Number of duration violations in a row**.
+7. Under **Verification Strings**, set **Response Search String**, **Response
+   Search String - Maintenance**, and **Response Search String - Failed**. The
+   maintenance string marks a response that shows planned maintenance. The
+   failed string alerts only when Servcheck finds it.
 8. Under **Notification Settings**, set **Email notification** (default on),
-   **Notify Format**, **Notification List**, **Notify Accounts**, **Extra Alert
-   Emails**, **Notes** and **External ID**.
+   **Notify Format**, **Notification List**, **Notify Accounts**, **Extra
+   Alert Emails**, **Notes**, and **External ID**.
+9. Save the test. After the next poller cycle, check its **Status** and
+   history.
 
-### Credentials, proxies and CA chains
+Only test servers that you are allowed to test.
 
-- **Credential** entries hold the secrets for tests. The credential types are
-  username and password, REST API (Basic, API key, OAuth2/Bearer, cookie),
-  SNMP v1 or v2, SNMP v3 and SSH private key.
-- **Proxies** hold a name, hostname, HTTP port (default 80), HTTPS port
-  (default 443) and an optional credential, for tests that need a web proxy.
-- **CA certificates** hold a name and a CA chain. Servcheck checks certificates
-  against the bundled file of common root certificate authorities. For a
-  private authority, upload the whole chain (CA and intermediate
-  certificates) and select it in the test.
+### Credentials, proxies, and CA chains
+
+- **Credential** entries hold the secrets for tests. The types are user name
+  and password, REST API (Basic, API key, OAuth2/Bearer, cookie), SNMP v1 or
+  v2, SNMP v3, and SSH private key.
+- **Proxies** hold a name, host name, HTTP port (default 80), HTTPS port
+  (default 443), and an optional credential.
+- **CA certificates** hold a name and a CA chain.
+
+Servcheck encrypts credentials in the database with AES-256-GCM. The key is
+stored in the same database, so a database dump or account with database
+access can reach the credentials. Limit database access, encrypt backups, and
+use accounts that have only the rights the check needs. Do not put real
+credentials in notes, descriptions, or the test name.
+
+### Certificate and host key checks
+
+- **Check Certificate** is on by default for new TLS tests. Leave it on.
+  Turn it off only for a server you control that has a self-signed
+  certificate, and only until you can add that certificate as a CA chain.
+- Servcheck checks certificates against a bundled file of common root
+  certificate authorities. For a private authority, such as one in a
+  Microsoft Active Directory environment, upload the whole chain (the CA and
+  its intermediate certificates) on the **CA certificates** tab and select it
+  as **CA Chain** in the test.
+- A plain HTTP test that redirects to HTTPS always checks the HTTPS server's
+  certificate.
+- Mail checks that use STARTTLS or implicit TLS negotiate only TLS 1.2 and
+  1.3.
+- SSH and SFTP tests check the server's host key before they send a
+  credential. The first check records its SHA256 fingerprint in **SSH Host Key
+  Fingerprint**, and later checks fail if the server presents another key.
+  After a planned key change, clear the field or enter the new fingerprint.
+  `ssh-keygen -lf` prints it. SCP tests check the key only when you enter a
+  fingerprint, and they need cURL 7.80 or later to do so.
+- MQTT checks use plaintext. A user name and password you give an MQTT test
+  cross the network in clear text.
 
 ### Graph template
 
-The `templates` directory contains a data query and script server files for
-graphing a test. Copy `servcheck.xml` to the Cacti `resource/script_server`
-directory and `ss_servcheck.php` to the Cacti `scripts` directory. Import
-`cacti_data_query_servcheck_plugin.xml` from **Console > Import/Export >
-Import Templates**, then add the **Plugin Servcheck** data query to the device.
+The `templates` directory has a data query and script server files for
+graphing a test.
 
-## Background Processing
+1. Copy `servcheck.xml` to the Cacti `resource/script_server` directory.
+2. Copy `ss_servcheck.php` to the Cacti `scripts` directory.
+3. Import `cacti_data_query_servcheck_plugin.xml` at **Console >
+   Import/Export > Import Templates**.
+4. Add the **Plugin Servcheck** data query to the device.
 
-Servcheck hooks into `poller_bottom` and starts `poller_servcheck.php` in the
-background on every poller cycle. The master process registers itself so that
-only one copy runs per poller. It then starts up to **Concurrent Check
-Processes** `servcheck_process.php` children, each handling a share of the
-enabled tests for that poller, and waits for them. A test that is not yet due
-(**How Often to Test**) or that has an active maintenance schedule is skipped.
+## Background processing
 
-For each test the result, search result, duration, certificate data, cURL
-code and the returned data are stored in the log table, and statistics are
-updated. Servcheck can send email for these events: a service state change, a
-change in the search result, certificate expiration and a long duration. When
-**Enable Command Execution** is on, it can also run the **Status Change
-Command**.
+Servcheck hooks into the end of each poller cycle and starts
+`poller_servcheck.php` in the background. The master process registers itself
+so that only one copy runs per poller. It starts up to **Concurrent Check
+Processes** `servcheck_process.php` children, each with a share of the enabled
+tests, and waits for them. It skips a test that is not yet due or that has an
+active maintenance schedule.
+
+For each test, Servcheck stores the result, search result, duration,
+certificate data, cURL code, and returned data in the log table, and updates
+the statistics. It sends email for a state change, a change in the search
+result, certificate expiration, and a long duration. With **Enable Command
+Execution** on, it can also run the **Status Change Command**.
 
 At the end of a run, the master process writes a `SERVCHECK STATS` line to the
-Cacti log. On poller 1, it also deletes log rows older than 30 days. Each
-check process additionally applies the **How long to keep logs** setting to
-its test.
+Cacti log. On poller 1, it also deletes log entries older than **How long to
+keep logs**, including those of deleted or disabled tests.
 
-## Command-Line Tools
+## Command-line tools
 
 Run these as the Cacti poller user.
 
-```console
+```text
 usage: poller_servcheck.php [--debug] [--force]
 
 --force    - Force all the service checks to run now. Run even if the job is disabled or set to run less frequently than every poller cycle
 --debug    - Display verbose output during execution
 ```
 
-```console
+```text
 usage:
 servcheck_process.php --id=N [--debug] [--force]
 
@@ -205,38 +285,30 @@ servcheck_process.php --process=N [--debug] [--force]
 To debug one test, run `servcheck_process.php --id=<ID> --force --debug` from
 the plugin directory.
 
-The plugin's `example_script.sh` shows how a **Status Change Command** can use
-the test variables.
-
 ## Troubleshooting
 
-- A certificate check fails for a certificate from a private authority: add
-  the whole chain on the **CA certificates** tab and select it in the test.
-- POP3 and IMAP checks return wrong results: enter a correct username and
-  password. The README states that without credentials cURL can return an
-  incorrect result.
-- A protocol such as SMB or LDAP does not work: the libcurl build might not
-  include it. The README says libcurl must then be built with it.
-- A test is slow or times out: the default maximum duration is 3 seconds.
-  Raise **Long duration alert** on the test, remembering that the maximum then
-  becomes that value plus 2 seconds.
-- A test never runs: check that the test is enabled, that **How Often to
-  Test** is not set to a longer interval, and that no maintenance schedule is
-  active. Use `--force` to run it now.
-- Checks that download files should use small text files, as the README
-  recommends.
-- Use `servcheck_process.php --id=N --force --debug` to see detailed output of
-  one test.
-- Only test servers that you are allowed to test.
-- If the log shows "Not Running Service Check process N because it is still
-  running", a previous child process has not finished yet.
+| Symptom | Cause | Action |
+| --- | --- | --- |
+| A certificate check fails for a private authority. | Servcheck does not know the authority. | Add the whole chain on the **CA certificates** tab and select it in the test. |
+| POP3 or IMAP checks give wrong results. | cURL can return an incorrect result without credentials. | Enter a correct user name and password. |
+| SMB or LDAP does not work. | The libcurl build lacks the protocol. | Use a libcurl built with it. |
+| A test is slow or times out. | The default maximum duration is 3 seconds. | Raise **Long duration alert** on the test. The limit becomes that value plus 2 seconds. |
+| A test never runs. | It is disabled, **How Often to Test** is long, or a maintenance schedule is active. | Check each, or run it with `--force`. |
+| The log shows `Not Running Service Check process N because it is still running`. | A previous child process has not finished. | Wait, or find the slow test. |
+| The tests download large files. | Download tests read the whole file. | Download only small text files. |
 
-## More Information
+## Uninstall
 
-- [Servcheck repository](https://github.com/Cacti/plugin_servcheck)
-- [Servcheck README][readme]
+Export or note the tests you need. Uninstalling drops the test, log, proxy, CA,
+and credential tables, which deletes all of them, and removes the Intropage
+panels. Then delete the `plugins/servcheck` directory.
+
+<a id="more-information"></a>
+## Related pages
+
 - [Plugin Management](Plugins.md)
 - [Supported plugins](supported-plugins.md)
+- [Servcheck repository](https://github.com/Cacti/plugin_servcheck)
 
 [img-servcheck-tests]: images/plugin-servcheck-tests.png
 [readme]: https://github.com/Cacti/plugin_servcheck/blob/main/README.md
