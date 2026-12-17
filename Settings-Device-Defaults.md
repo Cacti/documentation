@@ -61,21 +61,24 @@ Those settings include:
 - **Retries** - The default number of times to retry a query if SNMP times out
   (SNMP v1, v2, v3)
 
-- **Security Level** - The default Security Level (SNMP v3)
+- **Security Level** - The default Security Level (SNMP v3). The default is
+  `authPriv`
 
-- **Auth Protocol** - The default Authentication Protocol to use (SNMP v3)
+- **Auth Protocol (v3)** - The default Authentication Protocol to use. The
+  default is `SHA`
 
-- **Auth User** - The default Authentication User to use (SNMP v3)
+- **Auth User (v3)** - The default Authentication User to use
 
-- **Auth Passphrase (v3)** - The default Authentication Passphrase to use (SNMP v3)
+- **Auth Passphrase (v3)** - The default Authentication passphrase to use
 
-- **Privacy Protocol** - The default Privacy Protocol to use (SNMP v3)
+- **Privacy Protocol (v3)** - The default Privacy Protocol to use. The
+  default is `AES`
 
-- **Privacy Passphrase (v3)** - The default Privacy Passphrase to use (SNMP v3)
+- **Privacy Passphrase (v3)** - The default Privacy passphrase to use
 
-- **SNMP Context** - The default SNMP Context to use (SNMP v3)
+- **SNMP Context (v3)** - The default SNMP Context to use
 
-- **SNMP Engine ID** - The default SNMP Engine ID to use (SNMP v3)
+- **SNMP Engine ID (v3)** - The default SNMP Engine ID to use
 
 ## SNMP Behavior
 
@@ -115,12 +118,6 @@ Those settings include:
   `Re-index` activities on tables whose OIDs are not returned in increasing
   order.  Off by default.
 
-- **Downed Device SNMP Recovery Options Set** - SNMP options set applied when
-  attempting recovery on a downed device.
-
-- **Downed Device SNMP Recovery Options Retry Frequency** - Interval between
-  SNMP recovery option retries for downed devices.
-
 ## Availability / Reachability
 
 Cacti's `Availability / Reachability` define how to perform initial checks prior
@@ -137,7 +134,8 @@ Depending on your `ping` method, you may receive fewer options.
 Those options include:
 
 - **Downed Device Detection** - The method by which Cacti should `ping` the
-  **Device**; SNMP `pings` involve querying a specific OID. Options include:
+  **Device**; SNMP `pings` involve querying a specific OID. The default is
+  `SNMP Uptime`. Options include:
 
   - **None** - Only used for devices having their data collected through a
     back-end agent
@@ -151,33 +149,51 @@ Those options include:
   - **Stream Device** - Uptime and polling statistics are not tracked for the
     **Device**, and show as `N/A` in the **Device** list
 
+- **Downed Device SNMP Recovery Options Set** - An **SNMP Options Set** that
+  Cacti tries when a **Device** is down. Cacti uses the first matching
+  option set to re-establish communication and to update the settings of the
+  **Device**. The default is `Disabled`
+
+- **Downed Device SNMP Recovery Options Retry Frequency** - How often Cacti
+  retries a down **Device** with that option set. The default is `Every Hour`
+
 - **Ping Type** - When using an option that leverages **Ping** above, which
   method.  Options include `ICMP Ping`, `TCP Ping`, `TCP Ping Closed` and
-  `UDP Ping`.  With `TCP Ping Closed`, a refused connection to the port is
-  also treated as a successful ping
+  `UDP Ping`.  The default is `UDP Ping`.  With `TCP Ping Closed`, a refused
+  connection to the port is also treated as a successful ping
 
-- **Ping Port** - When using TCP or UDP ping, the port to ping
+- **Ping Port** - When using TCP or UDP ping, the port to ping. The default
+  is `23`
 
-- **Ping Timeout Value** - The ping timeout value in Milliseconds
+- **Ping Timeout Value** - The ping timeout value in milliseconds. The
+  default is `400`
 
-- **Ping Retry Count** - The number of times to retry the ping if it fails
+- **Ping Retry Count** - The number of times to retry the ping if it fails.
+  The default is `1`
 
 - **Exclude Lost Probes from Advanced Ping Times** - Affects the Advanced Ping
   script, `scripts/ss_fping.php`.  When checked, a probe that times out or
   fails counts only toward packet loss, and the minimum, average, maximum and
   deviation describe answered probes alone.  When unchecked, the default, a
   failed probe also adds its elapsed time to those values, as in earlier
-  releases.
+  releases.  This setting is part of the development source.
 
 ## Up / Down Settings
 
-The Up / Down Settings define how many polling cycles that a Device must not
-respond to be considered truly `Down` (**Failure Count**), and when a device is
-returning from `Down`, how many polling cycles to keep a device in `Recovering`
-state before returning it to `Up` (**Recovery Count**). The image below shows
-the two settings for the **Device**.
+The Up / Down Settings define how many polling cycles that a **Device** must
+not respond to be considered truly `Down`, and how many polling cycles a
+returning **Device** stays in the `Recovering` state before it returns to
+`Up`. The image below shows the two settings.
 
 ![SNMP Defaults](images/settings-device-defaults-updown.png)
+
+- **Failure Count** - The number of polling intervals that a **Device** must
+  be down before Cacti logs an error and reports it as down. The default is
+  `2`.
+
+- **Recovery Count** - The number of polling intervals that a **Device** must
+  stay up before Cacti returns it to the up status and issues a notice. The
+  default is `3`.
 
 ---
 

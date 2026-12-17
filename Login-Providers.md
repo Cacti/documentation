@@ -6,6 +6,14 @@ Active Directory, SAML2, and OpenID Connect. For Cacti 1.2, see
 [User Domains](User-Domains.md) and [Multiple LDAP/AD
 Domains](Settings-Domains.md).
 
+## Upgrading from Cacti 1.2
+
+The upgrade to 1.3 converts your User Domains, and a legacy single LDAP
+configuration, into Login Providers and keeps their IDs. The realm of an
+existing account, which is 1000 plus the ID, therefore still resolves to the
+same provider, and users keep their accounts. Review each converted provider
+and test it before you rely on it.
+
 ## Create a provider
 
 1. Keep a working local administrator account and an authenticated session
@@ -25,14 +33,32 @@ SAML2 and OpenID Connect providers use redirect-based login buttons. The
 **Login Button Label** customizes the button text for those redirect providers.
 Local accounts remain available through the local login realm.
 
+## The provider list and the login page
+
+**Console > Configuration > Login Providers** lists your providers. Select
+one or more, then choose **Delete**, **Disable**, **Enable**, or **Default**.
+**Default** marks one provider as the default.
+
+Only enabled LDAP and Active Directory providers appear in the **Login Realm**
+drop-down on the sign-in page, with **Local**. The default provider is
+preselected. If no enabled LDAP or Active Directory provider is the default,
+**Local** is preselected. SAML2 and OpenID Connect providers do not appear in
+the drop-down. They get their own buttons on the sign-in page.
+
 ## LDAP and Active Directory
 
-Configure the server, ports, protocol version, encryption, and search or bind
-settings. Use the [LDAP guide](Settings-Auth-LDAP.md) for the meaning of DN,
-search modes, and group membership checks. On the development branch, configure
-these values on the provider rather than in the older User Domains screen.
+Configure the server, ports, protocol version, network and bind timeouts,
+encryption, TLS certificate requirements, referrals, search or bind mode,
+group membership, and the full name and email attributes. Unlike in Cacti 1.2,
+each provider has its own values. Use the [LDAP guide](Settings-Auth-LDAP.md)
+for the meaning of each setting, DN, the search modes, and group membership
+checks. On the development branch, configure these values on the provider
+rather than in the older User Domains screen.
 
-Use TLS with a trusted server certificate. If access should be restricted to
+Use TLS with a trusted server certificate, and keep **TLS Certificate
+Requirements** on **Demand** or **Hard**. See
+[Certificate verification](Settings-Auth-LDAP.md#certificate-verification).
+If access should be restricted to
 a directory group, configure and test that membership requirement; merely
 naming a provider after an administrative group does not restrict access.
 
@@ -42,16 +68,38 @@ single resilient endpoint where directory failover happens below Cacti.
 
 ## SAML2
 
-Configure the service-provider entity ID and the identity provider's entity
-ID, single sign-on URL, and signing certificate. Configure signing options and
-service-provider certificate and private key as required by your identity
-provider. Exchange the Cacti service-provider metadata with the identity
-provider and register its assertion-consumer endpoint.
+Register Cacti with the identity provider, using the two URLs that the
+provider form shows. `REALM` is 1000 plus the saved provider ID, and the base
+URL is Cacti's **Server Base URL**:
+
+- **Assertion Consumer Service (ACS) URL**:
+  `<Server Base URL>/login_sso.php?action=acs&realm=REALM`
+- **Metadata URL**:
+  `<Server Base URL>/login_sso.php?action=metadata&realm=REALM`
+
+The provider form has these settings:
+
+- **Service Provider (SP)**: **SP Entity ID** (blank means the metadata URL),
+  **NameID Format** (default
+  `urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress`),
+  **Sign AuthnRequests** (off by default), **Require Signed Assertions** (on
+  by default), **SP Certificate (PEM)**, and **SP Private Key (PEM)**. The
+  certificate and key are needed only to sign requests or to support encrypted
+  assertions. Cacti stores the key encrypted. Leave the field blank to keep the
+  saved key.
+- **Identity Provider (IDP)**: **IDP Entity ID**, **IDP Single Sign-On URL**,
+  **IDP Single Logout URL** (optional), and **IDP Certificate (PEM)**, the
+  signing certificate that validates SAML responses.
+- **Claims**: **Username Attribute** (blank means the NameID),
+  **Full Name Attribute**, and **Email Attribute**.
+- **Group Membership**: **Group Claim Attribute** and **Required Group**.
 
 Map the username, full-name, and email attributes to those actually sent by
 the identity provider. Configure the group attribute and required group when
-restricting membership. Treat certificates, private keys, and identity claims
-as configuration that must be verified with the identity-provider administrator.
+restricting membership. Leave **Require Signed Assertions** on unless your
+identity provider administrator tells you otherwise. Treat certificates,
+private keys, and identity claims as configuration that must be verified with
+the identity-provider administrator.
 
 Prefer OpenID Connect when the identity provider supports it. For identity
 providers that only speak SAML, [Single Sign-On](Single-Sign-On.md) describes
@@ -183,8 +231,8 @@ the setting on for providers that already exist, starts the 90 days, and
 writes a `SECURITY` line to the Cacti log for each provider. A new provider
 starts with it off, and the setting can be turned on only after the provider
 has been saved once, so accounts left behind by a deleted provider whose id
-is reused are never covered. Turning the setting off and on again starts a new window
-that covers only the accounts that exist at that moment.
+is reused are never covered. Turning the setting off and on again starts a new
+window that covers only the accounts that exist at that moment.
 
 A development-branch install that ran the 1.3 upgrade before this setting
 existed must run that upgrade again to create the table of recorded accounts
