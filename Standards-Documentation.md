@@ -13,6 +13,35 @@ Submit corrections there, linking an existing issue when applicable. Use
 `develop` unless maintainers request a maintenance branch. A repository change
 reaches the public website through the project's build and deployment process.
 
+## Page types and structure
+
+`Manual-Index.md` groups pages by what the reader wants to do. Put a new page
+in the section where its reader would look, and keep one main page for each
+topic. Before adding a page, check whether an existing page covers the topic
+and extend that page instead.
+
+Give each page one purpose:
+
+| Type | Purpose | Example |
+| --- | --- | --- |
+| Tutorial | Teach a beginner with one complete example | [Creating a plugin](Plugin-Creating-Plugins.md) |
+| Procedure | Give the steps for one task | [Import Packages](Import-Packages.md) |
+| Concept | Explain how something works | [Principles of Operation](Principles-of-Operation.md) |
+| Reference | List facts to look up | [General Settings](Settings-General.md) |
+
+When a page needs more than one of these, separate them with headings, and
+split the page when a section is useful on its own.
+
+Name the file of a new page after its task or subject, such as
+`Import-Packages.md`, without a `How-To-` prefix. Do not rename or move an
+existing page only to match this rule: Cacti's built-in help and other sites
+link to pages by file name. When two pages are merged, keep the retired file as
+a short page that links to the new location, and update the links to it.
+
+Describe the version of the branch you are editing. Keep instructions for
+Cacti 1.2 on the `1.2.x` branch, and mention 1.2 on `develop` only where an
+upgrade changes what the reader has to do.
+
 ## Markdown format
 
 The repository's `.mdlrc` loads `.mdl_style.rb`. These files define the local

@@ -77,7 +77,7 @@ Keep the prior host and backup available for rollback, and account for
 samples collected after the cutover if you revert.
 
 See [Upgrading Cacti](Upgrading-Cacti.md) for version changes and
-[diagnose a stale graph](Diagnose-Stale-Graphs.md) for missing samples.
+[diagnose a stale graph](Debugging.md) for missing samples.
 
 The [MariaDB dump reference][dump] describes the backup switches.
 

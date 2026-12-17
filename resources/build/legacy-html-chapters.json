@@ -676,7 +676,7 @@
       "source_sha256": "2f171986bcabce6834d9534a18642c3ff431161a52989c20499f12dd1940dd3e"
     },
     "check_data_gathering.html": {
-      "target": "Debugging.md#check-basic-data-gathering",
+      "target": "Debugging.md#check-the-data-at-its-source",
       "fragments": [
         "CHECK_DATA_GATHERING",
         "GENERATOR"
@@ -684,7 +684,7 @@
       "source_sha256": "c69b7e9b97263bffec97dce2c3aad9d5e1d45ea606549fbdefebd5e74f0975e9"
     },
     "check_cacti_poller.html": {
-      "target": "Debugging.md#check-cactis-poller",
+      "target": "Debugging.md#check-the-poller",
       "fragments": [
         "CHECK_CACTI_POLLER",
         "GENERATOR"
@@ -692,7 +692,7 @@
       "source_sha256": "2fb752b0f669909f72a99ead47ee35d12f06bdc96948f9a8848f4403a9f1f992"
     },
     "check_mysql_updating.html": {
-      "target": "Debugging.md#check-mysql-updating",
+      "target": "Debugging.md#check-the-database-and-buffered-samples",
       "fragments": [
         "CHECK_MYSQL_UPDATING",
         "GENERATOR"
@@ -700,7 +700,7 @@
       "source_sha256": "b40d679d1248b7798270f715fbda2e4d09bff655a142310281d7a0fe0b8ce010"
     },
     "check_rrd_updating.html": {
-      "target": "Debugging.md#check-rrdfile-updating",
+      "target": "Debugging.md#check-the-rrd-file",
       "fragments": [
         "CHECK_RRD_UPDATING",
         "GENERATOR"
@@ -708,7 +708,7 @@
       "source_sha256": "2e9d693167e04c51c692b38238365069216ca022f4a9ec155546415e38cc625f"
     },
     "check_rrd_owner.html": {
-      "target": "Debugging.md#check-rrdfile-ownership",
+      "target": "Debugging.md#ownership-and-permissions",
       "fragments": [
         "CHECK_RRD_OWNER",
         "GENERATOR"
@@ -716,7 +716,7 @@
       "source_sha256": "ed5c74118883111c5a0467ead8014d96a3f3c8ea0f04bb800ff9d08407d8a099"
     },
     "check_rrd_numbers.html": {
-      "target": "Debugging.md#check-rrdfile-numbers",
+      "target": "Debugging.md#stored-values",
       "fragments": [
         "CHECK_RRD_NUMBERS",
         "GENERATOR"
@@ -724,7 +724,7 @@
       "source_sha256": "5924ff7a097a889fa1cc79025d6c91f455e84b5f63213d5f412df5163364bf2a"
     },
     "check_rrd_graph.html": {
-      "target": "Debugging.md#check-rrdtool-graph-statement",
+      "target": "Debugging.md#check-the-graph",
       "fragments": [
         "CHECK_RRD_GRAPH",
         "GENERATOR"
@@ -748,7 +748,7 @@
       "source_sha256": "36fcb3e2f20a058e9ba7a332b143b9e00587e1126b242a9ebb0da8b50d27056a"
     },
     "check_zero_values.html": {
-      "target": "Debugging.md#not-nan-but-0-zero-values",
+      "target": "Debugging.md#zero-instead-of-unknown",
       "fragments": [
         "CHECK_ZERO_VALUES",
         "GENERATOR"

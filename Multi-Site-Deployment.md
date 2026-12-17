@@ -90,7 +90,7 @@ database, RRD files and plugin configuration on an isolated instance.
 ## Operating procedures
 
 - [Restore Cacti on a replacement server](Restore-Cacti.md)
-- [Diagnose an empty or stale graph](Diagnose-Stale-Graphs.md)
+- [Troubleshoot missing or incorrect graphs](Debugging.md)
 - [Measure and size a collector](Size-a-Collector.md)
 - [Test the alert path end to end](Test-Alert-Delivery.md)
 

@@ -2,7 +2,9 @@
 
 If you are having issues with blank graphs and have done the basic checks such
 as permissions, the data source debug tool can help troubleshoot what
-information is coming into Cacti.
+information is coming into Cacti. If its checks pass and the graph is still
+wrong, or many graphs are affected, continue with
+[Troubleshoot Missing or Incorrect Graphs](Debugging.md).
 
 The debug tool will check the data source, graphs and permissions along incoming
 data and graph settings, such as step count, to ensure the definition matches
@@ -45,5 +47,6 @@ that correction.
 > errors since the RRDfiles associated with them will not be updated as expected
 > for an available Device.
 
---- 
+---
+
 Copyright (c) 2004-2026 The Cacti Group
