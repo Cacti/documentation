@@ -213,7 +213,9 @@ create and write its tables.
    you would like the Syslog plugin to be installed options
    include DB arch and retention time
 
-### Note retention settings can be changed after install but db architecture will require a reinstall of the plugin
+You can change the retention period after the installation. To change the
+partitioning level later, change it in the settings and run
+`cli/upgrade_partitioning.php`.
 
 ![install advisor](images/syslog_install_advisor.PNG)
 
@@ -223,21 +225,27 @@ You will also need to ensure the Cacti database user is granted select on the Sy
 GRANT SELECT  ON syslog.* TO  'cactiuser'@'localhost';
 ```
 
-The install advisor offers these choices:
+The install advisor offers these choices. New installations always use
+partitioned tables.
 
-* **What upgrade/install type do you wish to use**: **Truncate Syslog
-  Table**, **Inline Upgrade** or **Background Upgrade**
+* **Database Storage Engine**: **Aria Storage** (default on MariaDB) or
+  **InnoDB Storage** (the only choice on MySQL). The options for remote data
+  collectors require InnoDB
 
-* **Database Storage Engine**: **MyISAM Storage** or **InnoDB Storage**
-  (default)
+* **Timestamp Precision**: **Millisecond** (default) or **Second**. MySQL
+  always uses seconds and does not show this setting
 
-* **Database Architecture**: **Traditional Table** or **Partitioned Table**
-  (default)
+* **Remote Message Processing**: three options for remote data collectors
+  that have their own Syslog database
 
-* **Retention Policy**: the number of days of messages to keep (default
-  30 days)
+* **Retention Policy**: how long to keep messages (default 1 month)
 
-* **Partitions per Day**: 1 (default), 2, 4, 6 or 12
+* **Partitioning Level**: **Daily** (default) or **Hourly**. Hourly cannot be
+  used with indefinite retention
+
+An upgrade does not ask for the timestamp precision. It asks for the upgrade
+type instead: **Truncate Syslog Table** (default), which deletes the stored
+messages but keeps the rules, **Inline Upgrade**, or **Background Upgrade**.
 
 ## Permissions
 
