@@ -277,9 +277,11 @@ grants the Tree, Cacti shows the **Permission Denied** page. Cacti judges the
 policy of each **User Group** against the Tree exceptions of that same group.
 The graph permissions still decide which Graphs and Devices any Tree shows.
 
-> **Warning**: Cacti 1.2 and develop before pull request
-> [#9788](https://github.com/Cacti/cacti/pull/9788) do not judge group
-> policies this way. 1.2 has no fix yet. On those releases, a Tree
+> **Warning**: Cacti 1.2.31 and earlier do not judge group policies this way.
+> The fix is in pull requests
+> [#9788](https://github.com/Cacti/cacti/pull/9788) for develop and
+> [#9743](https://github.com/Cacti/cacti/pull/9743) for the next 1.2
+> release. On releases without it, a Tree
 > that a group exception hides from the list can still be opened by a direct
 > link, and a group exception for another kind of object with the same ID can
 > also allow it. On those releases, do not rely on Tree permissions to keep a
