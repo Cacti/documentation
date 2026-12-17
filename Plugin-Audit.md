@@ -36,6 +36,11 @@ Read this section before you install the plugin. The log is itself sensitive.
   search, and export every stored event, including the request data of other
   users. Grant it only to people who may see that data. Viewing, searching,
   exporting, and purging the log are themselves recorded.
+- **Command-line arguments** are redacted with a narrower pattern than web
+  requests. It matches option names that contain `pass`, `password`, `phrase`,
+  `token`, `secret`, `api_key`, `private_key`, `community`, `credential`,
+  `authorization`, or `authentication`, and URL passwords. Other arguments are
+  stored as typed.
 - **Where copies go.** With **External Audit Log** or **Enable Remote Syslog**
   on, each event is also written to the file or sent to the receiver. Those
   copies are outside the plugin's retention and purge, so protect them
@@ -194,7 +199,8 @@ succeeded.
 ### Purge the log
 
 > **Warning:** **Purge** deletes every event in the log, not only old ones.
-> It cannot be undone. Export first if you need a copy.
+> It cannot be undone. It can also remove an event whose Syslog delivery is
+> in the sending state. Export first if you need a copy.
 
 1. Open **Console > Utilities > Audit Log** as an **Audit Log Admin** user.
 2. Select **Purge** and confirm.

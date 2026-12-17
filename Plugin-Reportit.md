@@ -237,8 +237,9 @@ after installation only records the time and queues no report.
 
 Set the schedule in the **Schedule** group of the report's **General** tab.
 **Schedule Type** is **Manual**, **Hourly**, **Daily**, **Weekly**,
-**Monthly**, or **Monthly on Day**. Other fields include **Starting Date/Time** and **Rerun
-Every**. A **Manual** report runs only when someone selects **Run Now**.
+**Monthly**, or **Monthly on Day**. Other fields include **Starting
+Date/Time** and **Rerun Every**. A **Manual** report runs only when someone
+selects **Run Now**.
 Report owners can change the schedule only when **Allow Scheduling by
 Operators** is on.
 
@@ -263,10 +264,10 @@ settings.
    recipients with a name.
 4. Save the report, then select **Run Now** and confirm that the mail arrives.
 
-**Enable** only controls whether the **Email** tab shows. In this release, a
-report that already has recipients or a notification list still queues them
-for mail on its schedule when **Enable** is off. To stop mail, remove the
-recipients and the list from the report.
+**Enable** shows or hides the **Email** tab. The code that builds the mail
+list does not check it, so a report that already has recipients or a
+notification list can still send mail when **Enable** is off. To be sure no
+mail goes out, remove the recipients and the list from the report.
 
 If the mail server refuses a scheduled report on Cacti 1.2, ReportIt sends it
 again three times, after 5, 15, and 45 minutes, with the results of the run

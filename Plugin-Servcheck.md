@@ -59,8 +59,7 @@ README][readme] has the snippet.
 Installation creates the tables `plugin_servcheck_test`,
 `plugin_servcheck_log`, `plugin_servcheck_proxy`, `plugin_servcheck_ca`, and
 `plugin_servcheck_credential`. It registers one realm and adds the menu
-entry. It also registers Intropage panels
-if the Intropage plugin is installed.
+entry. It also registers Intropage panels if the Intropage plugin is installed.
 
 ## Upgrade
 
@@ -113,7 +112,7 @@ Open **Console > Configuration > Settings** and select the **Servcheck** tab.
 | **Stop sending all notification** | Off | Servcheck sends no email at all. You can also turn notification off for one test. |
 | **Enable Command Execution** | Off | Allows a command to run on Servcheck events. Each test can opt in or out. |
 | **Status Change Command** | Empty | The command to run when a basic, search, or certificate expiration test returns a different result. It cannot take command-line arguments. The test details arrive in environment variables such as `SERVCHECK_TEST_NAME`, `SERVCHECK_EXTERNAL_ID`, and `SERVCHECK_TEST_TYPE`. |
-| **Concurrent Check Processes** | 8 | The number of check processes that run at once, from 1 to 30. Do not go above twice the number of CPU cores. |
+| **Concurrent Check Processes** | 8 | The number of check processes that run at once, from 1 to 30. Staying below twice the number of CPU cores is advised. |
 | **Certificate expiry date advanced notification email** | 1 week in advance | Days before expiry to start notices: Disabled, 3 days, 1 week, 3 weeks, 30, 60, or 90 days. |
 | **Certificate expiry notification email interval** | 10 days | Days between notices: 1, 3, 5, 7, 10, 15, 20, or 30. Notices are daily once the certificate expires within 5 days, and after it expires. |
 | **How long to keep logs** | 90 days | The age after which Servcheck deletes log entries: Never, 24 hours, 7 days, 90 days, 180 days, or 1 year. A stored value that is not in the list counts as 90 days. |
@@ -173,7 +172,8 @@ and **Clear log**.
 5. Under **Service settings**, fill in the fields that apply to the type, such
    as **Credential**, **SNMP OID**, **SSH command**, **LDAP Search**, **DNS
    Name for Query**, **Path Part of URL**, **Proxy Server**, and **CA Chain**.
-   Leave **Check Certificate** on. See
+   Leave **Check Certificate** on. For a TLS test, also select **Check and
+   notify Certificate expiration**, because expiry notices depend on it. See
    [Certificate and host key checks](#certificate-and-host-key-checks).
 6. Under **Parameters**, set **How Often to Test** (every N poller runs),
    **Trigger** (how many times the service must be down before an alert),
@@ -207,6 +207,8 @@ credentials in notes, descriptions, or the test name.
 
 ### Certificate and host key checks
 
+- **Check and notify Certificate expiration** is off by default. Turn it on
+  per test, or Servcheck sends no expiry notices for that test.
 - **Check Certificate** is on by default for new TLS tests. Leave it on.
   Turn it off only for a server you control that has a self-signed
   certificate, and only until you can add that certificate as a CA chain.

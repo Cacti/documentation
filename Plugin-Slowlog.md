@@ -129,7 +129,8 @@ You need the management realm.
    filter box. The page is **Import MariaDB/MySQL Slowlog**.
 2. Choose the log file and enter a **LogFile Description**.
 3. Choose **Max Query Length**: **All**, or the first 1024, 2048, 4096, 8192,
-   or 16384 characters of each query.
+   or 16384 bytes of each query. The form labels them "Chars", but the
+   cut is made in bytes and never splits a multibyte character.
 4. Choose **Cacti Table Detection**:
    - **Detect all tables (no 'OTHER TABLES' grouping)** is the default.
    - **Use this Cacti Database; group other tables as 'OTHER TABLES'**
@@ -176,7 +177,7 @@ php plugins/slowlog/import_log.php --logfile=/var/log/mysql/slow.log \
 | --- | --- |
 | `--logfile=S` | Imports the file as a new log. |
 | `--description=S` | Sets the description. The default is `Imported using import_log.php`. |
-| `--length=N` | Keeps the first N characters of each query. `-1` keeps all and is the default. |
+| `--length=N` | Keeps the first N bytes of each query, without splitting a multibyte character. `-1` keeps all and is the default. |
 | `--table-mode=cacti\|reference\|all` | Chooses how to tell Cacti tables from other tables. `all` is the default. |
 | `--usecacti` | Same as `--table-mode=cacti`. |
 | `--table-names="t1 t2"` | The reference table list. It is required with `--table-mode=reference`. |

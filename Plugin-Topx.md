@@ -48,7 +48,8 @@ Sources**.
 ## Permissions
 
 Grant these realms on the **Permissions** tab of a user or group.
-Administrators who can manage users see both pages without a separate grant.
+On install, only the administrator account set in Cacti (`admin_user`) and the
+user who installs the plugin receive both realms. Grant them to everyone else.
 
 | Realm | Shown under | Allows |
 | --- | --- | --- |
@@ -56,7 +57,9 @@ Administrators who can manage users see both pages without a separate grant.
 | **Manage TopX Data Sources** | **General Administration** | Opens **TopX Data Sources** to add, edit, delete, import, and export definitions. |
 
 Versions before 1.3 named the first realm **Plugin TopX - View**. Existing
-grants carry over on upgrade. A user without **View TopX Charts** sees no
+**View TopX Charts** grants carry over on upgrade. The upgrade grants **Manage
+TopX Data Sources** automatically only when it first creates that realm, to
+holders of the Users realm. A user without **View TopX Charts** sees no
 **TopX** tab.
 
 <a id="rank-and-investigate-a-source"></a>
