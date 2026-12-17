@@ -271,6 +271,7 @@ Install and manage plugins, or read the guide for one. To write a plugin, see
 - [Audit](Plugin-Audit.md)
 - [Credentials](Plugin-Credentials.md)
 - [Cycle](Plugin-Cycle.md)
+- [Data Streams](Plugin-Stream.md)
 - [Evidence](Plugin-Evidence.md)
 - [FlowView](Plugin-Flowview.md)
 - [GPSMap](Plugin-Gpsmap.md)
