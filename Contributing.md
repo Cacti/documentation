@@ -60,9 +60,9 @@ instructions against the Cacti branch being documented, distinguish released
 features from development features, and verify commands, links, and images.
 
 Follow the [Documentation Standards](Standards-Documentation.md) and list new
-pages in the matching section of `Manual-Index.md`. Updating this repository does not immediately update
-the public website; publication depends on the project's documentation build
-and deployment process.
+pages in the matching section of `Manual-Index.md`. Updating this repository
+does not immediately update the public website; publication depends on the
+project's documentation build and deployment process.
 
 ## Translations
 
