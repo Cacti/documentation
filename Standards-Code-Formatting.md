@@ -317,8 +317,10 @@ $vdefs = db_fetch_assoc_prepared("SELECT rs.*,
 ```
 
 1) Use prepared statements for values, as in both examples. In the second
-example, `$sql_where`, `$sql_having`, `$sql_order`, and `$sql_limit` hold
-`?` placeholders, and `$sql_params` holds the matching values in order.
+example, `$sql_where` and `$sql_having` use a `?` placeholder for every value,
+and `$sql_params` holds the matching values in order. Build `$sql_order` and
+`$sql_limit` as rule 2 says: from allowlisted column names and validated
+integers, never from request text.
 
 2) Build dynamic identifiers and SQL fragments from explicit allowlists.
 Do not concatenate untrusted values into SQL.

@@ -2017,6 +2017,10 @@ additions. See the [queue API][queue-api].
 [queue_handlers-source]:
   <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/api_queue.php#L1833>
 
+| file              | introduced  | retired |
+| ----------------- | :---------- | :------ |
+| lib/api_queue.php | 1.3.0 - Dev |
+
 ## queue_transports
 
 Adds queue transports. The callback receives the array of transport factories,
@@ -2029,6 +2033,10 @@ creates an object that implements `CactiQueueTransportInterface`. See the
 
 [queue_transports-source]:
   <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/api_queue.php#L1906>
+
+| file              | introduced  | retired |
+| ----------------- | :---------- | :------ |
+| lib/api_queue.php | 1.3.0 - Dev |
 
 ## remote_agent
 

@@ -123,7 +123,8 @@ row that it saved before the upgrade. It does not undo database changes that
 the step made, so make each change safe to run again, as the example does.
 A step that takes no arguments, or a plugin that has only
 `plugin_<name>_check_config()`, still runs, but Cacti cannot refuse the
-upgrade through its return value.
+upgrade through its return value. Cacti runs the step and the rollback in
+`lib/Plugin/PluginInstaller.php`.
 
 After you load or restore plugin files, the plugin shows the status
 **Awaiting Upgrade** on **Console > Configuration > Plugins**. Cacti refuses

@@ -78,7 +78,9 @@ The page can return the whole grid or one card. Both paths call the same
 renderer, which keeps the card ID, controls, and markup consistent.
 `gfrv()` accepts only the two IDs in the catalog and the values `0` and
 `1` for the expanded state. For any other value, Cacti ends the request with
-an input error.
+an input error. `gfrv()` lets an empty value and `0` through without
+checking them, so the page also returns 404 for an ID that is not in the
+catalog.
 
 ```php
 <?php
@@ -138,7 +140,12 @@ if (isrv('card')) {
     $id = gfrv('card', FILTER_VALIDATE_REGEXP,
         ['options' => ['regexp' => '/^(load|devices)$/']]);
     $expanded = gfrv('expanded', FILTER_VALIDATE_REGEXP,
-        ['options' => ['regexp' => '/^[01]$/', 'default' => '0']]) === '1';
+        ['options' => ['regexp' => '/^[01]$/']]) === '1';
+
+    if (!isset($titles[$id])) {
+        http_response_code(404);
+        exit;
+    }
 
     carddemo_render($id, $titles[$id], $expanded);
     exit;
