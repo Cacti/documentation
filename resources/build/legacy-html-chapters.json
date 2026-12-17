@@ -28,7 +28,7 @@
       "source_sha256": "a77b9f88d3eeae82b6ee2705bf36e2f317508f6bf5a048ee89a34035ac212094"
     },
     "unix_configure_httpd.html": {
-      "target": "General-Installing-Instructions.md#configure-the-webserver-apache",
+      "target": "General-Installing-Instructions.md#configure-the-web-server",
       "fragments": [
         "GENERATOR",
         "UNIX_CONFIGURE_HTTPD"
@@ -36,7 +36,7 @@
       "source_sha256": "cc6e082e74e9b9b0b4cf98e97298bbb90be9eb9e0be242f50d87899de7f30f85"
     },
     "unix_configure_mysql.html": {
-      "target": "General-Installing-Instructions.md#configure-mysqlmariadb",
+      "target": "General-Installing-Instructions.md#configure-mysql-or-mariadb",
       "fragments": [
         "GENERATOR",
         "UNIX_CONFIGURE_MYSQL"

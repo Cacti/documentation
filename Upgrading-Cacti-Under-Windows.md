@@ -1,52 +1,35 @@
 # Upgrading Cacti under Windows
 
-Use only the [supported operating systems][supported-os] and maintained
-dependencies compatible with this Cacti branch.
+This page upgrades a source installation of Cacti 1.2 (or an earlier 1.3
+development build) to Cacti 1.3, the unreleased `develop` branch, on Windows
+Server. You need administrator access, a maintenance window, and space for a
+full backup. CI tests the PHP extensions, RRDtool, and the script server on
+Windows; it has not tested a complete installation, so rehearse the upgrade
+on a test server first. For a managed installation, follow the upgrade
+procedure of its installer and do not overwrite its files with an unrelated
+archive.
 
-These instructions cover upgrading a source/archive installation to Cacti
-1.3-dev. For a managed Windows installation, also follow its package or
-installer upgrade procedure; do not overwrite package-managed files with an
-unrelated archive. Review the [release
-notes](Version-Specific-Release-Notes.md) and [requirements](Requirements.md)
-for the target Cacti version first. An upgrade of Cacti does not automatically
-require upgrading Windows, PHP or the database.
-
-The current source manifest requires `ext-pcntl` and `ext-posix`, which native
-Windows PHP cannot provide. Read the [Windows installation
-prerequisite](Installing-Under-Windows.md#development-packaging-prerequisite)
-before scheduling downtime. Stop if the selected artifact rejects Windows.
-
-## Check development dependencies
-
-Development source requires PHP 8.3 or later in the PHP 8 series, with the
-extensions declared by the selected revision. Install locked dependencies in
-the staging directory with `composer install --no-dev`, then run `composer
-check-platform-reqs --no-dev`. Preserve this complete dependency tree when
-deploying the staged application. Do not run `composer update` against a live
-installation. A complete release bundle can already include dependencies;
-verify its platform checks instead of assuming that every archive is complete.
+Read [Requirements](Requirements.md) and the [release
+notes](Version-Specific-Release-Notes.md) first. The checks and the database
+upgrade are the same as in [Upgrading Cacti](Upgrading-Cacti.md).
 
 ## Pause collection and take a recoverable backup
 
-1. In `Console > Configuration > Settings > Poller`, clear **Data Collection
-   Enabled** and save. Disable the actual Windows Scheduled Task that launches
-   `poller.php`, or stop the service that manages your poller. Record the task
-   or service settings so you can restore them. Use [Task Scheduler][tasks] to
-   disable future starts; this alone does not finish an already running poll.
+1. Under **Console > Configuration > Settings > Poller**, clear **Data
+   Collection Enabled** and save. Disable the Scheduled Task that launches
+   `poller.php`, or stop the service that manages your poller, and record its
+   settings so that you can restore them. Use [Task Scheduler][tasks]; this
+   does not finish a poll that is already running.
 
-2. Wait for running pollers, Spine processes, script servers and background
-   writers to finish. Include remote collectors and plugin jobs. Restrict web
-   access to the upgrade administrator so configuration changes cannot race the
-   backup. Flush pending RRD-cache writes before copying RRD files and confirm
-   that writers have stopped. Do not start a manual poll during this
-   maintenance window.
+2. Wait for running pollers, Spine processes, script servers, and plugin
+   jobs to finish, including on remote collectors. Restrict web access to the
+   upgrade administrator, flush pending RRD-cache writes, and do not start a
+   manual poll.
 
-3. Create a protected backup directory outside the web root. From Command
-   Prompt, use the dump utility matching your database server. Replace the
-   executable path, account, database name and output path in this example. Use
-   the actual database host, port and TLS options for your installation. The
-   account needs the backup privileges required by the installed server;
-   `--password` prompts rather than putting a password in the command.
+3. Create a protected backup directory outside the web root. From **Command
+   Prompt**, dump the database. Replace the executable path, account,
+   database name, and output path, and add your host, port, and TLS options.
+   `--password` prompts instead of putting a password in the command:
 
    ```bat
    "C:\path\to\mysqldump.exe" --user=YOUR_BACKUP_USER --password ^
@@ -54,67 +37,87 @@ verify its platform checks instead of assuming that every archive is complete.
      --databases cacti --result-file="D:\CactiBackup\cacti-YYYYMMDD.sql"
    ```
 
-   With all Cacti writers paused, this [dump example][dump] uses table locks to
-   cover transactional and nontransactional tables in the Cacti database. A
-   transaction-only dump does not protect nontransactional tables. Use a new
-   output filename and verify successful completion: a failed dump may leave a
-   partial file. Do not proceed until the backup can be restored in a separate
-   test environment.
+   With all writers paused, this [dump example][dump] uses table locks to
+   cover transactional and non-transactional tables; see [Back up the
+   database and files](Upgrading-Cacti.md#back-up-the-database-and-files) for
+   the reasons. Use a new output file name and check that the dump finished.
 
-4. Back up the existing Cacti tree, including hidden files, using a separate
-   destination outside the web root. For example, [Robocopy][robocopy] can
-   preserve file permissions as well as contents when run with the required
-   privileges:
+4. Back up the Cacti tree, including hidden files, to a destination outside
+   the web root. [Robocopy][robocopy] keeps permissions when you run it with
+   the required privileges:
 
    ```bat
    robocopy "C:\inetpub\wwwroot\cacti" "D:\CactiBackup\cacti-YYYYMMDD" /E /COPYALL /SL /XJ /R:2 /W:2
    ```
 
-   Inspect its report; exit codes of 8 or greater indicate copy failures.
-   Confirm that the backup includes `include/config.php`, RRDs, custom scripts,
-   query resources, plugins and secret files, including any alternate
-   `path_csrf_secret`. Also save configured paths outside this tree, the Spine
-   configuration, scheduler settings, web-server configuration, database grants
-   and required certificates/keys. Record symbolic links and junctions and back
-   up their external targets separately; the example copies symbolic links and
-   excludes junctions. Preserve permissions and record the installed versions.
-   Keep this file backup and database dump together as one recovery set.
+   Exit codes of 8 or greater are copy failures. Confirm that the backup
+   holds `include\config.php`, the RRD files, custom scripts, query
+   resources, plugins, and the CSRF secret
+   (`include\vendor\csrf\csrf-secret.php`
+   or the path in `$path_csrf_secret`). Also save the paths outside the tree,
+   the Spine configuration, the scheduler and web server settings, database
+   grants, and certificates. The example copies symbolic links and excludes
+   junctions, so back up junction targets separately. Keep the file backup and
+   the dump together as one recovery set, and test a restore.
 
 ## Install and verify the upgrade
 
-1. Extract the target [Cacti release][download] into a staging directory. Keep
-   the existing tree and verified backup available. Deploy the release files
-   using your existing installation layout, preserving the working
-   `include/config.php` and local resources. Compare the new
-   `include/config.php.dist` for changes; do not replace existing credentials,
-   collector IDs, paths or secrets with example defaults. Check plugin and
-   custom-script compatibility before restoring or enabling them.
+1. Stage the new source in a separate directory, and build its dependencies
+   there. Record the commit:
 
-2. Verify file permissions for the web server and poller accounts. Open the
-   existing Cacti URL as an administrator and complete the database upgrade.
-   Review installer checks and logs. Use version-appropriate database settings
-   from [Requirements](Requirements.md), rather than applying fixed global SQL
-   tuning commands.
+   ```bat
+   git clone --branch develop --depth 1 https://github.com/Cacti/cacti.git D:\cacti-staging
+   git -C D:\cacti-staging rev-parse HEAD
+   cd /d D:\cacti-staging
+   composer install --no-dev
+   composer check-platform-reqs --no-dev
+   ```
 
-3. For remote collectors, keep their schedulers paused while updating their
-   local application files and configuration and completing the applicable
-   upgrade and synchronization. Verify each collector's reported version,
-   connectivity and logs; completion is not guaranteed after two poll cycles.
-   Check the matching Spine version where it is used.
+2. Move the old `include\vendor` to the backup directory, so that no old
+   packages remain. Robocopy can move a directory to another drive; the `move`
+   command cannot. Then copy the staged files over the installation without
+   `.git`. Existing files such as `include\config.php`, plugins, and the RRD
+   and log directories stay, because the staged tree does not contain them:
 
-4. Re-enable **Data Collection Enabled** and restore the recorded scheduler or
-   service only after the upgrade succeeds. Check a complete poll cycle,
-   collector status, new RRD samples and representative graphs. If recovery is
-   necessary, stop writers again and restore the matching application files,
-   database, RRDs and configuration together; copying old PHP files over an
-   upgraded database is not a rollback.
+   ```bat
+   robocopy "C:\inetpub\wwwroot\cacti\include\vendor" "D:\CactiBackup\vendor-old-YYYYMMDD" /E /MOVE /R:2 /W:2
+   robocopy "D:\cacti-staging" "C:\inetpub\wwwroot\cacti" /E /XD .git /R:2 /W:2
+   ```
+
+   Restore the two site files that the old directory held, the CSRF secret
+   and, on IIS, the `web.config` that blocks PHP files:
+
+   ```bat
+   robocopy "D:\CactiBackup\vendor-old-YYYYMMDD\csrf" "C:\inetpub\wwwroot\cacti\include\vendor\csrf" csrf-secret.php
+   robocopy "D:\CactiBackup\vendor-old-YYYYMMDD" "C:\inetpub\wwwroot\cacti\include\vendor" web.config
+   ```
+
+   Then request `/cacti/include/vendor/autoload.php` in a browser. The server
+   must refuse it. If it does not, stop and repair the [web server
+   rules](Installing-Under-Windows.md#configure-the-web-server).
+
+3. Compare `include\config.php.dist` with your `include\config.php` and keep
+   your credentials, collector IDs, and paths.
+   Check plugin and custom-script compatibility.
+
+4. Check the file permissions for the web and poller accounts, and compare
+   your web server rules with [Installing Under
+   Windows](Installing-Under-Windows.md#configure-the-web-server). Open the
+   Cacti URL as an administrator and complete the database upgrade. If it
+   ends with errors, run `C:\php\php.exe cli\upgrade_database.php` as the
+   poller account.
+
+5. Update remote collectors with their schedulers paused, and check each
+   one's version, connectivity, logs, and Spine version.
+
+6. Re-enable **Data Collection Enabled** and restore the scheduled task only
+   after the upgrade succeeds. Check a full poll cycle, new RRD samples, and
+   representative graphs. To recover, stop the writers and restore the
+   matching files, database, RRDs, and configuration together.
 
 [tasks]:<https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-change>
 [dump]:<https://dev.mysql.com/doc/refman/8.4/en/mysqldump.html>
 [robocopy]:<https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy>
-[download]:<https://github.com/Cacti/cacti/releases>
-
-[supported-os]: Requirements.md#supported-operating-systems
 
 ---
 

@@ -11,6 +11,7 @@ change on either side fails until the other is updated.
 """
 import argparse
 import json
+import textwrap
 from pathlib import Path
 import re
 import sys
@@ -32,10 +33,10 @@ def fence_after(text, marker, language):
     start = text.find(marker)
     if start < 0:
         raise ValueError('Missing marker: ' + marker)
-    match = re.compile(r'^```' + language + r'\n(.*?)^```', re.M | re.S).search(text, start)
+    match = re.compile(r'^[ ]*```' + language + r'\n(.*?)^[ ]*```', re.M | re.S).search(text, start)
     if not match:
         raise ValueError(f'Missing {language} block after: {marker}')
-    return match.group(1)
+    return textwrap.dedent(match.group(1))
 
 
 def memory_tables(schema):

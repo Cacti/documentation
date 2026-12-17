@@ -160,6 +160,10 @@ class CodeClaimsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Missing sql block'):
             claims.fence_after('Galera clustering: none', 'Galera clustering:', 'sql')
 
+    def test_block_inside_a_numbered_step_is_read_without_its_indent(self):
+        text = '1. Convert the tables. Galera clustering:\n\n   ```sql\n   SELECT 1;\n   ```\n\n2. Next.\n'
+        self.assertEqual(claims.fence_after(text, 'Galera clustering:', 'sql'), 'SELECT 1;\n')
+
     def test_last_section_runs_to_end_of_file(self):
         self.assertEqual(claims.section('## A\nbody\n', 'A'), '\nbody\n')
 

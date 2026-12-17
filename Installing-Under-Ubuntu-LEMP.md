@@ -1,193 +1,248 @@
 # Installing Cacti on Ubuntu Server with nginx
 
-This fresh-install guide covers Cacti development (1.3) with nginx, PHP-FPM,
-and MariaDB. Use the [requirements](Requirements.md) for this Cacti branch.
-For an existing installation, follow [Upgrading Cacti](Upgrading-Cacti.md).
-Do not overlay source files onto a package-managed Cacti installation.
+This guide installs Cacti 1.3 (the unreleased `develop` branch) on Ubuntu
+Server with nginx, PHP-FPM, and MariaDB. It ends with a working HTTPS site
+whose private directories return 403. You need a server with root access, a
+host name, and an HTTPS certificate or the means to create one. For Apache,
+use the [Apache guide](Installing-Under-Ubuntu-Debian.md). To upgrade, use
+[Upgrading Cacti](Upgrading-Cacti.md). Do not overlay source files onto a
+package-managed Cacti. Read [Requirements](Requirements.md) first.
 
-## Choose a supported Ubuntu release
+The example uses `/var/www/html/cacti`, the account `www-data`, and the host
+name `cacti.example.com`. Replace the host name. Run every command as root.
+See the
+[conventions](General-Installing-Instructions.md#conventions-on-these-pages)
+for running a command as the web account.
 
-As of 26 October 2026, the latest LTS is **Ubuntu Server 26.04 LTS** and the
-latest interim release is **Ubuntu Server 26.10**. Use fully updated packages.
-The interim release has a shorter maintenance window; plan its next upgrade
-before security support expires. See the [LTS release notes][ubuntu-lts],
-[interim release notes][ubuntu-interim], and [Ubuntu lifecycle][ubuntu-cycle].
+<a id="choose-a-supported-ubuntu-release"></a>
+## Choose an Ubuntu release
 
-| Ubuntu release | PHP selection | PHP-FPM unit and socket |
-| --- | --- | --- |
-| 26.04 LTS | Distribution PHP 8.5 packages | `php8.5-fpm.service`, `/run/php/php8.5-fpm.sock` |
-| 26.10 | Distribution PHP 8.5 packages | `php8.5-fpm.service`, `/run/php/php8.5-fpm.sock` |
+Use fully updated packages from Ubuntu Server 24.04 LTS, 26.04 LTS, or 26.10
+(an interim release with a shorter maintenance window; see the [Ubuntu
+lifecycle][ubuntu-cycle]). Ubuntu 24.04 provides PHP 8.3, and 26.04 and 26.10
+provide PHP 8.5. The PHP version names the FPM service and socket. The
+examples use PHP 8.5 (`php8.5-fpm.service`, `/run/php/php8.5-fpm.sock`); for
+8.3, replace `8.5` with `8.3` in every path and unit name. Check the
+candidate with `apt-cache policy php-fpm` before you install.
 
-The [Ubuntu package index][ubuntu-php] documents the LTS FPM package; the
-[interim package index][ubuntu-php-interim] lists the corresponding package
-for 26.10. Check the package candidates before installation. Vendor OS support
-and package availability do not establish that every Cacti plugin has been
-tested with that PHP version. Validate the selected Cacti and plugin set on
-an isolated installation before production use.
+<a id="install-nginx-php-fpm-and-mariadb"></a>
+## Install the packages
 
-## Install nginx, PHP-FPM, and MariaDB
+1. Enable the Universe repository if it is not enabled, then install the
+   packages:
 
-Run administrative commands as root. Enable Ubuntu's Universe repository if
-it is not already enabled, then install the packages:
+   ```console
+   apt-get update
+   apt-get install -y software-properties-common
+   add-apt-repository -y universe
+   apt-get update
+   apt-get install -y nginx mariadb-server rrdtool snmp fping cron git curl \
+     composer php-fpm php-cli php-mysql php-snmp php-xml php-mbstring php-gd \
+     php-gmp php-zip php-ldap php-intl php-curl php-sqlite3
+   php -v
+   php -m
+   ```
 
-```console
-apt-get update
-apt-get install -y software-properties-common
-add-apt-repository -y universe
-apt-get update
-apt-cache policy php-fpm php-cli mariadb-server nginx
-apt-get install -y nginx mariadb-server rrdtool snmp cron git \
-  php-fpm php-cli php-mysql php-snmp php-xml php-mbstring php-gd php-gmp \
-  php-zip php-ldap php-intl php-curl php-sqlite3 composer
-php -v
-php --ini
-php -m
-```
+   Do not install `libapache2-mod-php`. If Apache already uses the HTTP or
+   HTTPS port, stop it first. `php -v` must show 8.3 or later, and `php -m`
+   must list `pcntl` and `posix`.
 
-Use packages from a consistent Ubuntu release and repository set. Do not
-install `libapache2-mod-php` for this nginx/FPM setup. If Apache is already
-bound to the chosen HTTP/HTTPS ports, resolve that conflict before starting
-nginx rather than running two servers on the same address and port.
+2. In both PHP configuration files, uncomment or set `date.timezone` (for
+   example `America/Detroit`), `memory_limit = 800M`, and
+   `max_execution_time = 60`:
 
-Set `date.timezone` for the CLI and FPM configurations, normally under
-`/etc/php/8.5/cli/php.ini` and `/etc/php/8.5/fpm/php.ini`. Verify the FPM pool
-at `/etc/php/8.5/fpm/pool.d/www.conf` uses the intended account and socket:
+   ```console
+   /etc/php/8.5/cli/php.ini
+   /etc/php/8.5/fpm/php.ini
+   ```
 
-```ini
-user = www-data
-group = www-data
-listen = /run/php/php8.5-fpm.sock
-listen.owner = www-data
-listen.group = www-data
-listen.mode = 0660
-```
+3. Check the FPM pool in `/etc/php/8.5/fpm/pool.d/www.conf`. Edit the
+   existing entries; do not add a second pool. The defaults match this guide:
 
-Edit the existing entries. The nginx worker must be able to connect to that
-socket. Check the actual pool if you changed the account, PHP version, or
-socket path. Validate FPM configuration and enable the services:
+   ```ini
+   user = www-data
+   group = www-data
+   listen = /run/php/php8.5-fpm.sock
+   listen.owner = www-data
+   listen.group = www-data
+   ```
 
-```console
-php-fpm8.5 -t
-systemctl enable --now mariadb php8.5-fpm nginx cron
-```
+4. Validate the pool and start the services. Keep nginx stopped until its
+   configuration protects the private directories:
 
-## Deploy Cacti and create the database
+   ```console
+   php-fpm8.5 -t
+   systemctl enable --now mariadb php8.5-fpm cron
+   systemctl stop nginx
+   ```
 
-Run dependency installation as the deployment owner in the source directory,
-before installing it under the administrator-owned web root:
+## Prepare the database server
 
-```console
-git clone --branch develop --depth 1 https://github.com/Cacti/cacti.git cacti
-cd cacti
-composer install --no-dev
-composer check-platform-reqs --no-dev
-```
+1. Load the timezone data. As root, the `mariadb` client connects over the
+   local socket without a password. If `mariadb-tzinfo-to-sql` is not found,
+   use `mysql_tzinfo_to_sql` and `mysql`:
 
-Record `git rev-parse HEAD` and deploy that complete tree, including its locked
-dependencies, to `/var/www/html/cacti`. Use administrator privileges only for
-placement, ownership, and system configuration.
+   ```console
+   mariadb-tzinfo-to-sql /usr/share/zoneinfo | mariadb mysql
+   ```
 
-Follow [General Installing Instructions][general] to create the new database
-and dedicated application account, load timezone data, import the matching
-`cacti.sql`, and copy/configure `include/config.php`. These are fresh-install
-steps; do not import the default schema over an existing Cacti database.
+2. Save this as `/etc/mysql/mariadb.conf.d/99-cacti.cnf`, then restart
+   MariaDB with `systemctl restart mariadb`:
 
-Use the `www-data` FPM/poller account for this example's runtime permissions.
-Keep code owned by the administrator, configuration readable only by the
-required identities, and write access limited to runtime paths. Grant extra
-installation/import access only where the installer requests it and remove
-that access afterward. Database credentials and OS service accounts are
-separate identities.
+   ```ini
+   [mysqld]
+   character-set-server=utf8mb4
+   collation-server=utf8mb4_unicode_ci
+   ```
 
-## Configure nginx and HTTPS
+3. Secure the server with your distribution's procedure. Do not put a
+   password on a command line, and do not copy a fixed tuning block.
 
-Provision a certificate for your hostname using your certificate-management
-procedure. Replace `cacti.example.com` and the certificate/key paths below.
-Save this virtual host as `/etc/nginx/sites-available/cacti`:
+<a id="deploy-cacti-and-create-the-database"></a>
+## Get Cacti and create the database
 
-```nginx
-server {
-    listen 80;
-    server_name cacti.example.com;
-    return 301 https://cacti.example.com$request_uri;
-}
-
-server {
-    listen 443 ssl;
-    server_name cacti.example.com;
-    root /var/www/html;
-    index index.php;
-    ssl_certificate /etc/ssl/certs/cacti.crt;
-    ssl_certificate_key /etc/ssl/private/cacti.key;
-    ssl_protocols TLSv1.2 TLSv1.3;
-
-    location = / { return 302 /cacti/; }
-    location = /cacti { return 301 /cacti/; }
-
-    # nginx does not process Cacti's Apache .htaccess restrictions.
-    location ~ (^|/)\. { deny all; }
-    location ~ ^/cacti/(bin|cli|contrib|log|mibs|rra|scripts|service|tests)/ {
-        deny all;
-    }
-    location ~ ^/cacti/cache/(boost|mibcache|realtime|spikekill)/ {
-        deny all;
-    }
-    location ~ ^/cacti/include/(config(_local)?\.php|vendor/.*\.php) {
-        deny all;
-    }
-
-    location ~ ^/cacti/(.+\.php)$ {
-        try_files $uri =404;
-        include /etc/nginx/fastcgi_params;
-        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-        fastcgi_pass unix:/run/php/php8.5-fpm.sock;
-    }
-    location /cacti/ { try_files $uri $uri/ =404; }
-}
-```
-
-Enable this site once, without overwriting an existing link or configuration:
+Follow [Install and configure Cacti][general] on the general page through
+**Configure access**, then return here. Use `/var/www/html/cacti`. Stop
+before **Run the installer**. In step 3 of **Configure access**, set the
+permissions. The write access to the last four directories is temporary:
 
 ```console
-ln -s /etc/nginx/sites-available/cacti /etc/nginx/sites-enabled/cacti
-nginx -t
-systemctl reload nginx
+chown root:www-data /var/www/html/cacti/include/config.php
+chmod 640 /var/www/html/cacti/include/config.php
+cd /var/www/html/cacti
+chown -R www-data:www-data rra log cache resource/snmp_queries \
+  resource/script_server resource/script_queries scripts
+chmod -R u+rwX,go-rwx rra log cache
 ```
 
-Review the packaged default site and other virtual hosts for conflicts. Keep
-private-path rules before the PHP handler, leave required static vendor
-assets accessible, and store backups outside every web root. Confirm over
-HTTP that private files are denied and PHP requests execute rather than
-expose source. Restrict installation access to administrators until complete.
+## Create a certificate
 
-## Complete installation and schedule polling
+Create the certificate and key with the commands in [Cacti SSL
+Configuration](Cacti-SSL-Configuration.md#self-signed-certificate-internal-use)
+(or use Let's Encrypt there for a public server), with the paths
+`/etc/ssl/certs/cacti.crt` and `/etc/ssl/private/cacti.key`.
 
-Open `https://cacti.example.com/cacti/`, complete the installer, and check the
-CLI and web PHP environments separately. Verify executable paths, timezone
-data, filesystem permissions, and optional Spine before enabling collection.
+## Configure nginx
 
-Configure either cron or `cactid`, using the [Ubuntu scheduler guide][polling].
-Do not run both for one collector. For the default five-minute scheduler,
-create `/etc/cron.d/cacti` with mode `644` and this system-cron entry:
+> **Warning**: nginx does not read Cacti's `.htaccess` files. Without the
+> `deny` rules below, anyone who can reach the server can download the Cacti
+> log, RRD files, and scripts.
 
-```cron
-*/5 * * * * www-data /usr/bin/php /var/www/html/cacti/poller.php >/dev/null 2>&1
+1. Save this server configuration as `/etc/nginx/sites-available/cacti`.
+   Replace `cacti.example.com` in all three places:
+
+   ```nginx
+   server {
+       listen 80;
+       server_name cacti.example.com;
+       return 301 https://cacti.example.com$request_uri;
+   }
+
+   server {
+       listen 443 ssl;
+       server_name cacti.example.com;
+       root /var/www/html;
+       index index.php;
+       ssl_certificate /etc/ssl/certs/cacti.crt;
+       ssl_certificate_key /etc/ssl/private/cacti.key;
+       ssl_protocols TLSv1.2 TLSv1.3;
+
+       location = / { return 302 /cacti/; }
+       location = /cacti { return 301 /cacti/; }
+
+       # nginx does not read Apache .htaccess files.
+       location ~ (^|/)\. { deny all; }
+       location ~ ^/cacti/(bin|build|changelog\.d|cli|contrib|docker|log|mibs|rra|scripts|service|tests)/ {
+           deny all;
+       }
+       location ~ ^/cacti/cache/(boost|mibcache|realtime|spikekill)/ {
+           deny all;
+       }
+       location ~ ^/cacti/include/(config(_local)?\.php|vendor/.*\.php) {
+           deny all;
+       }
+
+       location ~ ^/cacti/(.+\.php)$ {
+           try_files $uri =404;
+           include /etc/nginx/fastcgi_params;
+           fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+           fastcgi_pass unix:/run/php/php8.5-fpm.sock;
+       }
+       location /cacti/ { try_files $uri $uri/ =404; }
+   }
+   ```
+
+   Keep the `deny` rules before the PHP handler. If you keep the manual in
+   `docs` as Markdown files, see [Local Help
+   pages](General-Installing-Instructions.md#local-help-pages).
+
+2. Enable the site once, without overwriting an existing link. Remove the
+   packaged default site if it uses the same ports, then check the
+   configuration and start nginx:
+
+   ```console
+   ln -s /etc/nginx/sites-available/cacti /etc/nginx/sites-enabled/cacti
+   rm -f /etc/nginx/sites-enabled/default
+   nginx -t
+   systemctl enable nginx
+   systemctl restart nginx
+   ```
+
+   `nginx -t` must report that the syntax is ok.
+
+3. Check that private paths are denied. Use `-k` only with a self-signed
+   certificate:
+
+   ```console
+   curl -sk -o /dev/null -w '%{http_code}\n' https://cacti.example.com/cacti/log/
+   curl -sk -o /dev/null -w '%{http_code}\n' https://cacti.example.com/cacti/.git/config
+   curl -sk -o /dev/null -w '%{http_code}\n' https://cacti.example.com/cacti/include/config.php
+   ```
+
+   Each command must print `403`.
+
+## Run the installer
+
+Complete [Run the installer][installer] on the general page. On the page
+with **Default Automation Network**, clear **Scan Mode** unless you want
+Cacti to scan `192.168.1.0/24`. When the installer finishes, remove the
+temporary write access:
+
+```console
+cd /var/www/html/cacti
+chown -R root:root resource/snmp_queries resource/script_server \
+  resource/script_queries scripts
 ```
 
-Run a manual polling cycle as the poller account before scheduling, then
-verify scheduled execution, collector status, logs, and recent RRD samples.
-Keep AppArmor enforcing and adjust only the specific policy and filesystem
-access required by the deployed services. For reverse proxies, use the
-[trusted-proxy guidance][proxy] rather than trusting arbitrary client headers.
+Importing a package that contains scripts needs the same access again.
+<a id="complete-installation-and-schedule-polling"></a>
 
-[ubuntu-lts]:<https://documentation.ubuntu.com/release-notes/26.04/>
-[ubuntu-interim]:<https://documentation.ubuntu.com/release-notes/26.10/>
-[ubuntu-cycle]:<https://ubuntu.com/about/release-cycle>
-[ubuntu-php]:<https://packages.ubuntu.com/resolute/php/php-fpm>
-[ubuntu-php-interim]:<https://packages.ubuntu.com/stonking/php/php-fpm>
+Then follow [Schedule collection after installation][schedule] on the
+general page, with the account `www-data` and the PHP path `/usr/bin/php`.
+
+Keep AppArmor enforcing. If it denies an access, adjust only the specific
+profile and path.
+
+## Verify the installation
+
+Open `https://cacti.example.com/cacti/` and sign in. Cacti asks for the new
+administrator password, then returns to the sign-in page. After the first
+scheduled poll, check `/var/www/html/cacti/log/cacti.log` for poller
+completion and open a graph to see new samples.
+
+## Next steps
+
+- [Harden the installation](Hardening-Cacti-Installation.md)
+- [Configure TLS](Cacti-SSL-Configuration.md)
+- [Set up a reverse proxy][proxy] if one sits in front of Cacti
+
 [general]: General-Installing-Instructions.md#install-and-configure-cacti
-[polling]: Installing-Under-Ubuntu-Debian.md#schedule-polling
-[proxy]: General-Installing-Instructions.md#considerations-when-using-proxies-in-front-of-cacti-cacti-1223
+[installer]: General-Installing-Instructions.md#run-the-installer
+[schedule]:
+    General-Installing-Instructions.md#schedule-collection-after-installation
+[proxy]:
+    General-Installing-Instructions.md#considerations-when-using-proxies-in-front-of-cacti-cacti-1223
+[ubuntu-cycle]: <https://ubuntu.com/about/release-cycle>
 
 ---
 
