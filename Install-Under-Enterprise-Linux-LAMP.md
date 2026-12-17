@@ -1,183 +1,251 @@
 # Installing on Enterprise Linux with Apache
 
-Use only the [supported operating systems][supported-os] and maintained
-dependencies compatible with this Cacti branch.
+This guide installs Cacti 1.3 (the unreleased `develop` branch) on RHEL, Rocky
+Linux, or AlmaLinux 9 or 10 with Apache, PHP-FPM, and MariaDB. It ends with a
+working HTTPS site whose private directories return 403. You need a server
+with root access, a host name, and an HTTPS certificate or the means to
+create one. For nginx, use the [Enterprise Linux nginx
+guide](Install-Under-Enterprise-Linux-LEMP.md). To upgrade, use
+[Upgrading Cacti](Upgrading-Cacti.md).
 
-This source-install example covers the unreleased Cacti 1.3 development branch
-on RHEL, Rocky Linux, or AlmaLinux. Read [Requirements](Requirements.md)
-first. Run administrative commands as root and adapt paths and accounts to
-your deployment. For an existing installation, use
-[Upgrading Cacti](Upgrading-Cacti.md). For package-managed Cacti, follow the
-package maintainer's procedure instead of overlaying source files.
+The example uses `/var/www/html/cacti`, the account `apache` for PHP-FPM and
+the poller, and the host name `cacti.example.com`. Replace the host name. Run
+every command as root. Read [Requirements](Requirements.md) first, and see
+the [conventions](General-Installing-Instructions.md#conventions-on-these-pages)
+for running a command as the web account.
 
 ## Choose repositories and PHP
 
-For a new, fully updated RHEL 9 installation with the stream available,
-[PHP 8.3][php-stream] is an example meeting the development minimum:
+Enable the repositories as described in [Enable
+repositories](General-Installing-Instructions.md#enable-repositories), then
+return here.
+
+<a id="install-the-web-and-database-packages"></a>
+## Install the packages
+
+This example uses MariaDB. For MySQL, use the package and service names of
+your MySQL repository; it must meet the
+[database version](Requirements.md#software-requirements).
 
 ```console
-dnf module list php
-dnf module install php:8.3
-```
-
-This is a fresh-install example, not a stream-switching procedure for an
-existing server. Check the streams supplied by your distribution. EL 9 and EL
-10 do not share identical repositories or module availability. If the required
-PHP version is unavailable, choose a maintained distribution or repository that
-provides it before continuing.
-
-## Install the web and database packages
-
-This example uses MariaDB. MySQL installations should use the package and
-service names for their selected MySQL repository. Review the database version
-against Cacti's requirements before installation.
-
-```console
-dnf install -y httpd php-fpm php-cli php-mysqlnd php-gd php-gmp \
+dnf install -y httpd mod_ssl php-fpm php-cli php-mysqlnd php-gd php-gmp \
   php-intl php-ldap php-mbstring php-xml php-process php-snmp \
-  mariadb-server rrdtool net-snmp-utils cronie
+  mariadb-server rrdtool net-snmp-utils cronie git unzip fping composer curl
 php -v
 php -m
 ```
 
-Additional packages can be required by the chosen source revision. Check
-[Requirements](Requirements.md), including Composer dependencies where
-applicable. Do not mix extensions from different PHP versions or repositories.
+`php -v` must show 8.3 or later, and `php -m` must list `pcntl`, `posix`
+(from `php-process`), and `sqlite3`. Do not mix extensions from different PHP
+versions or repositories.
 
-Configure `date.timezone` in the PHP configuration used by both CLI and FPM.
-Check `php --ini` for CLI and the installer for web PHP. Review the FPM pool at
-`/etc/php-fpm.d/www.conf`; its account needs access to Cacti's runtime paths.
-Keep code owned by the deployment administrator.
+## Configure PHP and PHP-FPM
 
-Start the database:
+1. In `/etc/php.ini`, which the CLI and PHP-FPM both read, uncomment or set
+   `date.timezone` (for example `America/Detroit`), `memory_limit = 800M`, and
+   `max_execution_time = 60`.
+2. The default pool in `/etc/php-fpm.d/www.conf` runs as `apache` and listens
+   on `/run/php-fpm/www.sock`. The packaged `/etc/httpd/conf.d/php.conf`
+   already hands `.php` files to that socket, so keep these settings.
+3. Validate the pool and start the services:
+
+   ```console
+   php-fpm -t
+   systemctl enable --now php-fpm mariadb crond
+   ```
+
+## Prepare the database server
+
+1. Load the timezone data. As root, the `mariadb` client connects over the
+   local socket on a default installation. If `mariadb-tzinfo-to-sql` is not
+   found, use `mysql_tzinfo_to_sql` and `mysql`:
+
+   ```console
+   mariadb-tzinfo-to-sql /usr/share/zoneinfo | mariadb mysql
+   ```
+
+2. Save this as `/etc/my.cnf.d/99-cacti.cnf`, then restart MariaDB with
+   `systemctl restart mariadb`:
+
+   ```ini
+   [mysqld]
+   character-set-server=utf8mb4
+   collation-server=utf8mb4_unicode_ci
+   ```
+
+3. Secure the server with the vendor's procedure. Do not put a password on a
+   command line, and do not copy a fixed tuning block.
+
+<a id="install-and-configure-cacti"></a>
+## Get Cacti and create the database
+
+Follow [Install and configure Cacti][general] on the general page through
+**Configure access**, then return here. Use `/var/www/html/cacti`. Stop
+before **Run the installer**. In step 3 of **Configure access**, set the
+permissions. The write access to the last four directories is temporary:
 
 ```console
-systemctl enable --now mariadb
+chown root:apache /var/www/html/cacti/include/config.php
+chmod 640 /var/www/html/cacti/include/config.php
+cd /var/www/html/cacti
+chown -R apache:apache rra log cache resource/snmp_queries \
+  resource/script_server resource/script_queries scripts
+chmod -R u+rwX,go-rwx rra log cache
 ```
 
-Follow the installed database vendor's initialization and account-security
-procedure. Do not set a root password on the shell command line. Configure only
-variables accepted by that database version; use Cacti's installer
-recommendations rather than a fixed tuning block. Keep InnoDB doublewrite
-protection enabled.
+<a id="selinux-and-containers"></a>
+## Set SELinux contexts
+
+Follow [Set SELinux
+contexts](General-Installing-Instructions.md#set-selinux-contexts), then
+return here. For LXC or Proxmox, see
+[Containers](General-Installing-Instructions.md#containers).
+
+## Create a certificate
+
+Create the certificate and key with the commands in [Cacti SSL
+Configuration](Cacti-SSL-Configuration.md#self-signed-certificate-internal-use)
+(or use Let's Encrypt there for a public server), with the paths
+`/etc/pki/tls/certs/cacti.crt` and `/etc/pki/tls/private/cacti.key`.
+
+The packaged TLS virtual host in `/etc/httpd/conf.d/ssl.conf` points at
+`localhost.crt`, which does not exist on a new system, and `httpd -t` fails
+without it. Create the default certificate:
+
+```console
+/usr/libexec/httpd-ssl-gencerts
+```
 
 ## Configure Apache
 
-Use the distribution's Apache/PHP-FPM integration. Check that PHP requests are
-executed by FPM rather than served as text. This example exposes only
-`/cacti/`; replace the hostname and certificate paths before use. Save it in
-`/etc/httpd/conf.d/cacti.conf`:
+> **Warning**: Do not remove `AllowOverride All` or the denied paths from this
+> configuration. Without them, anyone who can reach the server can download
+> the Cacti log, RRD files, and scripts.
 
-```apache
-<VirtualHost *:443>
-    ServerName cacti.example.com
-    SSLEngine On
-    SSLCertificateFile /etc/pki/tls/certs/cacti.crt
-    SSLCertificateKeyFile /etc/pki/tls/private/cacti.key
-    Alias /cacti /var/www/html/cacti
+1. Save this site as `/etc/httpd/conf.d/cacti.conf`. Replace
+   `cacti.example.com` in both places:
 
-    <Directory /var/www/html/cacti>
-        Options -Indexes
-        AllowOverride All
-        Require all granted
-        DirectoryIndex index.php
-    </Directory>
+   ```apache
+   <VirtualHost *:80>
+       ServerName cacti.example.com
+       Redirect permanent / https://cacti.example.com/
+   </VirtualHost>
 
-    # Cacti ships no .htaccess for these paths.
-    <Directory /var/www/html/cacti/service>
-        Require all denied
-    </Directory>
-    <Directory /var/www/html/cacti/include>
-        <FilesMatch "^config(_local)?\.php$">
-            Require all denied
-        </FilesMatch>
-    </Directory>
-    <Directory /var/www/html/cacti/include/vendor>
-        <FilesMatch "\.php$">
-            Require all denied
-        </FilesMatch>
-    </Directory>
-</VirtualHost>
-```
+   <VirtualHost *:443>
+       ServerName cacti.example.com
+       DocumentRoot /var/www/html
+       SSLEngine on
+       SSLCertificateFile /etc/pki/tls/certs/cacti.crt
+       SSLCertificateKeyFile /etc/pki/tls/private/cacti.key
 
-Install `mod_ssl` if not already present. `AllowOverride All` lets Cacti's
-shipped `.htaccess` files deny `bin`, `cli`, `contrib`, `log`, `mibs`, `rra`,
-`scripts`, `tests` and the private `cache` subdirectories. Cacti ships no
-`.htaccess` for `service`, the `include/config.php` files or PHP files under
-`include/vendor`, so the example denies them explicitly, as the nginx guides
-do. If your policy disables overrides, reproduce the shipped restrictions in
-the server configuration. Do not grant general access to private directories
-as a troubleshooting step.
+       <Directory /var/www/html/cacti>
+           Options -Indexes
+           AllowOverride All
+           Require all granted
+           DirectoryIndex index.php
+           <FilesMatch "^\.">
+               Require all denied
+           </FilesMatch>
+       </Directory>
+
+       # Cacti ships no .htaccess file for these paths.
+       <DirectoryMatch "^/var/www/html/cacti/(service|(.*/)?\.[^/]+)(/|$)">
+           Require all denied
+       </DirectoryMatch>
+       <DirectoryMatch "^/var/www/html/cacti/(build|changelog\.d|docker)(/|$)">
+           Require all denied
+       </DirectoryMatch>
+       <Directory /var/www/html/cacti/include>
+           <FilesMatch "^config(_local)?\.php">
+               Require all denied
+           </FilesMatch>
+       </Directory>
+       <Directory /var/www/html/cacti/include/vendor>
+           <FilesMatch "\.php$">
+               Require all denied
+           </FilesMatch>
+       </Directory>
+   </VirtualHost>
+   ```
+
+   `AllowOverride All` lets Cacti's shipped `.htaccess` files deny the
+   private directories; the other rules cover what Cacti ships no file for
+   (see [Configure the web
+   server](General-Installing-Instructions.md#configure-the-web-server)). If
+   your policy disables overrides, use the rules in [Hardening a Cacti
+   Installation](Hardening-Cacti-Installation.md#apache).
+
+2. Check the configuration, start Apache, and open the ports if `firewalld`
+   runs:
+
+   ```console
+   httpd -t
+   systemctl enable --now httpd
+   firewall-cmd --permanent --add-service=http --add-service=https
+   firewall-cmd --reload
+   ```
+
+   `httpd -t` must print `Syntax OK`. A warning about the fully qualified
+   domain name is harmless.
+
+3. Check that private paths are denied. Use `-k` only with a self-signed
+   certificate:
+
+   ```console
+   curl -sk -o /dev/null -w '%{http_code}\n' https://cacti.example.com/cacti/log/
+   curl -sk -o /dev/null -w '%{http_code}\n' https://cacti.example.com/cacti/.git/config
+   curl -sk -o /dev/null -w '%{http_code}\n' https://cacti.example.com/cacti/include/config.php
+   ```
+
+   Each command must print `403`. If one prints another number, do not
+   continue: check that `AllowOverride All` is in the file that Apache loaded
+   (`httpd -S`) and that you restarted Apache.
+
+## Run the installer
+
+Complete [Run the installer][installer] on the general page. On the page
+with **Default Automation Network**, clear **Scan Mode** unless you want
+Cacti to scan `192.168.1.0/24`. When the installer finishes, remove the
+temporary write access:
 
 ```console
-dnf install -y mod_ssl
-httpd -t
-systemctl enable --now php-fpm httpd
+cd /var/www/html/cacti
+chown -R root:root resource/snmp_queries resource/script_server \
+  resource/script_queries scripts
 ```
 
-Use your certificate-management procedure and review any packaged default TLS
-virtual host for conflicts. Restrict access to administrators during setup.
+Then remove the label of these directories, as shown in [Set SELinux
+contexts][selinux-ctx].
 
-## Install and configure Cacti
+Importing a package that contains scripts needs the same access again.
 
-Use [General Installing Instructions][general] to obtain the intended source,
-create a new database and dedicated application account, load timezone data,
-import `cacti.sql`, and configure `include/config.php`. The examples there use
-`/var/www/html/cacti`; use that same path here.
+Then follow [Schedule collection after installation][schedule] on the
+general page, with the account `apache` and the PHP path `/usr/bin/php`. The
+shipped `cactid.service` already uses `apache`.
 
-Complete the dependency and filesystem-permission checks before opening the
-installer. The database account and operating-system service accounts are
-separate identities. Grant runtime write access to the actual FPM and poller
-accounts, not automatically to the nginx master process or the database user.
-Keep executable code and credentials protected during normal operation.
+## Verify the installation
 
-Open `https://cacti.example.com/cacti/` and complete the installer. Configure
-one scheduler after installation: either a Cacti-specific cron entry or the
-supplied `cactid` systemd service, using the procedure in the general guide. Do
-not run both for the same collector. The five-minute cron example is:
+Open `https://cacti.example.com/cacti/` and sign in. Cacti asks for the new
+administrator password, then returns to the sign-in page. After the first
+scheduled poll, check `/var/www/html/cacti/log/cacti.log` for poller
+completion and open a graph to see new samples.
 
-```cron
-*/5 * * * * apache /usr/bin/php /PATH/TO/cacti/poller.php >/dev/null 2>&1
-```
+<a id="optional-spine-and-proxies"></a>
+## Next steps
 
-Replace `/PATH/TO/cacti` and `apache` with the installed path and chosen poller
-account. Enable `crond` if using cron. Verify a manual poll under that account,
-then check scheduled runs, logs, collector status, and fresh graph samples.
-
-## SELinux and containers
-
-Keep SELinux enforcing. For a custom installation path, use persistent file
-contexts and allow writes only on Cacti's runtime paths. Review audit denials
-and authorize the specific network and executable access needed by FPM,
-RRDtool, SNMP tools, and the collector. Do not use `setenforce 0` as the
-installation procedure. See the [RHEL SELinux guide][selinux].
-
-For LXC or Proxmox, retain an unprivileged container and its confinement where
-possible. Diagnose the specific ICMP/socket permission or mapped-file access
-failure. Adjust only the required capability or policy; do not make the entire
-container privileged or set an unconfined AppArmor profile merely to run Cacti.
-
-## Optional Spine and proxies
-
-Follow [Spine](Spine.md) for the optional compiled collector. Select a
-compatible source or package and the development headers for your OS.
-Repository names differ: do not apply Rocky/AlmaLinux `crb` commands to RHEL
-without checking its repository configuration. Configure the Spine database
-connection with the same application credentials and restrict access to its
-configuration file.
-
-When using a reverse proxy, see the [proxy configuration in the general
-guide][proxy]. A header allowlist alone does not authenticate a proxy; prevent
-clients from bypassing the trusted proxy and require it to replace forwarded
-client-IP headers.
+- [Harden the installation](Hardening-Cacti-Installation.md)
+- [Configure TLS](Cacti-SSL-Configuration.md)
+- [Install Spine](Spine.md). Do not apply the `crb` commands of Rocky Linux
+  and AlmaLinux to RHEL without checking its repositories.
+- [Proxy notes][proxy], if a reverse proxy sits in front of Cacti
 
 [general]: General-Installing-Instructions.md#install-and-configure-cacti
-[proxy]: General-Installing-Instructions.md
-[selinux]:<https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/using_selinux/index>
-
-[php-stream]:<https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/9.6_release_notes/new-features>
-
-[supported-os]: Requirements.md#supported-operating-systems
+[installer]: General-Installing-Instructions.md#run-the-installer
+[selinux-ctx]: General-Installing-Instructions.md#set-selinux-contexts
+[schedule]:
+    General-Installing-Instructions.md#schedule-collection-after-installation
+[proxy]:
+    General-Installing-Instructions.md#considerations-when-using-proxies-in-front-of-cacti-cacti-1223
 
 ---
 

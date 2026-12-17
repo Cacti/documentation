@@ -1,23 +1,28 @@
 # Upgrading Cacti Under FreeBSD
 
-Use only the [supported operating systems][supported-os] and maintained
-dependencies compatible with this Cacti branch.
+This page upgrades Cacti on FreeBSD. First find out how Cacti is installed:
+with `pkg`, with the Ports Collection, or from a source archive. Keep that
+method for the upgrade, and do not overlay an archive onto files that a
+package owns. You need root access and a maintenance window.
 
-These instructions cover the FreeBSD upgrade procedure. This manual describes
-Cacti development (1.3), while the FreeBSD port currently supplies Cacti 1.2.31.
-Use the [1.2.x manual][manual-12] for release-specific requirements when
-upgrading the packaged release. Determine whether Cacti is maintained by
-`pkg`, by ports or from a source archive. Keep that installation
-method for the upgrade; do not overlay an archive onto package-managed files.
-Review the target Cacti [release notes](Version-Specific-Release-Notes.md),
-[requirements](Requirements.md) and package or port notes before proceeding. Do
-not make an unrelated operating-system, PHP or database major-version upgrade
-part of this procedure without a separate compatibility plan.
+The `net-mgmt/cacti` port packages a Cacti 1.2 release, not the unreleased
+Cacti 1.3 that this manual describes. Use the [1.2.x manual][manual-12] for
+the requirements of a packaged release. To move to the 1.3 development source,
+follow [Upgrading Cacti](Upgrading-Cacti.md) with the FreeBSD paths from
+[Check installed paths and
+services](General-Installing-Instructions.md#check-installed-paths-and-services),
+and leave the package-managed files alone.
+
+Read the [release notes](Version-Specific-Release-Notes.md), the
+[requirements](Requirements.md), and the port notes before you begin. Do not
+combine an operating system, PHP, or database major-version upgrade with this
+procedure without a separate compatibility plan.
 
 ## Pause collection and back up
 
-1. Clear **Data Collection Enabled** under `Console > Configuration > Settings
-   > Poller`. Disable the Cacti-specific cron entry or stop its configured
+1. Clear **Data Collection Enabled** under **Console > Configuration >
+   Settings > Poller**. Disable the Cacti-specific cron entry or stop its
+   configured
    poller service on every collector. Record what you change; do not stop the
    system-wide cron service merely to pause Cacti. Wait for pollers, Spine,
    script servers and other background writers to finish. Restrict web access
@@ -47,7 +52,8 @@ part of this procedure without a separate compatibility plan.
 3. Back up the Cacti application files, RRDs and local configuration together
    with the database dump. Preserve ownership, permissions and hidden files.
    Include `include/config.php`, custom scripts, query resources, plugins,
-   secret files, including any alternate `path_csrf_secret`, and configured
+   secret files, including a CSRF secret file at an alternate
+   `$path_csrf_secret`, and configured
    paths outside the application tree. Record symbolic links and back up their
    targets separately. Also record the Spine configuration, cron/service
    settings, web-server settings, database grants, certificates/keys and
@@ -103,16 +109,6 @@ only where the installed configuration requires them, with access for the
 actual service account; do not assume a universal account or apply recursive
 ownership changes to the whole installation.
 
-## Check development dependencies
-
-Development source requires PHP 8.3 or later in the PHP 8 series, with the
-extensions declared by the selected revision. Install locked dependencies in
-the staging directory with `composer install --no-dev`, then run `composer
-check-platform-reqs --no-dev`. Preserve this complete dependency tree when
-deploying the staged application. Do not run `composer update` against a live
-installation. A complete release bundle can already include dependencies;
-verify its platform checks instead of assuming that every archive is complete.
-
 ## Complete the application upgrade
 
 Open the existing Cacti URL as an administrator and complete its database
@@ -133,7 +129,6 @@ database upgrade.
 [packages]:<https://docs.freebsd.org/en/books/handbook/ports/#pkgng-upgrading>
 [ports]:<https://docs.freebsd.org/en/books/handbook/ports/#ports-upgrading>
 
-[supported-os]: Requirements.md#supported-operating-systems
 [manual-12]: <https://github.com/Cacti/documentation/tree/1.2.x>
 [freebsd-install]: General-Installing-Instructions.md#freebsd
 

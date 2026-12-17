@@ -1,195 +1,235 @@
-# Installing Cacti Development on Ubuntu or Debian with Apache
+# Installing Cacti on Ubuntu or Debian with Apache
 
-For nginx with PHP-FPM on Ubuntu Server 26.04 LTS or 26.10, use the
-[Ubuntu LEMP guide](Installing-Under-Ubuntu-LEMP.md).
+This guide installs Cacti 1.3 (the unreleased `develop` branch) on Ubuntu or
+Debian with Apache, `mod_php`, and MariaDB. It ends with a working HTTPS site
+whose private directories return 403. You need a server with root access, a
+host name, and a distribution that provides PHP 8.3 or later. For nginx, use
+the [Ubuntu nginx guide](Installing-Under-Ubuntu-LEMP.md). To upgrade, use
+[Upgrading Cacti](Upgrading-Cacti.md).
 
-Use only the [supported operating systems][supported-os] and maintained
-dependencies compatible with this Cacti branch.
+The example uses `/var/www/html/cacti`, the web account `www-data`, and the
+host name `cacti.example.com`. Replace the host name. Run every command as
+root. See the
+[conventions](General-Installing-Instructions.md#conventions-on-these-pages)
+for running a command as the web account.
 
-This is a source-install example for Cacti development (1.3), not a tested
-distribution
-matrix. Use a maintained distribution and check its PHP version against
-[Requirements](Requirements.md) before
-installing packages. Run the administrative commands below as root. The
-example uses `/var/www/html/cacti` and the default Debian/Ubuntu web account,
-`www-data`; adjust both if your web-server setup differs.
+## Choose a release
 
-## Install the required packages
+The distribution's `php` packages must provide PHP 8.3 or later: Ubuntu
+24.04 LTS has 8.3, Ubuntu 26.04 LTS has 8.5, and Debian 13 has 8.4. Debian 12
+has 8.2 and needs another PHP repository. See the [supported operating
+systems](Requirements.md#supported-operating-systems).
 
-The unversioned PHP package names select the distribution's configured PHP
-version. Confirm that it is PHP 8.3 or later in the PHP 8 series before
-continuing. Use a distribution or configured repository that supplies the
-required version; do not mix extensions from different PHP versions.
+<a id="install-the-required-packages"></a>
+## Install the packages
 
-```console
-apt-get update
-apt-get install -y apache2 libapache2-mod-php mariadb-server rrdtool snmp git cron \
-  composer php-cli php-curl php-sqlite3 php-mysql php-snmp php-xml php-mbstring php-gd php-gmp php-zip php-ldap php-intl
-systemctl enable --now apache2 mariadb cron
-```
+1. Install the web server, PHP, the database server, and the tools:
 
-If using PHP-FPM instead of the Apache PHP module, configure Apache's FPM
-integration and use the installed FPM pool's account. FPM service names are
-versioned on Debian/Ubuntu; inspect them with `systemctl list-unit-files
-'php*-fpm.service'` and restart the actual unit after configuration changes. Do
-not assume a service named `php-fpm` exists.
+   ```console
+   apt-get update
+   apt-get install -y apache2 libapache2-mod-php mariadb-server rrdtool snmp \
+     fping git cron curl composer php-cli php-curl php-sqlite3 php-mysql \
+     php-snmp php-xml php-mbstring php-gd php-gmp php-zip php-ldap php-intl
+   systemctl enable --now mariadb cron
+   systemctl stop apache2
+   ```
 
-## Download the Cacti source
+   The packages start Apache. Keep it stopped until its configuration
+   protects the private directories. Do not mix PHP extensions from different
+   PHP versions.
 
-This example checks out the unreleased `develop` branch. Record the commit you
-deploy; do not treat a moving development branch as a stable release.
+2. Check that `php -v` shows 8.3 or later and that `php -m` lists `pcntl` and
+   `posix`. If you use PHP-FPM instead of `mod_php`, follow your
+   distribution's Apache FPM integration and use the pool's account.
 
-```console
-git clone --branch develop --depth 1 https://github.com/Cacti/cacti.git cacti
-mv cacti /var/www/html/cacti
-cd /var/www/html/cacti
-composer install --no-dev
-composer check-platform-reqs --no-dev
-```
+3. In both PHP configuration files, uncomment or set `date.timezone`
+   (for example `America/Detroit`), `memory_limit = 800M`, and
+   `max_execution_time = 60`. Replace `8.5` with your PHP version:
 
-Do not overwrite an existing installation with these fresh-install commands.
+   ```console
+   /etc/php/8.5/apache2/php.ini
+   /etc/php/8.5/cli/php.ini
+   ```
 
-## Create the database
+## Prepare the database server
 
-Choose a unique database password and replace the example placeholder in both
-the SQL and `include/config.php`. Connect using your database administrator's
-authentication method; the example below prompts for a password.
+1. Load the timezone data. As root, the `mariadb` client connects over the
+   local socket without a password. If `mariadb-tzinfo-to-sql` is not found,
+   use `mysql_tzinfo_to_sql` and `mysql`:
 
-```console
-mysql -u root -p
-```
+   ```console
+   mariadb-tzinfo-to-sql /usr/share/zoneinfo | mariadb mysql
+   ```
 
-```sql
-CREATE DATABASE cacti CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'cactiuser'@'localhost' IDENTIFIED BY 'replace-with-a-unique-password';
-GRANT ALL PRIVILEGES ON cacti.* TO 'cactiuser'@'localhost';
-GRANT SELECT ON mysql.time_zone_name TO 'cactiuser'@'localhost';
-EXIT;
-```
+2. Save this as `/etc/mysql/mariadb.conf.d/99-cacti.cnf`, then restart
+   MariaDB with `systemctl restart mariadb`:
 
-Load the system timezone data into the `mysql` database and the Cacti schema
-into this new database. A MariaDB installation may provide
-`mariadb-tzinfo-to-sql` as the timezone utility's name.
+   ```ini
+   [mysqld]
+   character-set-server=utf8mb4
+   collation-server=utf8mb4_unicode_ci
+   ```
 
-```console
-mysql_tzinfo_to_sql /usr/share/zoneinfo | mysql -u root -p mysql
-mysql -u root -p cacti < /var/www/html/cacti/cacti.sql
-```
+3. Secure the server with your distribution's procedure. Do not put a
+   password on a command line, and do not copy a fixed tuning block.
 
-## Configure Cacti and filesystem permissions
+<a id="download-the-cacti-source"></a>
+<a id="create-the-database"></a>
+<a id="configure-cacti-and-filesystem-permissions"></a>
+## Get Cacti and create the database
 
-Copy the distributed configuration example; do not rename or delete it.
-
-```console
-cp /var/www/html/cacti/include/config.php.dist /var/www/html/cacti/include/config.php
-```
-
-Edit the database fields to match the account and database created above:
-
-```php
-$database_type     = 'mysql';
-$database_default  = 'cacti';
-$database_hostname = 'localhost';
-$database_username = 'cactiuser';
-$database_password = 'replace-with-a-unique-password';
-$database_port     = '3306';
-```
-
-Keep application code owned by the administrator. The web and poller accounts
-must be able to read the configuration and write the runtime directories:
+Follow [Install and configure Cacti][general] on the general page through
+**Configure access**, then return here. Use `/var/www/html/cacti`. Stop
+before **Run the installer**. In step 3 of **Configure access**, set the
+permissions. The write access to the last four directories is temporary:
 
 ```console
 chown root:www-data /var/www/html/cacti/include/config.php
 chmod 640 /var/www/html/cacti/include/config.php
-chown -R www-data:www-data /var/www/html/cacti/rra /var/www/html/cacti/log /var/www/html/cacti/cache
-chmod -R u+rwX,go-rwx /var/www/html/cacti/rra /var/www/html/cacti/log /var/www/html/cacti/cache
+cd /var/www/html/cacti
+chown -R www-data:www-data rra log cache resource/snmp_queries \
+  resource/script_server resource/script_queries scripts
+chmod -R u+rwX,go-rwx rra log cache
 ```
 
-During installation or package import, the installer also checks write access
-to `resource/snmp_queries`, `resource/script_server`, `resource/script_queries`
-and `scripts`, and the location used to create the CSRF secret. Grant only the
-additional access requested by the installer and remove that temporary access
-afterwards. Do not make the entire application tree world-writable.
+## Create a certificate
 
-Restrict installer access to the administrator. Configure HTTPS or use a
-protected local connection before entering credentials, then browse to
-`/cacti/`. For a freshly imported development schema, sign in with application
-username `admin` and initial password `admin`, then choose a unique
-administrator password when prompted. These are separate from the database
-credentials. Complete the web installer before starting scheduled polling or
-allowing general access.
+Create the certificate and key with the commands in [Cacti SSL
+Configuration](Cacti-SSL-Configuration.md#self-signed-certificate-internal-use)
+(or use Let's Encrypt there for a public server), with the paths
+`/etc/ssl/certs/cacti.crt` and `/etc/ssl/private/cacti.key`.
 
-## Schedule polling
+## Configure Apache
 
-Choose either cron or `cactid.service`, not both. Complete the web installer
-before starting the selected scheduler. The example cron interval is five
-minutes; match the **Cron/Daemon Interval** in Settings > Poller. This is
-separate from the data-source polling interval, which can be shorter.
+> **Warning**: Debian and Ubuntu set `AllowOverride None` for `/var/www/`.
+> Without `AllowOverride All` and the denied paths below, Apache ignores
+> Cacti's `.htaccess` files, and anyone who can reach the server can download
+> the Cacti log, RRD files, and scripts.
 
-### Cron
+1. Save this site as `/etc/apache2/sites-available/cacti.conf`. Replace
+   `cacti.example.com` in both places:
 
-Create `/etc/cron.d/cacti` as root, with mode `644`, and include this line:
+   ```apache
+   <VirtualHost *:80>
+       ServerName cacti.example.com
+       Redirect permanent / https://cacti.example.com/
+   </VirtualHost>
+
+   <VirtualHost *:443>
+       ServerName cacti.example.com
+       DocumentRoot /var/www/html
+       SSLEngine on
+       SSLCertificateFile /etc/ssl/certs/cacti.crt
+       SSLCertificateKeyFile /etc/ssl/private/cacti.key
+
+       <Directory /var/www/html/cacti>
+           Options -Indexes
+           AllowOverride All
+           Require all granted
+           DirectoryIndex index.php
+           <FilesMatch "^\.">
+               Require all denied
+           </FilesMatch>
+       </Directory>
+
+       # Cacti ships no .htaccess file for these paths.
+       <DirectoryMatch "^/var/www/html/cacti/(service|(.*/)?\.[^/]+)(/|$)">
+           Require all denied
+       </DirectoryMatch>
+       <DirectoryMatch "^/var/www/html/cacti/(build|changelog\.d|docker)(/|$)">
+           Require all denied
+       </DirectoryMatch>
+       <Directory /var/www/html/cacti/include>
+           <FilesMatch "^config(_local)?\.php">
+               Require all denied
+           </FilesMatch>
+       </Directory>
+       <Directory /var/www/html/cacti/include/vendor>
+           <FilesMatch "\.php$">
+               Require all denied
+           </FilesMatch>
+       </Directory>
+   </VirtualHost>
+   ```
+
+   `AllowOverride All` lets Cacti's shipped `.htaccess` files deny the
+   private directories; the other rules cover what Cacti ships no file for
+   (see [Configure the web
+   server](General-Installing-Instructions.md#configure-the-web-server)).
+
+2. Enable the SSL module and the site, and disable the packaged default site:
+
+   ```console
+   a2enmod ssl
+   a2ensite cacti
+   a2dissite 000-default
+   apache2ctl configtest
+   systemctl enable apache2
+   systemctl restart apache2
+   ```
+
+   `configtest` must print `Syntax OK`. A warning about the fully qualified
+   domain name is harmless.
+
+3. Check that private paths are denied. Use `-k` only with a self-signed
+   certificate:
+
+   ```console
+   curl -sk -o /dev/null -w '%{http_code}\n' https://cacti.example.com/cacti/log/
+   curl -sk -o /dev/null -w '%{http_code}\n' https://cacti.example.com/cacti/.git/config
+   curl -sk -o /dev/null -w '%{http_code}\n' https://cacti.example.com/cacti/include/config.php
+   ```
+
+   Each command must print `403`. If one prints another number, do not
+   continue: check that `AllowOverride All` is in the file that Apache loaded
+   (`apache2ctl -S`) and that you restarted Apache.
+
+## Run the installer
+
+Complete [Run the installer][installer] on the general page. On the page
+with **Default Automation Network**, clear **Scan Mode** unless you want
+Cacti to scan `192.168.1.0/24`. When the installer finishes, remove the
+temporary write access:
 
 ```console
-*/5 * * * * www-data /usr/bin/php /var/www/html/cacti/poller.php >/dev/null 2>&1
+cd /var/www/html/cacti
+chown -R root:root resource/snmp_queries resource/script_server \
+  resource/script_queries scripts
 ```
 
-This is a system cron file, so the username field is required. Use an absolute
-PHP CLI path and POSIX shell redirection; Debian cron uses `/bin/sh` by
-default. See [Debian crontab format][crontab-format].
+Importing a package that contains scripts needs the same access again.
+<a id="cron"></a>
+<a id="systemd"></a>
+<a id="considerations-when-using-proxies-in-front-of-cacti-cacti-1223"></a>
 
-### systemd
+Then follow [Schedule collection after installation][schedule] on the
+general page, with the account `www-data` and the PHP path `/usr/bin/php`; see
+the [Debian crontab format][crontab-format] if you change the cron line.
 
-The supplied unit uses `Type=forking`, so the selected PHP CLI must provide
-`pcntl_fork`. Check `/usr/bin/php -r
-'var_dump(function_exists("pcntl_fork"));'` for `bool(true)` before using this
-example. If fork support is unavailable, use cron or install the appropriate
-PCNTL support for that PHP CLI.
+## Verify the installation
 
-Copy the supplied service and edit the installed copy:
+Open `https://cacti.example.com/cacti/` and sign in. Cacti asks for the new
+administrator password, then returns to the sign-in page. After the first
+scheduled poll, check `/var/www/html/cacti/log/cacti.log` for poller
+completion and open a graph to see new samples.
 
-```console
-cp /var/www/html/cacti/service/cactid.service /etc/systemd/system/cactid.service
-```
+## Next steps
 
-Replace its existing `User`, `Group`, `EnvironmentFile` and `ExecStart` entries
-with the following, retaining the other service settings:
+- [Harden the installation](Hardening-Cacti-Installation.md)
+- [Configure TLS](Cacti-SSL-Configuration.md)
+- [Set up a reverse proxy][proxy] if one sits in front of Cacti
 
-```ini
-User=www-data
-Group=www-data
-EnvironmentFile=-/etc/default/cactid
-ExecStart=/usr/bin/php /var/www/html/cacti/cactid.php
-```
+To move a distribution-package installation to this layout, see
+[Converting a Debian or Ubuntu package to
+source](convert-from-package-to-source-debian-ubuntu.md).
 
-The leading `-` makes the optional environment file unnecessary if you do not
-use one. After completing the installer, load and start the service:
-
-```console
-systemctl daemon-reload
-systemctl enable cactid.service
-systemctl start cactid.service
-systemctl status cactid.service
-```
-
-The service manages the local polling daemon; it does not by itself provide
-high availability. Verify the poller log and newly created graphs after
-starting the selected scheduler.
-
-### Considerations when using Proxies in front of Cacti (Cacti 1.2.23+)
-
-A header allowlist does not authenticate a proxy. Trust forwarded client-IP
-headers only when a trusted proxy replaces those headers and untrusted clients
-cannot bypass it to reach Cacti directly. Leave forwarding disabled otherwise.
-In `include/config.php`, select only the headers your proxy sets. For a
-deployment using `X-Forwarded-For`, the setting is:
-
-```php
-$proxy_headers = ['X-Forwarded-For'];
-```
-
-[crontab-format]:<https://manpages.debian.org/bookworm/cron/crontab.5.en.html>
-[supported-os]: Requirements.md#supported-operating-systems
+[general]: General-Installing-Instructions.md#install-and-configure-cacti
+[installer]: General-Installing-Instructions.md#run-the-installer
+[schedule]:
+    General-Installing-Instructions.md#schedule-collection-after-installation
+[proxy]:
+    General-Installing-Instructions.md#considerations-when-using-proxies-in-front-of-cacti-cacti-1223
+[crontab-format]: <https://manpages.debian.org/bookworm/cron/crontab.5.en.html>
 
 ---
 
