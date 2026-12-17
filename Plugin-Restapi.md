@@ -134,7 +134,7 @@ your web server does not provide it, use `api.php?route=/v1/...` instead.
       include fastcgi_params;
       fastcgi_pass php-fpm;
   }
-  location ~ ^/cacti/plugins/restapi/(config\.php|includes/|cli/|docs/|scripts/|examples/|contrib/) { deny all; }
+  location ~ ^/cacti/plugins/restapi/(config\.php|config\.php\.dist|includes/|cli/|docs/|scripts/|examples/|contrib/|tests/) { deny all; }
   ```
 
 - **Behind a proxy that ends TLS**, enable `$proxy_headers` in Cacti's
@@ -173,6 +173,20 @@ location ~ ^/cacti/api(?<restapi_path>/.*)?$ {
     fastcgi_param PATH_INFO          $restapi_path;
     fastcgi_param HTTP_AUTHORIZATION $http_authorization;
     fastcgi_pass  unix:/run/php-fpm/www.sock;
+}
+
+# The long address keeps working; it needs PATH_INFO as well.
+location ~ ^/cacti/plugins/restapi/api\.php(?<restapi_long>/.*)?$ {
+    include       fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME    /var/www/html/cacti/plugins/restapi/api.php;
+    fastcgi_param SCRIPT_NAME        /cacti/plugins/restapi/api.php;
+    fastcgi_param PATH_INFO          $restapi_long;
+    fastcgi_param HTTP_AUTHORIZATION $http_authorization;
+    fastcgi_pass  unix:/run/php-fpm/www.sock;
+}
+
+location ~ ^/cacti/plugins/restapi/(config\.php|config\.php\.dist|includes/|cli/|docs/|scripts/|examples/|contrib/|tests/) {
+    deny all;
 }
 ```
 
@@ -300,8 +314,10 @@ All paths below are relative to `/cacti/plugins/restapi/api.php/v1`, or to
 | Nested get | `GET /devices/12/graphs/40` | A child through its parent. Its `name` stays `graphs/40`. |
 | Custom method | `GET /graphs/6:render`, `GET /graphs/6:export` | An action on one object. |
 
-Every `200` response has an `ETag`. Send `If-None-Match` to receive a short
-`304` when nothing changed. `HEAD` returns the headers only. Add `pretty=1` for
+Every JSON `200` response has an `ETag`. A `GET` on a collection or on most
+single objects answers a matching `If-None-Match` with a short `304`. Graph
+images and CSV exports have no `ETag`, and a `GET` on a device or an API key
+never returns `304`. `HEAD` returns the headers only. Add `pretty=1` for
 indented JSON.
 
 ### List Parameters
@@ -599,8 +615,8 @@ reference. The other plugin does not need to change.
 - **Several rows per device.** A resource such as `hmib/processes` has no Get
   method. List it through its parent, `/plugins/hmib/systems/12/processes`, or
   filter the collection, `/plugins/hmib/processes?filter=host_id=12`.
-- **Not included.** The LSF RTM plugins (analytics, cjobs, exlist, pstat, and
-  lsflog), because their data is in tables that are not part of standard Cacti.
+- **Not included.** Plugins whose data is in tables that are not part of
+  standard Cacti.
 
 Administrators can turn the feature off with **Built-in Plugin Support**, or
 hide single resources on **API > Plugin Resources**. A plugin can also publish
@@ -782,8 +798,8 @@ and about to expire.
    ```
 
    It adds the *Cacti REST API - Usage* data input method and data template, and
-   four graph templates: **Requests**, **Response Time**, **Traffic**, and
-   **Keys**.
+   four graph templates: **Cacti REST API - Requests**, **Cacti REST API -
+   Response Time**, **Cacti REST API - Traffic**, and **Cacti REST API - Keys**.
 2. Add the graph templates to the device of the Cacti server, or any device, and
    create the graphs. The values are global.
 
@@ -870,7 +886,7 @@ php plugins/restapi/cli/restapi.php --run-operations
 
 - [Resource and column reference][docs-dir], in `docs/RESOURCES.md`
 - [Guide for plugin authors][docs-dir], in `docs/PLUGIN_DEVELOPERS.md`
-- [Roadmap][repo], in `ROADMAP.md`
+- [Roadmap][roadmap], in `ROADMAP.md`
 - [REST API plugin repository](https://github.com/Cacti/plugin_restapi)
 
 [restapi-status]: images/plugin-restapi-status.png
@@ -884,6 +900,7 @@ php plugins/restapi/cli/restapi.php --run-operations
 [restapi-endpoints]: images/plugin-restapi-endpoints.png
 [repo]: https://github.com/Cacti/plugin_restapi/tree/main
 [contrib]: https://github.com/Cacti/plugin_restapi/tree/main/contrib
+[roadmap]: https://github.com/Cacti/plugin_restapi/blob/main/ROADMAP.md
 [docs-dir]: https://github.com/Cacti/plugin_restapi/tree/main/docs
 
 ---
