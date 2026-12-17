@@ -202,7 +202,7 @@ Configuration > Settings**.
 | Setting | Default | What it changes |
 | --- | --- | --- |
 | **Enable on new devices** | Off | Turns on **Monitor Device** for devices that you add. |
-| **Notification/Reboot Log Retention** | 1 Month | How long the plugin keeps notification and reboot history. The choices are 1, 2, 3, 4, or 6 months, 1 year, and **Indefinitely**. Do not choose **Indefinitely**: the purge query in 3.1.2 treats its value, -1, as a negative number of days. |
+| **Notification/Reboot Log Retention** | 1 Month | How long the plugin keeps notification and reboot history. The choices are 1, 2, 3, 4, or 6 months, 1 year, and **Indefinitely**. In 3.1.2, **Indefinitely** deletes all notification and reboot history each time the Monitor poller runs, because the purge treats its value, -1, as a negative number of days. Choose a number of days or months instead. |
 | **Alarm Sound** | `attn-noc.wav` | The sound for a device that goes down. See [Play an alarm sound](#sound-alerts). |
 | **Loop Alarm Sound** | Off | Repeats the sound until muted. |
 | **Refresh Interval** | 60 | Seconds between page refreshes. |

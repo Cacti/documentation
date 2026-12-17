@@ -239,10 +239,17 @@ The script requires `--id`. Use `--id=all` or the numeric ID of one device.
 
 ## Uninstall
 
-Uninstalling the plugin keeps its tables. To delete the collected data, use the
-**Remove Plugin Data Tables and Settings** action on the Plugins page after you
-uninstall. It drops all seven `plugin_evidence_` tables, including the vendor
+Uninstalling the plugin keeps its tables. Cacti 1.3 (develop) adds a **Remove
+Plugin Data Tables and Settings** action on the Plugins page. After you
+uninstall, it drops the seven `plugin_evidence_` tables, including the vendor
 list, and removes the stored history. Back up the database first.
+
+Cacti 1.2.x has no such action, so the tables stay. Back up the database
+first. Then, after you uninstall, you can drop these seven tables yourself,
+naming each one, and nothing else:
+`plugin_evidence_snmp_info`, `plugin_evidence_entity`, `plugin_evidence_mac`,
+`plugin_evidence_ip`, `plugin_evidence_vendor_specific`,
+`plugin_evidence_specific_query`, and `plugin_evidence_organization`.
 
 ## Related pages
 

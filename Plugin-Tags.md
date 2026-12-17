@@ -207,10 +207,15 @@ usage: poller_tags.php [--force] [--debug]
 
 ## Uninstall
 
-Uninstalling the plugin keeps its tables and settings. To delete them, use the
-**Remove Plugin Data Tables and Settings** action on the Plugins page after
-you uninstall. That action drops the four tables and deletes the settings whose
-names begin with `plugin_tags` or `tags_`. Back up the database first.
+Uninstalling the plugin keeps its tables and settings. Cacti 1.3 (develop) adds
+a **Remove Plugin Data Tables and Settings** action on the Plugins page. After
+you uninstall, it drops the four tables and deletes the settings whose names
+begin with `plugin_tags` or `tags_`. Back up the database first.
+
+Cacti 1.2.x has no such action, so the tables and settings stay. Back up the
+database first. Then, after you uninstall, you can drop the four tables
+yourself, naming each one, and nothing else: `plugin_tags_event`, `plugin_tags_event_archive`, `plugin_tags_uptime`,
+and `plugin_tags_state`. The plugin has no other removal step in 1.2.x.
 
 ## Related pages
 

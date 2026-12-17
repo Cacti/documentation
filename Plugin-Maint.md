@@ -23,6 +23,7 @@ that item.
 | Thold 2.1 | Thold still evaluates and logs the device's thresholds. Their breach counters do not advance and Thold sends no notification. |
 | WebSeer | The URL is not checked in that poller run. |
 | Servcheck | The test is not run in that poller run. |
+| Thold 2.1, device status | Thold sends no device-down or device-recovering email for the device. It only writes a log line. |
 | The Cacti SNMP agent, in Cacti core | The agent sends no failed-poll, device-down, or device-recovering notification for the device. It still updates its status tables. |
 
 The SNMP agent asks through the `is_device_in_maintenance` hook, which this
@@ -30,9 +31,12 @@ plugin implements for devices. Any plugin can use that hook. The Intropage
 plugin reads the schedule tables to list current and upcoming windows on a
 dashboard panel; it does not suppress anything.
 
-Cacti core calls the hook only in the SNMP agent. Cacti's own device status
-handling, such as marking a device down, does not check schedules, and neither
-does a plugin that calls neither the hook nor this plugin's check functions.
+Cacti core calls the hook only in the SNMP agent. Separately, the Devices page
+in Cacti develop uses the schedules for its **Status** filter: the maintenance
+choice (status -5) lists the devices that are in a window now. Cacti's own
+device status handling, such as marking a device down, does not check
+schedules, and neither does a plugin that calls neither the hook nor this
+plugin's check functions.
 WebSeer and Servcheck check schedules only while this plugin is enabled.
 
 ## Requirements
@@ -96,7 +100,18 @@ Plugin version 2.0 changed three behaviors that matter when you upgrade from
 - The two device actions need the **Maintenance Schedules** realm, not only
   the Devices realm.
 - The plugin refuses to associate item ID 0. That ID is a wildcard that puts
-  every item of one type in maintenance.
+  every item of one type in maintenance. Rows with ID 0 that an earlier
+  version saved still match when the plugin checks a device, and an upgrade
+  does not remove them. A schedule with such a row puts every device in
+  maintenance during its window. To look for them, run this query:
+
+  ```sql
+  SELECT * FROM plugin_maint_hosts WHERE host = 0;
+  ```
+
+  Each row it returns belongs to the schedule in its `schedule` column. Open
+  that schedule on the **Maintenance Schedules** page and remove the
+  association, or delete the schedule.
 
 ## Permissions
 
