@@ -43,7 +43,7 @@ A data query has two parts:
 Open **Console > Data Collection > Data Queries** to see the data queries.
 The table shows the name, the ID, the number of graphs and Graph Templates
 that use the query, the Data Input Method, and the last update time. Cacti
-does not delete a data query that a Graph or a Graph Template uses.
+does not delete a data query that a Graph uses.
 
 ![Data Query Interface](images/data-queries.png)
 
@@ -196,8 +196,8 @@ The root element of the file is not significant. Cacti ships its files with
 | index_order | A colon-separated list of fields. Cacti picks the first field in the list whose values are unique and not empty and uses it as the index. List only fields with the direction `input` or `input-output`. If you omit the setting, Cacti uses the first field whose `source` is `index`. |
 | index_transient | Set to `true` to keep graphing an index that disappears from the device cache after a re-index. Use it for indexes that come and go, for example PPPoE or user sessions. |
 | index_orphan_removal | Set to `true` to let Cacti delete the poller items of data sources whose index no longer exists after a re-index. Cacti keeps them when the setting is absent. |
-| index_order_type | How to sort the index. `numeric` sorts 1, 2, 3, 10, 20, 31. `alphabetic` (or `alpha`) sorts 1, 10, 2, 20, 3, 31. `alphanumeric` is also accepted. Cacti logs a warning for any other value. |
-| index_title_format | The title that Cacti shows for a row. Use any input field name as a variable between vertical bars, for example `\|ifDescr\|`. The variable `\|chosen_order_field\|` stands for the field that Cacti chose from `index_order`. |
+| index_order_type | How **New Graphs** sorts the rows. `numeric` sorts 1, 2, 3, 10, 20, 31. `alphabetic` sorts 1, 10, 2, 20, 3, 31. `natural` sorts the index as an IPv4 address, but a reindex logs it as an unknown type. `alpha` and `alphanumeric` are accepted without a warning but do not sort. Cacti logs a warning for any other value. |
+| index_title_format | The title that Cacti shows for a row. Write an input field as `query_` plus its name between vertical bars, for example `\|query_ifDescr\|`. The variable `\|chosen_order_field\|` stands for the field that Cacti chose from `index_order`. |
 
 ###### Table 12-4. SNMP Query XML Field Settings Reference
 
@@ -263,8 +263,8 @@ The script receives these arguments:
 | ----- | ----------- |
 | name | Optional. A name for the script query. Cacti does not use it. |
 | description | Optional. A description of the script query. Cacti does not use it. |
-| script_path | The command that handles the query. Cacti replaces `\|path_cacti\|` and `\|path_php_binary\|` in this setting and no other path tokens. Use full paths for every program. The command may not run otherwise. Cacti refuses a path that contains `..` or a control character. |
-| arg_prepend | Optional. A list of device variables, for example `\|host_hostname\|`, that Cacti puts in front of the other arguments. Cacti quotes each value as one argument. |
+| script_path | The command that handles the query. Cacti replaces `\|path_cacti\|` and `\|path_php_binary\|` in this setting and no other path tokens. Use full paths for programs: a bare name, such as `perl` in the example, works only if the poller's `PATH` finds it. Cacti refuses a path that contains `..` or a control character. On Windows it also refuses a path that contains any of `& \| < > ^ % ; $ # * ? [ ] { }`, a backtick, or an unpaired double quote; on other systems it escapes shell characters. |
+| arg_prepend | Optional. A list of device variables, for example `\|host_hostname\|`, that Cacti puts in front of the other arguments. Cacti splits the list at spaces and quotes each item as one argument. |
 | arg_index | The argument that makes the script return the list of indexes. |
 | arg_query | The argument that makes the script return the values of one field for all indexes. Cacti adds the `query_name` of the field. |
 | arg_get | The argument that makes the script return one value. Cacti adds the `query_name` of the field and the index. |
@@ -272,8 +272,8 @@ The script receives these arguments:
 | output_delimiter | The one-character delimiter between index and value in the output of `arg_query`. Cacti also accepts the old misspelling `output_delimeter`. |
 | index_order | A colon-separated list of input fields, for example `dskDevice:dskMount`. Cacti picks the first field whose values are unique and not empty. List only fields with the direction `input` or `input-output`. |
 | index_transient | Set to `true` to keep graphing an index that disappears from the device cache after a re-index. |
-| index_order_type | `numeric`, `alphabetic` (or `alpha`), or `alphanumeric`. See Table 12-3. |
-| index_title_format | The title that Cacti shows for a row. Use input field names and `\|chosen_order_field\|` between vertical bars. |
+| index_order_type | `numeric`, `alphabetic`, or `natural`. See Table 12-3. |
+| index_title_format | The title that Cacti shows for a row. Use `\|query_<field>\|` and `\|chosen_order_field\|`. See Table 12-3. |
 
 ###### Table 12-6. Script Query XML Field Settings
 
@@ -343,8 +343,8 @@ version of `resource/script_server/host_cpu.xml`:
 | output_delimiter | The one-character delimiter between index and value in the output of `arg_query`. |
 | index_order | A colon-separated list of input fields. Cacti picks the first field whose values are unique and not empty. |
 | index_transient | Set to `true` to keep graphing an index that disappears after a re-index. |
-| index_order_type | `numeric`, `alphabetic` (or `alpha`), or `alphanumeric`. |
-| index_title_format | The title that Cacti shows for a row. Use input field names and `\|chosen_order_field\|` between vertical bars. |
+| index_order_type | `numeric`, `alphabetic`, or `natural`. See Table 12-3. |
+| index_title_format | The title that Cacti shows for a row. Use `\|query_<field>\|` and `\|chosen_order_field\|`. See Table 12-3. |
 
 Variables such as `|host_snmp_community|`, `|host_snmp_password|`, and
 `|host_snmp_priv_passphrase|` are valid in `arg_prepend`. Cacti escapes them,
