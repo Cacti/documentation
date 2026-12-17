@@ -12,24 +12,31 @@ in this manual. They are not an exhaustive list of contributors.
 - Mark Brugnoli-Vinten (netniV)
 - Jimmy Conner (cigamit)
 - Petr Macek (xmacan)
+- Sean Mancini (bmfmancini)
 - Andreas Braun (browniebraun)
-- Thomas Urban (phalek)
-- Jing Chen (ddb4github)
 - Thomas Vincent (somethingwithproof)
 
-## Contributors
+## Honorable Mentions
 
-- Sean Mancini (bmfmancini)
-- Chris Bell (Windows) (BSOD2600)
+- Thomas Urban (phalek)
 - Paul Gevers (Debian) (paulgevers)
 - Morten Stevens (Fedora) (mortenstevens)
+- Patrick Rademaker (reboot1983)
+- Javier (MacTrack) (jpobeda)
+- David Liedke (DavidLiedke)
+- Daniel Nylander (Translations) (yeager)
+- Ekaterine Papava (Translations) (EkaterinePapava)
+- micke2k
 
 ## Emeritus Members
 
 - Ian Berry (raX)
 - Reinhard Scheck (gandalf)
 - Tony Roman (rony)
+- Chris Bell (Windows) (BSOD2600)
 - Andy Blyler (ablyler)
+- Jing Chen (ddb4github)
+- J.P. Pasnak, CD (Linegod)
 
 ## In Memoriam
 
@@ -72,7 +79,7 @@ The [Cacti source repository's license][license] contains the full terms.
 ## Credit Sources
 
 The named roster was checked against Cacti's About page and contributor
-credits on **26 October 2026**. The release announcement provides the updated
+credits on **16 December 2026**. The release announcement provides the updated
 recognition for Jeff Pasnak. Follow these project-maintained sources when
 updating names and roles; commit counts alone do not establish team membership.
 
