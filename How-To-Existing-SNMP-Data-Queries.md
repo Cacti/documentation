@@ -8,7 +8,7 @@ how the indexed data is structured. Think about a table (a MIB table in this
 case); you'll have to tell Cacti about the table structure. This is done by
 defining an XML file. Basically, you have to define the index to tell Cacti
 about the number of rows and about their unique index. This index is later used
-to access each row's data. Furthermore, you may define columns, that serve as
+to access each row's data. You can also define columns that serve as
 **descriptive fields** to be shown in the selection table. The XML file knows
 them as
 
