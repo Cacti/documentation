@@ -28,15 +28,18 @@ display name is Service Monitor. Its menu entry is **Service Checks**.
 ## Installation
 
 1. Place the plugin in the `plugins` folder of Cacti, in a directory named
-   `webseer`, and give the web server account ownership. Replace the path if
-   Cacti is elsewhere, and `www-data` with `apache` on Enterprise Linux:
+   `webseer`. Replace the path if
+   Cacti is elsewhere:
 
    ```sh
    cd /var/www/html/cacti/plugins
    sudo git clone --branch v4.0.1 --depth 1 \
      https://github.com/Cacti/plugin_webseer.git webseer
-   sudo chown -R www-data:www-data webseer
    ```
+
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. The web server does not need
+   to write to them.
 
 2. Open **Console > Configuration > Plugins**, then install and enable
    **Webseer**.
@@ -137,9 +140,10 @@ A registered server reports back to the main installation through
 it identifies by the connection address (`REMOTE_ADDR`). It ignores
 `X-Forwarded-For`, and it refuses requests from its own address and from
 loopback addresses. A reverse proxy on the same host therefore cannot reach it.
-The URL of a server must be empty or an `http` or `https` URL. Use `https` for
-traffic between servers. The plugin replicates its server, proxy, contact, and
-URL tables to remote pollers.
+The URL of a server must be empty or an `http` or `https` URL. `remote.php`
+trusts a peer by its IP address only. Using `https` does not authenticate the
+peer, so restrict who can reach the address with a firewall. The plugin
+replicates its server, proxy, contact, and URL tables to remote pollers.
 
 ### Proxies
 

@@ -42,15 +42,18 @@ the plugin they need is installed and enabled:
 ## Installation
 
 1. Place the plugin in the `plugins` folder of Cacti, in a directory named
-   `intropage`, and give the web server account ownership. Replace the path if
-   Cacti is elsewhere, and `www-data` with `apache` on Enterprise Linux:
+   `intropage`. Replace the path if
+   Cacti is elsewhere:
 
    ```sh
    cd /var/www/html/cacti/plugins
    sudo git clone --branch v5.1 --depth 1 \
      https://github.com/Cacti/plugin_intropage.git intropage
-   sudo chown -R www-data:www-data intropage
    ```
+
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. The web server does not need
+   to write to them.
 
 2. Install and enable **Intropage** in **Console > Configuration > Plugins**.
    Installing creates the plugin tables and registers the hooks and realms.

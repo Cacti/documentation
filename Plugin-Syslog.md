@@ -37,15 +37,18 @@ Loss](#retention-and-data-loss).
 ## Installation
 
 1. Place the plugin in the `plugins` folder of Cacti, in a directory named
-   `syslog`, and give the web server account ownership. Replace the Cacti path
-   if yours differs, and `www-data` with `apache` on Enterprise Linux:
+   `syslog`. Replace the path if
+   Cacti is elsewhere:
 
    ```sh
    cd /var/www/html/cacti/plugins
    sudo git clone --branch v5.1 --depth 1 \
      https://github.com/Cacti/plugin_syslog.git syslog
-   sudo chown -R www-data:www-data syslog
    ```
+
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. The web server does not need
+   to write to them.
 
 2. Copy `config.php.dist` to `config.php` in the plugin directory, and set the
    database values before you install. A collector with its own Syslog database
@@ -309,11 +312,16 @@ history:
   whole, so some older messages can remain until the whole partition expires.
   **Indefinite** deletes nothing, and the tables then grow without limit.
 - **Syslog Alert Retention** deletes older alert logs.
+- Retention also deletes the rows of the host, program, and host-facility
+  tables (`syslog_hosts`, `syslog_programs`, `syslog_host_facilities`) that
+  were not updated within the retention period. A device that stops sending
+  messages disappears from those lists.
 - Hourly partitioning requires a finite retention.
 - Saving the settings fails when the retention, the pre-create window, and the
   partitioning level need more partitions than the database server allows.
-  The limit is 8,192 partitions. Hourly with 183 days of retention needs 4,489
-  partitions. Hourly with one year needs 8,857 and is refused.
+  The limit is 8,192 partitions on MySQL 5.7 or later and MariaDB 10.0.4 or
+  later, and 1,024 on older servers. Hourly with 183 days of retention needs
+  4,489 partitions. Hourly with one year needs 8,857 and is refused.
 - Without **Store Records on Remote Collector**, a remote collector deletes its
   local copy of a message after the Main Collector confirms it.
 
@@ -394,6 +402,12 @@ String**, and **Method of Removal**:
   recovered.
 - **Transferal** moves matching messages to the `syslog_removed` table, where
   they stay until **Syslog Retention** deletes them.
+
+The **Reprocess** action in the list of removal rules applies the selected
+rules to messages that are already stored. **On a Deletion rule, Reprocess
+deletes the stored history that matches, and you cannot recover it.** On a
+Transferal rule, it moves that history to `syslog_removed`. Use **Test rule**
+first, and back up the database.
 
 Removal rules run on incoming messages before alert rules. A message that a
 removal rule deletes or moves is not checked by alert rules. Test a new rule

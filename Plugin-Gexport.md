@@ -31,15 +31,18 @@ Requirements by export method:
 ## Installation
 
 1. Place the plugin in the `plugins` folder of Cacti, in a directory named
-   `gexport`, and give the web server account ownership. Replace the path if
-   Cacti is elsewhere, and `www-data` with `apache` on Enterprise Linux:
+   `gexport`. Replace the path if
+   Cacti is elsewhere:
 
    ```sh
    cd /var/www/html/cacti/plugins
    sudo git clone --branch v3.0.2 --depth 1 \
      https://github.com/Cacti/plugin_gexport.git gexport
-   sudo chown -R www-data:www-data gexport
    ```
+
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. The web server does not need
+   to write to them.
 
 2. Install and enable **Graph Export** in **Console > Configuration >
    Plugins**. Installing creates the `graph_exports` and `graph_exports_tasks`
@@ -60,6 +63,10 @@ each remote export after an upgrade, because 3.0 and 3.0.1 tightened what is
 accepted (see [Settings](#settings)). The plugin checks each definition before
 it runs. A definition that it refuses shows its problem as the last error, and
 the other exports still run.
+
+Before 3.0, an export labelled SFTP connected with plain FTP. From 3.0 it
+connects with FTPS (FTP over TLS), so a plain FTP server now fails. Reconfigure
+such an export for a server that offers FTPS, or switch to SCP or RSYNC.
 
 ## Permissions
 
@@ -98,7 +105,7 @@ the sections below.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| **Timing Method** | export_hourly | **Periodic**, **Hourly**, or **Daily**. |
+| **Timing Method** | Hourly | **Periodic**, **Hourly**, or **Daily**. |
 | **Periodic Export Cycle** | none | Run every 1 to 12 polling cycles. |
 | **Hourly at specified minutes** | 00 | Minute of the hour for hourly exports. The value is rounded to the poller's run time. |
 | **Daily at specified time** | 00:00 | Time of day for daily exports, in `HH:MM`. |
@@ -132,7 +139,7 @@ the sections below.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| **Sanitize remote directory** | unset | **Deletes the existing files in the remote directory.** Applies only to the PHP FTP functions. |
+| **Sanitize remote directory** | unset | **Deletes files in the remote directory that the export does not contain.** Applies to FTP, FTPS, and RSYNC. For RSYNC it adds `--delete-delay --prune-empty-dirs` to the command. Point it only at a directory that holds nothing else. |
 | **Remote Host** | none | Host that receives the export. The plugin refuses a **Remote Host**, **User**, **Export Directory**, or **Local Scratch Directory** that starts with `-` or contains control characters. |
 | **Remote Port** | none | Port for a non-standard setup. Empty uses the default. |
 | **Use passive mode** | unset | Connect to the FTP server in passive mode. |
@@ -245,13 +252,6 @@ Select **Uninstall** in **Console > Configuration > Plugins**. The plugin drops
 the `graph_exports` and `graph_exports_tasks` tables, which deletes every
 export definition. It does not delete files that exports already wrote to local
 or remote directories. Remove them yourself.
-
-## Next Release
-
-The development branch changes one behavior. After an RSYNC or SCP export, it
-keeps the remote export directory readable by the web server. Since 3.0.1 the
-directory is created with mode 0700. If a web server on the remote host cannot
-read your exported pages, expect this to change in the next release.
 
 ## More Information
 

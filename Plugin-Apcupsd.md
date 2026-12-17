@@ -32,15 +32,18 @@ a UPS does not report. It describes plugin version 2.0.2.
 ## Installation
 
 1. Place the plugin in the `plugins` folder of Cacti, in a directory named
-   `apcupsd`, and give the web server account ownership. Replace the path if
-   Cacti is elsewhere, and `www-data` with `apache` on Enterprise Linux:
+   `apcupsd`. Replace the path if
+   Cacti is elsewhere:
 
    ```sh
    cd /var/www/html/cacti/plugins
    sudo git clone --branch v2.0.2 --depth 1 \
      https://github.com/Cacti/plugin_apcupsd.git apcupsd
-   sudo chown -R www-data:www-data apcupsd
    ```
+
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. The web server does not need
+   to write to them.
 
 2. Open **Console > Configuration > Plugins**, then install and enable **APC
    UPS**.
@@ -136,7 +139,7 @@ The **NUT Options** section applies to NUT UPSes:
 | **NUT Username** | | An optional `upsd.users` account. Leave it blank for anonymous read-only access. An account without actions is enough. |
 | **NUT Password** | | The password of that account. The edit form never shows a saved password. Leave the field blank to keep it. |
 | **Use TLS (STARTTLS)** | off | Encrypts the connection before credentials are sent. It requires TLS 1.2 or 1.3 and verifies the server certificate and host name. |
-| **CA / Certificate File** | | The full path on the poller to a PEM file with the CA certificate, or with the self-signed server certificate, to verify the server against. The host name must match the certificate. This is the recommended choice for a self-signed certificate. |
+| **CA / Certificate File** | | The full path on the poller to a PEM file with the CA certificate, or with the self-signed server certificate, to verify the server against. The host name must match the certificate. This is the recommended choice for a self-signed certificate. The poller ignores this file while **Allow Self-Signed Certificate** is on. |
 | **Allow Self-Signed Certificate** | off | Pins the self-signed server certificate by its fingerprint. The host name is not checked, but any other certificate is refused. It requires the fingerprint. |
 | **Certificate SHA-256 Fingerprint** | | The fingerprint that **Allow Self-Signed Certificate** requires. Without it, the poller refuses a self-signed connection. Print it on the NUT server with `openssl x509 -noout -fingerprint -sha256 -in upsd.pem`. Update it when the certificate is renewed. |
 

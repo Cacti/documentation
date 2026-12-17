@@ -28,15 +28,20 @@ find the cause when the map is blank. It describes plugin version 3.0.
 ## Installation
 
 1. Place the plugin in the `plugins` folder of Cacti, in a directory named
-   `gpsmap`, and give the web server account ownership. Replace the path if
-   Cacti is elsewhere, and `www-data` with `apache` on Enterprise Linux:
+   `gpsmap`. Replace the path if
+   Cacti is elsewhere:
 
    ```sh
    cd /var/www/html/cacti/plugins
    sudo git clone --branch v3.0 --depth 1 \
      https://github.com/Cacti/plugin_gpsmap.git gpsmap
-   sudo chown -R www-data:www-data gpsmap
    ```
+
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. The web server does not need
+   to write to them.
+   The poller user also needs write access to `plugins/gpsmap/XML`, as
+   the next step describes.
 
 2. Make sure the poller user can write to `plugins/gpsmap/XML`. The directory
    name is uppercase, which matters on case-sensitive file systems. Under
@@ -113,7 +118,7 @@ Section **Overlay Settings**:
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| Tab Radius (Required) | `.0003` | Radius used to combine nearby points into one marker. |
+| Tab Radius (Required) | `.0003` | Radius, in degrees of latitude, within which nearby points combine into one marker. The default is about 33 meters. |
 | Fill Color | `005D57` | Fill color of the overlay circle. |
 | Ring Color | `005D57` | Color of the outer rim. |
 | Ring Width | `2` | Width of the outer ring. |
@@ -134,7 +139,11 @@ guide](https://developers.google.com/maps/documentation/javascript/content-secur
 
 Add only the hosts that Google lists. Do not weaken the policy more than that.
 Version 3.0 adds the Cacti nonce to its inline scripts and to the Google Maps
-loader, so it does not need non-nonced inline JavaScript. If a reverse proxy
+loader when the Cacti release has the nonce helper, so those releases do not
+need non-nonced inline JavaScript. A Cacti release without the helper leaves
+the nonce empty. It still needs the broader setting **Allow both unsafe-eval
+and Non-Nonced Inline JavaScript**, which weakens the policy, so upgrade Cacti
+where you can. If a reverse proxy
 adds its own `Content-Security-Policy` header, the browser enforces both
 policies, so allow the map resources in each of them.
 
