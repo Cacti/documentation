@@ -441,7 +441,7 @@ incoming template, including those on attached graphs. It can remove local
 customizations; it is not a general requirement for every update. See [Template
 Import](Import-Template.md) for selection and override details.
 
-In the image below, you can see the output of a `Preview` of the Cisco WLC 5520
+In the image below, you can see the output of a `Preview` of the Cisco Router
 **Device Template**. Preview displays the requested changes before applying
 the templates. In Cacti 1.2.31, compatibility repair may still update system
 data-input metadata during preview; it is not a strictly read-only audit.
