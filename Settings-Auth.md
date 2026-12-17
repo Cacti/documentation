@@ -15,7 +15,7 @@ Authentication options depend on the Cacti version. In the unreleased Cacti
 
 Cacti 1.2 instead provides separate **LDAP Authentication** and **Multiple
 LDAP/AD Domains** methods. The [LDAP](Settings-Auth-LDAP.md) and
-[domain](Settings-Domains.md) guides retain those version-specific details.
+[domain](User-Domains.md) guides retain those version-specific details.
 Do not assume that development interface labels are present in a 1.2 release.
 
 For most of these `Authentication Methods`, there are some common settings
@@ -38,14 +38,16 @@ Those options include:
   daily maintenance removes older entries.
 - **Primary Admin** - This is the Primary Cacti Admin account.  This user
   account receives Cacti administrative notifications, such as when the
-  Cacti system is experiencing issues.
+  Cacti system is experiencing issues.  Only built-in (local) accounts can be
+  chosen.  The default is the account with user ID 1.
 - **Guest User** - If you select a **Guest User**, people within an organization
   will be able to access certain Cacti pages without first authenticating.
   This setting is good for pages like the **Graph Page** where you may
   wish to embed live Cacti **Graphs** in other corporate websites.
-- **User Template** - When creating new accounts, whether LDAP, Web Basic,
-  or new Cacti local accounts, Cacti takes the user's default authorization
-  from this Template User account.  For some Cacti **Authentication Methods**
+- **User Template** - When Cacti creates new Web Basic or LDAP accounts, it
+  takes the default authorization of the user from this Template User
+  account.  Cacti disables the template account for sign-in once you select
+  it.  The default is `No User`.  For some Cacti **Authentication Methods**
   you can have more than one Template User, for example
   **Login Providers**, or **Multiple LDAP/AD Domains** in Cacti 1.2.
 
@@ -57,9 +59,10 @@ Cacti accepts on the sign-in page, the second factor page and the password
 reset page.  It is part of the development source.  Password sign-in is
 throttled under every **Authentication Method** except **Web Basic
 Authentication**, where the web server checks the password.  The second factor
-and password reset pages are throttled under every method.  An attempt over a limit receives the
-usual failure message, Cacti does not check its credentials, and the refusal is
-written to the Cacti log.  Set a limit to `Disabled` to turn it off.
+and password reset pages are throttled under every method.  An attempt over a
+limit receives the usual failure message, Cacti does not check its
+credentials, and the refusal is written to the Cacti log.  Set a limit to
+`Disabled` to turn it off.
 
 - **Attempts per Client Address** - The most sign-in, second factor and
   password reset attempts accepted from one client address, or one IPv6 /64
@@ -87,20 +90,32 @@ created the table, it accepts the attempt, still applies **Lock Accounts**, and
 logs that sign-in throttling is unavailable.  An attempt whose count is briefly
 held by other requests is refused.
 
+## Maintenance Lockout
+
+<a id="maintenance-settings"></a>
+
+**Maintenance Lockout Type** applies to every authentication method. It sets
+how Cacti enforces a lockout while the system is locked for maintenance. The
+choices are:
+
+- **Disable Cacti Lockout Feature**
+- **Primary Admin (all logins)** - the default
+- **Primary Admin (lockout session only)**
+
 ## Authentication Methods
 
-In the sections below, we will go over these various
-**Authentication Methods** and their settings.
+These pages describe each **Authentication Method** and its settings:
 
-[Built-in Authentication](Settings-Auth-Local.md)
+- [Built-in Authentication](Settings-Auth-Local.md)
+- [Web Basic Authentication](Settings-Auth-Basic.md)
+- [Login Providers](Login-Providers.md) (development branch)
+- [LDAP Authentication](Settings-Auth-LDAP.md) (concepts and settings; Cacti
+  1.2 differences are at the end)
+- [Multiple LDAP/AD Domains](User-Domains.md) (Cacti 1.2)
 
-[Web Basic Authentication](Settings-Auth-Basic.md)
-
-[LDAP Authentication](Settings-Auth-LDAP.md)
-
-[Login Providers (development)](Login-Providers.md)
-
-[Multiple LDAP/AD Domains (1.2)](Settings-Domains.md)
+The help text beside **Authentication Method** in the interface still
+describes **LDAP Authentication** and **Multiple LDAP/AD Domains**, which the
+development branch no longer offers.
 
 ---
 Copyright (c) 2004-2026 The Cacti Group

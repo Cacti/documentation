@@ -14,10 +14,12 @@ settings of every enabled **User Group** the account belongs to.
 | User Settings | Which display preferences apply to them? | User Settings tab and User Profile |
 | Login Options | Which page do they see after signing in? | General tab |
 
-This page describes how each layer works and how **User** and **User Group**
-values combine. For the screens themselves, see [User
-Management](User-Management.md) and [User Group
-Management](User-Group-Management.md).
+Use this page to find out why an account sees more or less than expected, and
+to plan permissions before you create accounts. It describes how each layer
+works and how **User** and **User Group** values combine on the Cacti 1.3
+development branch. For the screens themselves, see
+[User Management](User-Management.md) and
+[User Group Management](User-Group-Management.md).
 
 ## Users and User Groups
 
@@ -47,7 +49,8 @@ the matching Cacti **User** account and its **User Groups**, never from the
 authentication source itself.
 
 Cacti supports its own **Builtin** accounts, **Web Basic** authentication by
-the web server, and [Login Providers](Login-Providers.md) such as LDAP, Active
+the web server (see [Basic Authentication](Settings-Auth-Basic.md)), and
+[Login Providers](Login-Providers.md) such as LDAP, Active
 Directory, SAML2 and OpenID Connect. A Login Provider can also add a **User**
 to **User Groups** automatically, based on their directory groups. Those
 memberships then grant permissions exactly as if an administrator had added
@@ -268,12 +271,19 @@ same `Allow` or `Deny` Default Policy with exceptions, on the **Tree Perms**
 tab. A Tree is available when the **User's** own Tree policy or the Tree policy
 of any enabled **User Group** grants it. Disabled Trees are never shown.
 
-On current releases, opening a Tree by a direct link does not reliably follow
-the Tree permissions of **User Groups**. A Tree that a group exception hides
-from the list can still be opened that way, and a group exception for another
-kind of object with the same id can also allow it. Do not rely on Tree
-permissions to keep a Tree private. The graph permissions still decide which
-Graphs and Devices any Tree shows.
+Opening a Tree by a direct link follows the same rules. If neither the
+**User's** own Tree policy nor the policy of any enabled **User Group**
+grants the Tree, Cacti shows the **Permission Denied** page. Cacti judges the
+policy of each **User Group** against the Tree exceptions of that same group.
+The graph permissions still decide which Graphs and Devices any Tree shows.
+
+> **Warning**: Releases before pull request
+> [#9788](https://github.com/Cacti/cacti/pull/9788) (develop) and its 1.2.x
+> counterpart do not judge group policies this way. On those releases, a Tree
+> that a group exception hides from the list can still be opened by a direct
+> link, and a group exception for another kind of object with the same ID can
+> also allow it. On those releases, do not rely on Tree permissions to keep a
+> Tree private.
 
 A Tree is a container, not a permission on its contents. While browsing a Tree,
 an account sees only the Graphs and Devices its graph permissions allow, and
@@ -345,12 +355,12 @@ as a value the **User** saves. If the lowest-id group's value for a setting is
 no longer valid, the next enabled group's value applies, and then the value on
 the **User** account.
 
-Cacti releases before pull requests
+Releases before pull requests
 [#9416](https://github.com/Cacti/cacti/pull/9416) (1.2.x) and
 [#9417](https://github.com/Cacti/cacti/pull/9417) (develop) save the values on
 the **User Settings** tab of a **User Group** but do not apply them. On those
-releases, members who may not keep custom settings use the values on the **User
-Settings** tab of their own account, and then the system defaults.
+releases, members who may not keep custom settings use the values on the
+**User Settings** tab of their own account, and then the system defaults.
 
 An administrator can always edit a **User's** values on the **User Settings**
 tab of that **User**, whatever the custom-settings option says.
@@ -377,12 +387,12 @@ A new **User Group** starts with **Show the Page that the User pointed their
 browser to** selected, not **Defer to the Users Setting**. Until the group is
 set to defer, it overrides the Login Option of each of its members.
 
-Cacti releases before pull requests
+Releases before pull requests
 [#9413](https://github.com/Cacti/cacti/pull/9413) (1.2.x),
 [#9414](https://github.com/Cacti/cacti/pull/9414) (1.2.31) and
 [#9415](https://github.com/Cacti/cacti/pull/9415) (develop) also count the
 Login Options of **disabled** User Groups. On those releases, set a group to
-**Defer to the Users Setting** before disabling it if its choice should no
+**Defer to the Users Setting** before you disable it if its choice should no
 longer apply.
 
 ## Special accounts

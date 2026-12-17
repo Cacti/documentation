@@ -1,210 +1,272 @@
 # LDAP Authentication
 
-On the unreleased Cacti 1.3 development branch, configure LDAP and Active
-Directory under [Login Providers](Login-Providers.md). Cacti 1.2 uses the
-authentication settings and User Domains screens described below. The LDAP
-terms and connection settings apply to both, but menu labels differ.
+Use this page to connect Cacti to an LDAP directory or to Microsoft Active
+Directory, so that users sign in with their directory password. It explains
+the terms, the settings, the secure connection, and three example setups.
 
-Cacti supports using LDAP authentication to access the Cacti GUI.
-There are several different ways to use LDAP, which will be described in the
-following sections.
+On the Cacti 1.3 development branch, you create the connection as a **Login
+Provider** of type LDAP or Active Directory. See
+[Login Providers](Login-Providers.md) for the steps to create one. Cacti 1.2
+instead has an **LDAP Authentication** method and **User Domains**. The
+differences are listed in [Cacti 1.2](#cacti-12).
 
-## Be Aware
+> **Note**: New authentication settings may not take effect immediately. Open
+> a **new** private browser window to test every change, and keep a working
+> local administrator session open while you do.
 
-New authentication settings may not take effect immediately. We recommend
-opening a **new** private browser window to test configuration changes.
+<a id="defining-some-terms"></a>
 
-## Defining some terms
+## Terms
 
-Before proceeding, please ensure you are familiar with the following terms:
+1. _LDAP_ - A protocol that defines how to ask questions of a directory and
+   how the directory answers. LDAP is not a directory; it is a way to query
+   one.
 
-1. _LDAP_ - A communication language, or protocol.  It is a defined structure
- of how to ask questions of, and receive responses from, a directory.
- It also defines what questions there exist to be asked, and what responses
- there exist to be returned.  LDAP is not a directory; it is a way to query
- a directory.
+2. _Directory_ - A database of objects with attributes. The objects are
+   usually user identities with passwords, and sometimes groups with a list
+   of members. The objects are stored in a hierarchy.
 
-2. _Directory_ - A database of objects, accompanied with other attributes.
- Commonly, these objects are user identities, accompanied with passwords.
- Sometimes, the objects are groups, accompanied by a list of members.
- Usually the objects are stored in some type of hierarchical structure
- for organizational and management purposes.
+3. _DN_ - Short for _distinguished name_, a string that identifies one object
+   in the directory. No two objects have the same DN. In Microsoft Active
+   Directory a DN looks like
+   `CN=Joseph,OU=Accounting,OU=Users,DC=corp,DC=example,DC=com`.
 
-3. _DN_ - Short for _distinguished name_, a string that represents a
- unique object in the directory.  There cannot be two DNs alike
- in a directory.  In Microsoft's _Active Directory_, this is a string
- like 'CN=Joseph,OU=Accounting,OU=Users,DC=corp,DC=example,DC=com'.
+4. _Search_ - An LDAP request in which the client sends criteria and the
+   server returns the objects that match.
 
-4. _Search_ - A type of LDAP request, in which the client sends
- some criteria to the server in an attempt to receive back a
- list of directory objects that meet the search criteria.
+5. _Bind_ - An LDAP request in which the client sends a user name and a
+   password to find out whether the password is correct.
 
-5. _Bind_ - A type of LDAP request, in which the client sends the server a
- username and a password in an attempt to confirm whether the password is
- correct for that user.
+6. _sAMAccountName_ - An Active Directory attribute that holds the short user
+   name. It does not identify an object uniquely, whereas the DN does.
 
-6. _sAMAccountName_ - An attribute found in Microsoft's _Active Directory_
- directory, and is what we casually know as a _username_.  The _sAMAccountName_
- does not uniquely represent an object in the Active Directory,
- whereas the _DN_ does.
+## Settings
 
-## Configuring LDAP
-
-### LDAP General Settings
+<a id="configuring-ldap"></a>
+<a id="ldap-general-settings"></a>
+<a id="referrals"></a>
+<a id="ldap-group-settings"></a>
+<a id="specific-search-settings"></a>
+<a id="ldap-cn-settings"></a>
+<a id="mapping-an-ldap-user-to-a-cacti-user"></a>
 
 ![LDAP Settings Page](images/ldap-settings.png)
 
-#### Mode
+On the development branch, each LDAP or Active Directory provider has these
+settings. The provider form also has the general fields **Name**,
+**Description**, **Provider Type**, **User Template**, **Enabled**, and
+**Allow "Remember Me" Cookies**. Select **Debug** when you test a connection
+to write more detail to the Cacti log.
 
-There are three basic routines that Cacti can execute when handling an
-LDAP authentication.
+### Connection
 
-1. _No Searching_ - In this routine, Cacti simply binds to the LDAP server
- using the credentials that were entered during login.  Cacti performs a
- transformation upon the username before binding, that which is specified
- in the _Distinguished Name (DN)_ field.  This transformation is useful,
- for example, to add a fully-qualified domain name suffix, or to add a NetBIOS
- domain name prefix.  For example:
+| Setting | Default | What it changes |
+| --- | --- | --- |
+| **Server(s)** | Empty | A space-delimited list of DNS host names or IP addresses of LDAP servers. Cacti tries them from left to right. Do not list several servers for one-time passwords. See [One-Time Passwords](#one-time-passwords-otp--mfa). |
+| **Port Standard** | 389 | The TCP port for unencrypted and **LDAP + TLS** connections. |
+| **Port SSL** | 636 | The TCP port for **LDAPS** connections. |
+| **Protocol Version** | Version 3 | The LDAP protocol version that the server supports. **LDAP + TLS** needs version 3. |
+| **Network Timeout** | 2 | The seconds to wait while connecting to the server. |
+| **Bind Timeout** | 2 | The seconds to wait while binding to the server. |
+| **Encryption** | None | **None**, **LDAPS**, or **LDAP + TLS**. See [Encryption](#encryption). |
+| **TLS Certificate Requirements** | Demand | Whether Cacti verifies the certificate of the server. See [Certificate verification](#certificate-verification). |
+| **Referrals** | Disabled | **Enable** or **Disabled**. Disabling referrals can speed up searches. |
+| **Mode** | No Searching | How Cacti finds the user. See [Mode](#mode). |
+| **Distinguished Name (DN)** | Empty | The DN pattern for **No Searching**. Cacti replaces `<username>` with the user name. |
 
- ```<username>@example.com```
+### Group Membership
 
- or
+| Setting | What it changes |
+| --- | --- |
+| **Group Distinguished Name (DN)** | The DN of the group that a user must belong to. Leave it blank to allow any user who authenticates successfully. |
+| **Group Member Attribute** | The attribute of the group that lists its members, for example `member`. |
+| **Group Member Type** | Whether the attribute holds the full **Distinguished Name** or the **Username**. |
 
- ```domain\<username>```
+### Search Settings
 
-2. _Anonymous Searching_ - In this routine, Cacti connects to LDAP with no
- authentication and attempts to perform a search for the _username_, in an
- attempt to retrieve the specific DN associated with the username.  Once
- the specific DN of the username is found, Cacti binds to LDAP using the DN of
- the user and the password that was entered during login.  Please note, by
- default, Microsoft's Active Directory does not permit anonymous searches, and
- will refuse the search request.
+| Setting | What it changes |
+| --- | --- |
+| **Search Base** | The part of the directory that Cacti searches, for example `ou=people,dc=example,dc=com`. A narrower base is faster and also limits who can sign in. |
+| **Search Filter** | The criteria that find the user. Cacti replaces `<username>` with the user name. The filter must be valid LDAP syntax and must be in parentheses, for example `(sAMAccountName=<username>)`. |
+| **Search Distinguished Name (DN)** | The service account that Cacti binds as for **Specific Searching**. |
+| **Search Password** | The password of that service account. |
 
-3. _Specific Searching_ - In this routine, Cacti binds to LDAP using a service
- account that was provided beforehand, then performs a search for the
- _username_, in an attempt to retrieve the specific DN associated with the
- username.  Once the specific DN of the username is found, Cacti binds to LDAP
- using the DN of the user and the password that was entered during login.
+A filter can be more complex:
 
-#### Encryption
-
-1. _None_ - This is plain-text, normally on port tcp/389.  Passwords are
- transmitted over the network in clear text between Cacti and the directory.
-
-2. _SSL_ - Commonly known as LDAPS, this is just like LDAP, but encrypted. This
- normally runs on port tcp/636. Please note, this is not enabled by default for
- Microsoft's Active Directory because it requires an encryption key and
- certificate to be installed on the AD controller(s).
-
-3. _TLS_ - This is plain LDAP, but a START_TLS command is sent by the client to
- the server to initiate encryption.  Normally runs on port tcp/389 and can be
- entered into during a regular LDAP session.
-
-Please note that some directories will limit the request types to which they
-respond when there is no encryption on the LDAP communication.
-
-#### Referrals
-
-An LDAP Referral is a field returned in an LDAP response message.  The referral
-provides a list of alternate sources from which directory information can be
-obtained.  In the case of a replicated directory such as Microsoft's Active
-Directory, the referral may contain an LDAP URL which could resolve to any
-participating LDAP server, whether correctly configured or not.
-
-### LDAP Group Settings
-
-Cacti can enforce that a user be a member of a specific directory group to be
-granted access to Cacti.  This is useful when your directory contains a mix of
-users who should and should not be granted access to Cacti.  For Cacti to
-require that the user be a part of a group, Cacti will send a _compare_ request
-to the directory server asking the server if a specific group has any
-parameters that contain a specific username.  As an example, a compare request
-asks the following type of question:
-
-Does there exist a group named
-`CN=cacti-admins,OU=Admin_Groups,OU=Groups,DC=corp,DC=company,DC=com`, attached
-to which there is an attribute named `member`, where the value of the attribute
-is `CN=Joseph,OU=Admins,DC=example,DC=com`?
-
-The following three settings determine the content of the compare request.
-
-1. _Group Distinguished Name (DN)_ - The DN of the group into which the
- directory server should search for attributes.  For example:
-
-```html
-CN=cacti-admins,OU=Admin_Groups,OU=Groups,DC=corp,DC=company,DC=com
+```text
+(&(sAMAccountName=<username>)(memberOf=CN=cacti-admins,OU=Admin_Groups,OU=Groups,DC=corp,DC=company,DC=com))
 ```
 
-2. _Group Member Attribute_ - The name of the attribute into which the
- directory server should search for the user.  For example:
+### Claims
 
-```bash
-member
+When Cacti creates a local account for a directory user, it can fill in two
+fields from the directory. If the account already exists, Cacti does not
+update it from the directory.
+
+| Setting | Default | What it changes |
+| --- | --- | --- |
+| **Full Name Attribute** | `displayName` for Active Directory, `cn` for LDAP | The attribute that holds the full name of the user. |
+| **Email Attribute** | `mail` | The attribute that holds the email address of the user. |
+
+Cacti keeps personal settings, such as the theme and language, in its own
+database. The directory does not store them, so Cacti creates a local
+identity for every directory user who signs in.
+
+### Mode
+
+Cacti has three ways to find the directory entry of a user.
+
+1. _No Searching_ - Cacti binds to the server with the user name and password
+   that the user typed. First it changes the user name with the pattern in
+   **Distinguished Name (DN)**, for example to add a domain suffix or a
+   NetBIOS prefix: `<username>@example.com` or `domain\<username>`.
+
+2. _Anonymous Searching_ - Cacti connects without credentials and searches for
+   the user name to get the DN. It then binds with that DN and the typed
+   password. By default, Active Directory refuses anonymous searches.
+
+3. _Specific Searching_ - Cacti binds with a service account, searches for the
+   user name to get the DN, and then binds with that DN and the typed
+   password.
+
+### Encryption
+
+1. _None_ - Plain text, normally on TCP port 389. Passwords cross the network
+   in clear text between Cacti and the directory.
+
+2. _LDAPS_ - LDAP inside TLS, normally on TCP port 636. Active Directory does
+   not offer it by default, because it needs a certificate on the domain
+   controllers.
+
+3. _LDAP + TLS_ - Plain LDAP on port 389, where the client sends a STARTTLS
+   command to start encryption.
+
+Some directories answer only some request types when the connection is not
+encrypted.
+
+> **Warning**: Use **LDAPS** or **LDAP + TLS** with certificate verification
+> in production. With **None**, anyone on the network path can read the
+> passwords of your users.
+
+### Group checks
+
+Cacti can require that a user belongs to a directory group. It sends a
+_compare_ request that asks the server whether the group has the attribute
+**Group Member Attribute** with the user as its value. For example: does the
+group `CN=cacti-admins,OU=Admin_Groups,OU=Groups,DC=corp,DC=company,DC=com`
+have a `member` attribute with the value
+`CN=Joseph,OU=Admins,DC=example,DC=com`? Naming a provider after an
+administrative group does not restrict access.
+
+<a id="controlling-certificate-verification-strictness"></a>
+
+## Certificate verification
+
+When you use **LDAPS** or **LDAP + TLS**, Cacti, as the LDAP client, must
+trust the certificate that the directory server presents. Two things decide
+this:
+
+- **Which certificate authorities are trusted.** PHP uses the system OpenLDAP
+  library, which reads `/etc/ldap/ldap.conf` (Debian and Ubuntu) or
+  `/etc/openldap/ldap.conf` (RHEL, Rocky Linux, AlmaLinux).
+- **How strict the check is.** This is the **TLS Certificate Requirements**
+  setting of the provider. Whenever **Encryption** is **LDAPS** or
+  **LDAP + TLS**, Cacti sets `TLS_REQCERT` in the environment and the PHP
+  option `LDAP_OPT_X_TLS_REQUIRE_CERT` from that setting. It overrides any
+  `TLS_REQCERT` line in `ldap.conf`, so editing that line alone has no effect.
+
+| Choice | Behavior of the OpenLDAP client |
+| --- | --- |
+| **Demand** (default) | Requests a certificate and ends the connection if none is provided or if it is not valid. |
+| **Hard** | The same as **Demand**. |
+| **Try** | Ends the connection if the certificate is not valid, but continues if the server provides none. |
+| **Allow** | Continues even if the certificate is not valid or missing. |
+| **Never** | Does not request or check a certificate. |
+
+> **Warning**: Keep **TLS Certificate Requirements** on **Demand** or
+> **Hard** in production. **Allow**, **Try**, and **Never** let an attacker
+> who can intercept the connection present a false certificate and capture
+> the passwords of your users. Use them only for a short test.
+
+### Adding a CA certificate on Linux
+
+If the directory server uses a certificate signed by an internal CA or a
+self-signed certificate, install the CA certificate on the Cacti server and
+configure the OpenLDAP client library to trust it.
+
+**Debian and Ubuntu:**
+
+```shell
+# Copy the CA certificate
+cp /path/to/internal-ca.crt /usr/local/share/ca-certificates/internal-ca.crt
+
+# Update the system trust store
+update-ca-certificates
+
 ```
 
-3. _Group Member Type_ - The format of the text string which should represent
- the user.
+Add the following line to `/etc/ldap/ldap.conf` if not already present:
 
-### Specific Search Settings
-
-1. _Search Base_ - The portion of the directory hierarchy inside which the
- server should perform the search.  When the directory contains many objects,
- the time and resources required to search the directory are greater.  The
- _search base_ setting is useful to reduce the portion of the directory that is
- searched, thus increasing speed and reducing processor load on the directory
- server.  This setting is also useful if you want to restrict access to Cacti to
- users who exist in a particular location in the directory hierarchy.
-
-2. _Search Filter_ - The criteria for which the directory server should search.
- Any parameters that the server is capable of understanding are permitted here.
- Cacti will perform a substitution for the phrase `<username>` in the search
- filter, and will replace it with the username.  This field must be in
- acceptable LDAP syntax.  A useful example of a search filter would be:
-
-```bash
-(sAMAccountName=<username>)
+```console
+TLS_CACERT /etc/ssl/certs/ca-certificates.crt
 ```
 
-But more complex filters are also permitted, such as:
+**RHEL, Rocky Linux, and AlmaLinux:**
 
-```bash
-(&(sAMAccountName=<username>)(memberOf=CN=cacti-admins,OU=Admin_Groups,OU=Groups
-,DC=corp,DC=company,DC=com))
+```shell
+# Copy the CA certificate
+cp /path/to/internal-ca.crt /etc/pki/ca-trust/source/anchors/internal-ca.crt
+
+# Update the system trust store
+update-ca-trust extract
+
 ```
 
-3. _Search Distinguished Name (DN)_ - The username of the service account with
- which Cacti will bind to the directory.
+Add the following line to `/etc/openldap/ldap.conf` if not already present:
 
-4. _Search Password_ - The password of the service account with which Cacti
- will bind to the directory.
+```console
+TLS_CACERT /etc/pki/tls/cert.pem
+```
 
-### LDAP CN Settings
+### Verifying the configuration
 
-#### Mapping an LDAP user to a Cacti user
+Test the LDAP TLS connection from the Cacti server before enabling it in Cacti:
 
-Cacti stores many personal preferences and settings into its database that make
-it easier to use Cacti.  For example, the GUI Theme, the Default View Mode, and
-the User Language are a few of these user settings.  These settings are not
-stored in the LDAP directory, so they are not returned in the LDAP response.
-Therefore, Cacti will create a local user identity for each LDAP user who logs
-in.  When Cacti creates a local user, it can automatically populate the
-following two parameters from the LDAP directory.  If Cacti sees a local user
-already exists, it will not attempt to update the user with values from the
-directory.
+```shell
+# Test LDAPS (port 636)
+openssl s_client -connect ldap.example.com:636 -CAfile /path/to/ca.crt
 
-1. _Full Name_ - The LDAP attribute name which contains a user's full name.
- Some common examples are 'displayname' or 'cn'.
+# Test STARTTLS (port 389)
+openssl s_client -connect ldap.example.com:389 -starttls ldap -CAfile /path/to/ca.crt
+```
 
-2. _Email_ - The LDAP attribute name which contains a user's email address.
- One common example is 'mail'.
+> **Note**: `openssl s_client` verifies the certificate chain but does not
+> check the server hostname. Use `ldapsearch` or a dedicated TLS testing tool
+> (for example `testssl.sh`) to confirm hostname validation.
 
-**Always use lower case**. No matter if the directory's attribute name contains
-uppercase characters (e.g. `fullName`), the respective field must be filled
-out in lower-case (`fullname`).
+```shell
+# Full LDAP query over TLS using ldapsearch (-W prompts for password)
+ldapsearch -H ldaps://ldap.example.com -b "dc=example,dc=com" \
+  -D "cn=service,dc=example,dc=com" -W "(cn=testuser)"
+```
 
-## A few notes
+A successful `CONNECTED` and `Verify return code: 0 (ok)` in the `openssl`
+output confirms the Cacti server trusts the certificate.
 
-### One-Time Passwords (OTP / MFA)
+### Adding a CA certificate on Windows (IIS)
+
+On Windows, PHP's LDAP extension uses the Windows Certificate Store. Import the
+CA certificate using the Microsoft Management Console:
+
+1. Open `mmc.exe`, go to **File > Add/Remove Snap-in**, add
+   **Certificates** for the **Computer account**.
+2. Expand **Trusted Root Certification Authorities > Certificates**.
+3. Right-click, select **All Tasks > Import**, and follow the wizard to import
+   the CA certificate (`.crt` or `.cer` file).
+4. Restart the IIS service (`net stop w3svc && net start w3svc`) for the
+   change to take effect.
+
+## One-Time Passwords (OTP / MFA)
 
 Cacti supports directories where users authenticate with a One-Time Password
 (OTP) or another Multi-Factor Authentication (MFA) token, but the LDAP _Mode_
@@ -244,185 +306,114 @@ highly-available entry point: it handles backend failover transparently, so
 Cacti only ever performs one authentication bind per login and the single-use
 code is never replayed.
 
-### Certificate verification
+## Search Result Reference (Referrals)
 
-When using LDAPS or STARTTLS, the Cacti server (as an LDAP client) must trust
-the certificate presented by the directory server. PHP's LDAP functions use the
-system OpenLDAP library, which reads its certificate configuration from
-`/etc/ldap/ldap.conf` (Debian/Ubuntu) or `/etc/openldap/ldap.conf`
-(RHEL/Rocky/AlmaLinux).
+In Active Directory, LDAP responses can contain a referral to other directory
+servers. If you use LDAPS and installed a certificate on some directory
+servers and not on others, lookups fail intermittently, because the TLS
+negotiation succeeds with some servers and fails with others. If LDAP fails
+intermittently, make sure that the Cacti server can reach all directory
+servers and that all of them are configured correctly.
 
-#### Adding a CA certificate on Linux
+<a id="common-scenarios"></a>
 
-If the directory server uses a certificate signed by an internal CA or a
-self-signed certificate, install the CA certificate on the Cacti server and
-configure the OpenLDAP client library to trust it.
-
-**Debian/Ubuntu:**
-
-```shell
-# Copy the CA certificate
-cp /path/to/internal-ca.crt /usr/local/share/ca-certificates/internal-ca.crt
-
-# Update the system trust store
-update-ca-certificates
-
-```
-
-Add the following line to `/etc/ldap/ldap.conf` if not already present:
-
-```console
-TLS_CACERT /etc/ssl/certs/ca-certificates.crt
-```
-
-**RHEL/Rocky/AlmaLinux:**
-
-```shell
-# Copy the CA certificate
-cp /path/to/internal-ca.crt /etc/pki/ca-trust/source/anchors/internal-ca.crt
-
-# Update the system trust store
-update-ca-trust extract
-
-```
-
-Add the following line to `/etc/openldap/ldap.conf` if not already present:
-
-```console
-TLS_CACERT /etc/pki/tls/cert.pem
-```
-
-#### Controlling certificate verification strictness
-
-By default, the OpenLDAP library requires a valid, trusted certificate
-(`TLS_REQCERT demand`). You can relax this for testing, but do not disable
-verification in production; it exposes the LDAP bind to interception.
-
-```console
-# /etc/ldap/ldap.conf or /etc/openldap/ldap.conf
-
-# Require a valid certificate (default, recommended for production)
-TLS_REQCERT demand
-
-# Accept certificates signed by the configured CA even if the hostname
-# does not match (useful if the LDAP server has an internal hostname)
-TLS_REQCERT allow
-
-# Disable certificate verification entirely — DO NOT use in production
-TLS_REQCERT never
-```
-
-#### Verifying the configuration
-
-Test the LDAP TLS connection from the Cacti server before enabling it in Cacti:
-
-```shell
-# Test LDAPS (port 636)
-openssl s_client -connect ldap.example.com:636 -CAfile /path/to/ca.crt
-
-# Test STARTTLS (port 389)
-openssl s_client -connect ldap.example.com:389 -starttls ldap -CAfile /path/to/ca.crt
-```
-
-> **Note**: `openssl s_client` verifies the certificate chain but does not
-> check the server hostname. Use `ldapsearch` or a dedicated TLS testing tool
-> (e.g. `testssl.sh`) to confirm hostname validation.
-
-```shell
-# Full LDAP query over TLS using ldapsearch (-W prompts for password)
-ldapsearch -H ldaps://ldap.example.com -b "dc=example,dc=com" \
-  -D "cn=service,dc=example,dc=com" -W "(cn=testuser)"
-```
-
-A successful `CONNECTED` and `Verify return code: 0 (ok)` in the `openssl`
-output confirms the Cacti server trusts the certificate.
-
-#### Adding a CA certificate on Windows (IIS)
-
-On Windows, PHP's LDAP extension uses the Windows Certificate Store. Import the
-CA certificate using the Microsoft Management Console:
-
-1. Open `mmc.exe`, go to **File > Add/Remove Snap-in**, add
-   **Certificates** for the **Computer account**.
-2. Expand **Trusted Root Certification Authorities > Certificates**.
-3. Right-click, select **All Tasks > Import**, and follow the wizard to import
-   the CA certificate (`.crt` or `.cer` file).
-4. Restart the IIS service (`net stop w3svc && net start w3svc`) for the
-   change to take effect.
-
-### Search Result Reference (Referrals)
-
-In Microsoft's Active Directory, LDAP response messages may contain a referral
-to other directory servers.  If you are using LDAPS and have installed a
-certificate on some LDAP servers and not others, LDAP lookups will fail
-intermittently because LDAPS negotiations will succeed with some directory
-servers while failing with other directory servers.  If you are experiencing
-intermittent LDAP failures, ensure that the Cacti server has network access to
-all directory servers, and that all directory servers are properly configured.
-
-## Common Scenarios
-
-The following scenarios are designed to help you see the different ways to
-harness the power of LDAP and build a working LDAP configuration in your
-environment.
+## Example setups
 
 ### A small office where everyone has access to Cacti
 
-In this scenario, a small LDAP directory contains users who are all granted
-access to Cacti (there are no users denied from Cacti).  Some may be
-administrators, while others are read-only users.
+A small directory holds only users who may use Cacti. Some are
+administrators and others have read-only access.
 
-To handle this scenario, start by creating a new local user in Cacti with
-read-only permissions.  Name the user 'MyLdapTemplate'.  Next, in Cacti's
-Authentication settings, set the `User Template` field to 'MyLdapTemplate'.
-Set the `Mode` to 'No Searching'.  Set the `Distinguished Name (DN)` field to
-```<username>@example.com```, where 'example.com' is the name of your domain.
-When any user logs in to Cacti, their password will be checked against the LDAP
-directory and they'll be granted access to Cacti with read-only access (from
-the LDAP template user).  Once a new user logs in, Cacti will create a local
-user where the user's `Realm` is 'LDAP'.  You may then optionally promote that
-user to an administrator by visiting the `Users` page, locating the account for
-the LDAP user, and granting additional permissions to that user.
+1. Create a local Cacti user with read-only permissions and name it
+   `MyLdapTemplate`.
+2. Create a provider of type LDAP. Select `MyLdapTemplate` as the
+   **User Template**.
+3. Set **Mode** to **No Searching**.
+4. Set **Distinguished Name (DN)** to `<username>@example.com`, where
+   `example.com` is your domain.
+5. Enable the provider and save it.
 
-### A large office where you only want a subset of users to access Cacti
+When a user signs in, Cacti checks the password against the directory and
+creates a local account with the permissions of `MyLdapTemplate`. To make a
+user an administrator, open **Console > Configuration > Users**, find the
+account of that user, and grant more permissions.
 
-In this scenario, a large LDAP directory contains a mix of users who should,
-and should not, be granted access to Cacti.
+### A large office where only some users may use Cacti
 
-There are two ways to handle this scenario.  You may either manually authorize
-users within Cacti, or you may use a group in the directory to define the
-authorized users.
+A large directory holds users who may use Cacti and users who may not. There
+are two ways to handle it.
 
-To handle this scenario by manually authorizing users within Cacti, navigate to
-the Authentication settings, and set the `User Template` field to 'No User'.
-Set the `Mode` to 'No Searching'.  Set the `Distinguished Name (DN)` field to
- ```<username>@example.com```, where 'example.com' is the name of your domain.
-Next, navigate to the `Users` page and create a new user where the username
-matches the username in the directory.  Set the user's `Realm` to 'LDAP'.
-Grant your desired permissions to the user.  When that user logs in to Cacti,
-their password will be checked against the LDAP directory and they'll be
-granted access to Cacti based upon their local account.
+#### Authorize each user in Cacti
 
-To handle the large office scenario by using group membership, start by
-creating a user in the directory that can be used for searching the directory
-(this is sometimes referred to as a Service Account).  Under normal
-circumstances, this directory user does not need elevated permissions.  Next,
-create a group in the directory that contains all the users who should be
-granted access to Cacti.  Next, in Cacti, create a new local user named
-'MyLdapTemplate', with administrator permissions.  In Cacti's Authentication
-settings, set the `User Template` field to 'MyLdapTemplate'.  Set the `Mode` to
-'Specific Searching'.  Leave the `Distinguished Name (DN)` field blank.  Set
-the `Require Group Membership` field to enabled.  Set the `Group Distinguished
-Name (DN)` to the name of the group.  Set `Group Member Attribute` to 'member'.
- Set `Group Member Type` to 'Distinguished Name'.  Set `Search Base` to the DN
-of the hierarchical structure in the directory which contains all the users,
-such as 'OU=Users,DC=example,DC=com'.  Set `Search Filter` to
-```'sAMAccountName=<username>'```.  Set `Search Distinguished Name (DN)` to the
-username of the service account you created in the directory.  Set `Search
-Password` to the password for the service account.  Optionally, set `Full Name`
-to the directory attribute that contains the user's name, such as 'cn', and
-also set `Email` to the directory attribute that contains the user's email
-address, such as 'mail'.
+1. Create a provider with **User Template** set to **No User**.
+2. Set **Mode** to **No Searching** and **Distinguished Name (DN)** to
+   `<username>@example.com`.
+3. Open **Console > Configuration > Users** and create a user whose name
+   matches the directory user name. Select the realm of the provider.
+4. Grant the permissions that the user needs.
+
+When that user signs in, Cacti checks the password against the directory and
+applies the permissions of the local account. Directory users that you did
+not create cannot sign in.
+
+#### Authorize through a directory group
+
+1. In the directory, create a service account that Cacti uses to search. It
+   needs no elevated rights.
+2. Create a directory group that contains every user who may use Cacti.
+3. In Cacti, create a local user `MyLdapTemplate` with the permissions that
+   new users should have.
+4. Create a provider with **User Template** set to `MyLdapTemplate` and
+   **Mode** set to **Specific Searching**. Leave **Distinguished Name (DN)**
+   blank.
+5. Set **Group Distinguished Name (DN)** to the DN of the group,
+   **Group Member Attribute** to `member`, and **Group Member Type** to
+   **Distinguished Name**.
+6. Set **Search Base** to the DN of the part of the directory that contains
+   the users, for example `OU=Users,DC=example,DC=com`.
+7. Set **Search Filter** to `(sAMAccountName=<username>)`. Keep the
+   parentheses.
+8. Set **Search Distinguished Name (DN)** and **Search Password** to the
+   service account.
+9. Optionally set **Full Name Attribute** to `cn` and **Email Attribute** to
+   `mail`.
+
+Verify the setup with a user in the group and a user outside it. The second
+user must not sign in.
+
+## Cacti 1.2
+
+Cacti 1.2 has no Login Providers. You set LDAP in
+**Console > Configuration > Settings > Authentication** after you select
+**LDAP Authentication** as the **Authentication Method**, or you define
+several directories under **User Domains**. See
+[User Domains](User-Domains.md) and
+[Multiple LDAP/AD Domains](Settings-Domains.md). The meaning of the fields
+above is the same, with these differences:
+
+- The settings are global, not per provider. The general section also has
+  **LDAP Debug Mode** and **Require Group Membership**. Group checks apply
+  only when **Require Group Membership** is on. Turning it on without correct
+  group settings makes every sign-in fail.
+- **Connect Timeout** replaces **Network Timeout**. The defaults are 2 seconds
+  for **Connect Timeout** and 5 seconds for **Bind Timeout**.
+- **Protocol Version** defaults to 3, **Encryption** to **None**, and
+  **Referrals** to **Disabled**. The **Encryption** choices are **None**,
+  **LDAPS**, and **LDAP + TLS**.
+- **TLS Certificate Requirements** has the choices **Never**, **Hard**,
+  **Demand**, **Allow**, and **Try**, and the default is **Demand**. Cacti
+  overrides `TLS_REQCERT` in `ldap.conf` with this value. If the stored value
+  is empty, 1.2 uses **Never**.
+- The search settings and the full name and email attributes are in the
+  sections **LDAP Specific Search Settings** and **LDAP CN Settings**. Always
+  enter the attribute names in lower case, for example `fullname` and not
+  `fullName`.
+- New accounts get the realm **LDAP**. In the example setups, create users
+  with that realm.
+
+When you upgrade to 1.3, Cacti converts the LDAP settings and the User
+Domains into Login Providers and keeps their IDs, so existing accounts keep
+working. Review each converted provider and test it after the upgrade.
 
 ---
 Copyright (c) 2004-2026 The Cacti Group

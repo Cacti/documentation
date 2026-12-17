@@ -1,119 +1,114 @@
 # Local Authentication
 
-## Overview
+Use this reference to set the password rules, account locking, two-factor
+settings, and account emails for local Cacti accounts. These settings are on
+the **Authentication** tab under **Console > Configuration > Settings**. They
+apply to accounts whose realm is **Local**, which sign in with a password that
+Cacti checks itself. Select **Cacti Builtin Authentication** as the
+**Authentication Method** first. See [Authentication](Settings-Auth.md).
 
-Cacti's Built-in Authentication is sufficient for most small work-group Cacti
-installations. Cacti stores local accounts and password hashes in its database,
-not recoverable plaintext passwords. Protect database access and backups as
-part of the installation's credential security.
+Cacti stores local accounts and password hashes in its database, not
+recoverable plain-text passwords. Protect database access and backups as part
+of your credential security.
 
 ## Local Account Complexity Requirements
 
-Additionally, Cacti has the ability to remember password history, force
-complexity rules, minimum lengths, force change frequency, etc. on new
-passwords.  These settings are configurable as well.  The image below
-shows the local complexity settings available in Cacti.
-
 ![Local Complexity Settings](images/settings-auth-local-complexity.png)
 
-Those options include:
+| Setting | Default | What it changes |
+| --- | --- | --- |
+| **Minimum Length** | 8 | The shortest password that Cacti accepts. |
+| **Require Mix Case** | On | New passwords need upper-case and lower-case letters. |
+| **Require Number** | On | New passwords need at least one digit. |
+| **Require Special Character** | On | New passwords need at least one special character. |
+| **Force Complexity Upon Old Passwords** | Off | When on, a user who signs in with a password that does not meet the current rules must change it. |
+| **Expire Inactive Accounts** | 0 | Days without a sign-in before Cacti disables a local account. `0` never disables accounts. Accepted values: 0 to 3650. |
+| **Warn Before Expiring Inactive Accounts** | 0 | A user who signs in within this many days of being disabled gets a warning. `0` never warns. Accepted values: 0 to 3650. |
+| **Expire Password** | Disabled | The days before a password expires. Choices: Disabled, 30, 60, 90, or 120 days. |
+| **Password History** | Disabled | The number of old passwords that a user cannot reuse. Choices: Disabled, or 1 to 12 changes. |
 
-- **Minimum Length** - The minimum length password that is acceptable
-- **Require Mix Case** - Require that the password have mixed case
-- **Require Number** - The password must include a number.
-- **Require Special Character** - The password must include a Special
-  Character.
-- **Force Complexity Upon Old Passwords** - If set, and a user attempts
-  to log in with a password that does not meet the current complexity
-  requirements, they will be forced to change their password.
-- **Expire Inactive Accounts** - Disable inactive accounts after
-  a certain number of days of inactivity.  The Admin account is excluded from
-  this policy.  The default is 0.
-- **Expire Password** - The maximum number of days before a password is set to
-  expire.  The default is 0.
-- **Password History** - Maintain a list of previous passwords, and
-  do not allow a user to use one of those prior passwords during
-  their password changes.
+These accounts are never disabled by **Expire Inactive Accounts**:
+
+- The account with user ID 1 and the Primary Admin.
+- The **Guest User** and every user template account.
+- The last enabled account that has User Management rights.
+
+An account that has never signed in starts its inactive period at the next
+maintenance run.
 
 ## Account Locking
 
-If a user attempts to use an incorrect password more than a certain
-number of times without a successful login, Cacti can automatically
-lock out the user from that account for a certain amount of time.
-This technique prevents hackers from continually attempting to
-break a user's password from the Cacti interface.  The image
-below shows the two settings associated with this Cacti feature.
-
 ![Local Lockout Settings](images/settings-auth-local-locking.png)
 
-- **Lock Accounts** - Lock an account after this many failed attempts in 1
-  hour, from 1 to 6.  The default is `Disabled`.
-- **Auto Unlock** - Unlock a locked account after this many minutes, up to 1
-  day.  The account stays locked until then, even if the correct password is
-  entered.  The default is 1 hour.
+Cacti can lock an account after repeated wrong passwords. This stops someone
+from guessing a password through the sign-in page.
 
-In the development source, the
-[Sign-in Throttling](Settings-Auth.md#sign-in-throttling) settings also limit
-attempts per client address and per account, without locking the account.
+| Setting | Default | What it changes |
+| --- | --- | --- |
+| **Lock Accounts** | Disabled | Locks an account after this many failed attempts in 1 hour. Choices: Disabled, or 1 to 6 attempts. |
+| **Auto Unlock** | 1 Hour | The minutes after which a locked account unlocks again. The account stays locked until then, even if the user enters the correct password. Choices: Disabled, 1 to 30 minutes, 1, 2, 4, 8, or 16 hours, or 1 day. With **Disabled**, Cacti never unlocks the account by itself. |
 
-## Pwned Checks
+The [Sign-in Throttling](Settings-Auth.md#sign-in-throttling) settings also
+limit attempts per client address and per account, without locking the
+account.
 
-The **Pwned Checks (Online)** settings check new passwords against
-haveibeenpwned.com:
+<a id="pwned-checks"></a>
 
-- **Pwned Check** - Check the password against haveibeenpwned.com.  Off by
-  default.
-- **Pwned Threshold** - Block use of a password once it reaches this reported
-  usage level.  The default is 8.
+## Pwned Checks (Online)
+
+| Setting | Default | What it changes |
+| --- | --- | --- |
+| **Pwned Check** | Off | Checks new passwords against haveibeenpwned.com. |
+| **Pwned Threshold** | 8 | Blocks a password once it appears this many times in reported breaches. |
 
 ## Localized 2FA
 
-- **Enable Localized 2FA** - Check this option if you wish users to locally
-  enable Two Factor Authentication for their accounts.  Most Enterprise level
-  MFA does not require intervention by the Cacti Administrator.
-- **Token Lifetime** - How long the Two Factor Authentication token lasts before
-  being rechecked, up to a maximum of 1 week.
+| Setting | Default | What it changes |
+| --- | --- | --- |
+| **Enable Localized 2FA** | Off | Lets users turn on two-factor authentication for their own accounts. Most enterprise multi-factor systems need no action from the Cacti administrator. |
+| **Token Lifetime** | 1 Day | How long a two-factor token lasts before Cacti checks it again. Choices run from 1 day to 1 week. |
 
-Both settings follow the development source: **Enable Localized 2FA** is
-unchecked by default and **Token Lifetime** defaults to 1 Day.  Each user then
-enables two-factor authentication for their own account; see
+Each user turns on two-factor authentication in their own profile. See
 [Two-Factor Authentication](User-Profile.md#two-factor-authentication).
 
 ## Account Email Notification
 
-These settings control informational Emails sent when an account is created or
-its password is changed:
+These settings control the emails that Cacti sends when an account is created
+or a password changes. Cacti sends nothing unless the email settings work. See
+[Mail settings](Settings-Mail-Reporting-DNS.md).
 
-- **Send email to new user** - When an admin creates a new account and an Email
-  address is entered, send an informational Email to it.
-- **Subject of new account message** - The Email subject for a new account
-  message.
-- **Email body for new account message** - The message sent to the new user.
-  The maximum is 1024 characters, and HTML is allowed.  The replacement tags
-  `<CACTIURL>`, `<USERNAME>` and `<PASSWORD>` may be used.
-- **Send email when an admin changes an account password** - When an admin
-  changes the password of an account that has an Email address, send an
-  informational Email to that address.
-- **Subject of password reset message** - The Email subject used when an admin
-  changes an account password or a user uses `Forgot password`.
-- **Email body for password reset message** - The message sent when a user
-  requests a password reset.  The maximum is 1024 characters, and HTML is
-  allowed.  The same replacement tags may be used.
-- **Reset link validity** - How long the password reset link is valid, in
-  minutes.  The default is 15.
+| Setting | Default | What it changes |
+| --- | --- | --- |
+| **Send email to new user** | Off | When an administrator creates an account with an email address, send that address a message. |
+| **Subject of new account message** | `New Cacti account created` | The subject of the new account message. Maximum 80 characters. |
+| **Email body for new account message** | A short text with the server, the user name, and the reset link | The message body. Maximum 1024 characters. HTML is allowed. |
+| **Send email when an admin changes an account password** | Off | When an administrator changes a password for an account with an email address, send that address a message. |
+| **Subject of password reset message** | `Cacti password reset` | The subject used when an administrator changes a password or a user selects **Forgot password**. Maximum 80 characters. |
+| **Email body for password reset message** | A short text with the server, the user name, and the reset link | The message body. Maximum 1024 characters. HTML is allowed. |
+| **Reset link validity** | 15 Minutes | How long the reset link works. Choices: 5, 10, 15, or 20 minutes. |
 
-In the development source, an account has only one valid reset link at a time.
-Requesting a new link, or an administrator sending one, replaces any earlier
-link for that account.  A link works once.  After the password is changed
-through it, Cacti also ends the account's other sessions and removes its
-**Keep me signed in** cookies.
+In both message bodies you can use these replacement tags:
 
-## Maintenance Settings
+- `<CACTIURL>` is the address of Cacti.
+- `<USERNAME>` is the account name.
+- `<PWDRESETLINK>` is the link that lets the user set a password.
 
-- **Maintenance Lockout Type** - How maintenance lockout is enforced when the
-  Cacti system is locked out for maintenance.  Options are
-  `Disable Cacti Lockout Feature`, `Primary Admin (all logins)` (the default)
-  and `Primary Admin (lockout session only)`.
+Cacti never emails a password, so the reset link is the only way for a new
+user to set one. The `<PASSWORD>` tag is not replaced: if you put it in a
+message, the user receives the literal text `<PASSWORD>`. The help text beside
+these fields in the interface still lists `<PASSWORD>`. Do not use it.
+
+An account has only one valid reset link at a time. Requesting a new link, or
+an administrator sending one, replaces the earlier link. A link works once.
+After the user sets a password through it, Cacti also ends the other sessions
+of the account and removes its **Keep me signed in** cookies.
+
+<a id="maintenance-settings"></a>
+
+## Maintenance Lockout
+
+**Maintenance Lockout Type** applies to every authentication method, so it is
+documented under [Authentication](Settings-Auth.md#maintenance-lockout).
 
 ---
 Copyright (c) 2004-2026 The Cacti Group

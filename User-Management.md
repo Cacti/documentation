@@ -8,24 +8,19 @@ and permissions. Some of these settings can be controlled by the individual
 **User's** Cacti permissions are only modifiable by authorized Cacti
 Administrators.
 
-Note: for users to see new settings, they will have to log off and back in
-again to view.
-
 ![User Management](images/users-list.png)
 
-Out of the box, there are two users that come with every Cacti installation. The
-"admin" user - the main user that by default has access to see and change
-everything in Cacti. This is the user that you first log in with in Cacti, and it
-is probably a good idea to keep around unless you know otherwise. The second
-user is the "guest" user, which controls which areas/graphs are allowed for
-unauthenticated users.
+Every Cacti installation has two users. The "admin" user is the main user. By
+default it can see and change everything in Cacti. It is the user that you
+first sign in with, and you should keep it unless you know otherwise. The
+second user is the "guest" user, which controls which areas and graphs are
+allowed for unauthenticated users.
 
-By default, this user only has rights to view, but not change graphs. This
-enables any unauthenticated user to visit 'graph_view.php' and view your graphs.
-This behavior can be changed by either changing the realm permissions for the
-"guest" user, or disabling the guest user altogether under Cacti Settings. By
-default in 0.8.7 and later, the "guest" user is not enabled, effectively
-disabling "guest" (Unauthenticated) access to Cacti.
+The **Guest User** setting is `No User` by default, so unauthenticated
+visitors cannot use Cacti. If you select the "guest" user there, any
+unauthenticated visitor can open `graph_view.php` and view graphs, but not
+change them. Change the realm permissions of the "guest" user to change what
+visitors can do. See [Guest (Anonymous) Access](#guest-anonymous-access).
 
 ## Editing an existing User
 
@@ -63,15 +58,22 @@ Each of these items is described in this section of the manual.
 
 - **_Account Options_**
 
-   There are two account related options that can be set for each user.
+   The **General** tab also has **Email Address**, **Enabled**, and
+   **Locked**. There are three account options for each user.
 
-   - **_User Must Change Password at Next Login_**
+   - **_Must Change Password at Next Login_**
 
       Force a password change immediately after the user logs in.
 
+   - **_Change Password_**
+
+      Controls whether the user sees the **Change Password** entry. On by
+      default.
+
    - **_Maintain Custom Graph and User Settings_**
 
-      Allows user to maintain their own custom graph viewing settings.
+      Allows user to maintain their own custom graph viewing settings. On by
+      default.
 
 - **_Graph Options_** -
 
@@ -87,25 +89,26 @@ Each of these items is described in this section of the manual.
 
    These options set what occurs after the user logs in.
 
-   - **_Show the page that user pointed their browser to_**
+   - **_Show the page that user pointed their browser to._**
 
       Will point the user to whatever page they were heading to before being
       interrupted by the login page.
 
-   - **_Show the default console screen_**
+   - **_Show the default console screen._**
 
       This option will always point the user to 'index.php' after a successful
       login.
 
-   - **_Show the default graph screen_**
+   - **_Show the default graph screen._**
 
       This option will point the user to default graph view after login.
 
 - **_Authentication Realm_**
 
    This setting allows you to specify a user for use with `Local`, `Web Basic`
-   or
-   `LDAP` Authentication.
+   or `LDAP` Authentication. When the authentication method is **Login
+   Providers**, the drop-down lists `Local` and the enabled LDAP and Active
+   Directory providers by name.
 
    **Note:** Template users must be Local.
 
@@ -133,8 +136,8 @@ combine across a **User** and their **User Groups**, see
 
 **Graph Permissions** control which graphs a user is allowed to view. However,
 in general, these permissions do not apply to editing graphs. You can edit a
-**User's** **Graph Permissions** either by assigning that **User** to one to many
-**User Groups**, or by modifying their **Graph Permissions** directly.
+**User's** **Graph Permissions** either by assigning that **User** to one or
+more **User Groups**, or by modifying their **Graph Permissions** directly.
 
 ![User Realm Management](images/users-permissions-graph.png)
 
@@ -163,7 +166,7 @@ In addition to the `Permissive` and `Restrictive` models, which can be set from
 is either `Allowed` or `Denied` all **Graphs**, **Devices** and **Graph
 Templates** through a setting called the **Default Policy** in each of the
 Permission Tabs. The **Graph Permissions** tab includes an `Effective Policy`,
-which combines all the **User's** various **User Group** and **User** permissions
+which combines all the **User** and **User Group** permissions of the **User**
 to provide an effective permission. If the **Graph** is ultimately permitted for
 the **User** to view, you will see for what reason from this Permission tab.
 
@@ -297,8 +300,8 @@ Cacti **Graph Templates**.
 
 ### Tree Perms
 
-From this sub-tab, you can `Grant` or `Revoke` a **User's** access to the various
-Cacti **Trees**.
+From this sub-tab, you can `Grant` or `Revoke` a **User's** access to the
+various Cacti **Trees**.
 
 ### User Settings
 
@@ -339,6 +342,14 @@ highlight the **User** you would like to `Enable` or `Disable` and select either
 Confirm that you want to disable or enable the listed users. Click `Continue` to
 perform the action. Disabling your own account is not permitted.
 
+## Reset 2FA
+
+When **Enable Localized 2FA** is on, the actions list also offers **Reset
+2FA**. It clears the two-factor token and status of the selected users, so
+that they can set up two-factor authentication again. See
+[Local Authentication](Settings-Auth-Local.md#localized-2fa) and
+[Two-Factor Authentication](User-Profile.md#two-factor-authentication).
+
 ## Batch Copy Users
 
 Batch Copy is a helpful utility that helps Cacti Administrators maintain users.
@@ -357,9 +368,18 @@ from the `Choose an action` drop down selection box, click `Go` to continue.
 Select the `Template User` and confirm that you want to `Batch Copy` the listed
 **Users**. Click `Continue` to perform the action.
 
-It is important to note that when using `Batch Copy` the original **User's**
-`Full Name`, `Password`, `Login Realm` and `Enable` status will be retained; all
-other fields will be overwritten with values from the selected `Template User`.
+When you use `Batch Copy`, each selected **User** keeps the account data that
+belongs to the person: the user name, password, realm, full name, email
+address, **Must Change Password at Next Login**, and enabled state. The user
+also keeps the lock state, failed sign-in counters, password history, last
+sign-in and password change dates, two-factor data, and the reason that Cacti
+disabled the account.
+
+Cacti replaces everything else with the values of the selected `Template
+User`. That includes the realm permissions, the graph, device, template, and
+tree permissions, the policies, the settings, and the **User Group**
+memberships. After a `Batch Copy`, the user is a member of the groups of the
+template only.
 
 ## Delete Users
 
@@ -375,18 +395,26 @@ the action. Deleting your own account is not permitted.
 
 ## Guest (Anonymous) Access
 
-By default, Guest or Anonymous access is disabled in Cacti. Enabling "Guest"
-access is easy. But, you must understand that you should only allow the
-designated "Guest" user access to what you authorized. It is not suggested that
-you give the designated "Guest" user more than just access to graphs. To enable
-guest access, you first need a designated "Guest" user. Cacti by default comes with
-one already created that has access to only graphs.
+Guest or anonymous access is off by default. The **Guest User** setting under
+**Console > Configuration > Settings > Authentication** is `No User`.
 
-It is important to note that the default guest user has access to all graphs on
-the system. Once you have created the "Guest" user, you need to tell Cacti what
-the "Guest" user is. This is done by updating the Authentication Settings and
-selecting the "Guest" user you have designated. The "Guest" user must be enabled
-and be set as the guest user for anonymous access to work.
+> **Warning**: Anyone who can reach the web server can use the permissions of
+> the "Guest" user without signing in. Give that user only the realms and graph
+> permissions that you want visitors to have. Do not give it more than access
+> to graphs.
+
+To enable guest access:
+
+1. Use the "guest" user that Cacti creates at installation, or create another
+   user for the purpose. The default "guest" user has access to only graphs,
+   and to all graphs on the system.
+2. Check the realm and graph permissions of that user.
+3. Open **Console > Configuration > Settings > Authentication** and select the
+   user in **Guest User**. The user must be enabled.
+4. Select **Save**.
+
+Verify the setup in a private browser window: open `graph_view.php` without
+signing in and confirm that only the graphs you intended appear.
 
 ---
 
