@@ -67,9 +67,10 @@ is opened.
 
 | Realm | Pages |
 | --- | --- |
-| **Manage UPS's** | `upses.php`: the UPS list, UPS editor, UPS dashboards, and fleet dashboard |
+| **Manage UPS's** | `upses.php`: the UPS list and UPS editor |
+| **View UPS Dashboards** | `apcupsd.php`: the Fleet Dashboard and the UPS dashboards |
 
-The plugin adds this realm to Cacti's **System Administration** role when the
+The plugin adds these realms to Cacti's **System Administration** role when the
 role helper exists.
 
 ## Settings
@@ -113,11 +114,10 @@ SNMP agent.
 
 ## Using APC UPS
 
-**Console > Management > UPSes** opens the UPS list, with the tabs **UPSes** and
-**Fleet Dashboard**. The list shows, per UPS, the name, status, collector, UPS
-status, model, line voltage, load percent, estimated power, time left,
-`Hostname:Port`, enabled state, and last update time. Select UPSes and use the
-action drop-down:
+**Console > Management > UPSes** opens the UPS list. The list shows, per UPS,
+the name, status, collector, UPS status, model, line voltage, load percent,
+estimated power, time left, `Hostname:Port`, enabled state, and last update
+time. Select UPSes and use the action drop-down:
 
 | Action | Effect |
 | --- | --- |
@@ -128,7 +128,8 @@ action drop-down:
 | **Reset Detection** | Clears the stored list of SNMP readings that the poller skipped for the UPS. |
 | **Run Graph Automation** | Runs graph automation for the linked Cacti device. |
 
-The **Fleet Dashboard** shows these cards: Fleet Overview, Status Distribution,
+The **UPS** tab at the top of Cacti opens the **Fleet Dashboard**. It
+shows these cards: Fleet Overview, Status Distribution,
 Fleet Readings, Fleet Power, Fleet Gauges, and UPSes. A **Timespan** drop-down
 sets the period for the readings, **Add a card** adds a card you removed, and
 **Refresh** sets an automatic refresh interval.

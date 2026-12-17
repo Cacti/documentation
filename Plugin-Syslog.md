@@ -201,11 +201,11 @@ change. That branch declares version 5.0 and Cacti compatibility 1.2.23 in its
 6. Configure your log forwarder to write to `syslog_incoming`, then verify that
    Cacti's poller processes messages and that search and alert rules work.
 
-The screenshot below shows an older setup advisor. Current development installs
-use partitioned history; settings and available migration choices depend on the
-installed release and existing schema.
+The following screenshot shows the advisor for a new installation on MariaDB.
+MySQL offers neither the Aria storage engine nor the **Timestamp Precision**
+setting. An upgrade shows its own advisor.
 
-![Earlier Syslog setup advisor](images/syslog_install_advisor.png)
+![Syslog Install Advisor](images/syslog_install_advisor.png)
 
 ## Permissions
 
