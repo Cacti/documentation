@@ -59,8 +59,8 @@ Explain the correction and link an existing issue where applicable. Check
 instructions against the Cacti branch being documented, distinguish released
 features from development features, and verify commands, links, and images.
 
-Follow the [Documentation Standards](Standards-Documentation.md) and link new
-pages from `README.md`. Updating this repository does not immediately update
+Follow the [Documentation Standards](Standards-Documentation.md) and list new
+pages in the matching section of `Manual-Index.md`. Updating this repository does not immediately update
 the public website; publication depends on the project's documentation build
 and deployment process.
 

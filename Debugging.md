@@ -2,7 +2,8 @@
 
 Use this guide when a graph is empty, stops updating, shows gaps or unknown
 values (`NaN`), or shows unexpected zeros. It first narrows down where the
-problem is, then follows a sample from the device to the graph. The commands
+problem is, then follows a sample through each stage: device or script,
+collector, database buffering, RRD storage, and graph rendering. The commands
 and menu labels follow Cacti development (1.3).
 
 For checks that Cacti runs for you, start with
@@ -25,6 +26,9 @@ polling settings.
 
 A device that is down or a counter that is idle can legitimately produce a
 different result from a failed collector.
+
+Then check each stage below in order. When you know where the sample stops,
+see [Resolve by Scope](#resolve-by-scope).
 
 <a id="check-cacti-log-file"></a>
 
@@ -62,25 +66,6 @@ configuration rather than pasting real credentials into shared commands or
 logs. Check both the device response and Cacti's configured timeout/retries.
 A successful ping alone does not confirm that SNMP is available.
 
-<a id="trace-one-interface"></a>
-
-### Trace One Interface
-
-1. Open the device's interface query. Match the expected interface by
-   name, alias and circuit inventory. A replacement device can reuse an
-   interface index. Check what object the graph now represents before
-   running a reindex or creating replacement graphs.
-2. From the assigned collector, read the selected counter twice using
-   the configured SNMP version and read-only monitoring account. Record
-   timestamps and device uptime. An increasing counter on a busy port
-   confirms that the agent is returning data. A constant counter can be
-   valid on an idle port. A reset invalidates that comparison interval.
-3. In the [poller cache](System-Utilities.md), find the device and data
-   source. Check its collector, query index, OID or script, and RRD data
-   source name. Compare the normal poller's log for that device and time
-   with the two manual readings. A successful query from a laptop does
-   not establish that the assigned collector can reach the device.
-
 <a id="check-cactis-poller"></a>
 
 ## Check the Poller
@@ -103,6 +88,23 @@ Replace `42` with the device ID and run from the Cacti directory as the poller
 account. This collects data; it is not a read-only inspection. Restore the
 original schedule after the test. For Spine, use the installed binary's
 `--help` and [Spine](Spine.md) instructions for its version and configuration.
+
+### Trace One Interface
+
+1. Open the device's interface query. Match the expected interface by
+   name, alias and circuit inventory. A replacement device can reuse an
+   interface index. Check what object the graph now represents before
+   running a reindex or creating replacement graphs.
+2. From the assigned collector, read the selected counter twice using
+   the configured SNMP version and read-only monitoring account. Record
+   timestamps and device uptime. An increasing counter on a busy port
+   confirms that the agent is returning data. A constant counter can be
+   valid on an idle port. A reset invalidates that comparison interval.
+3. In the [poller cache](System-Utilities.md), find the device and data
+   source. Check its collector, query index, OID or script, and RRD data
+   source name. Compare the normal poller's log for that device and time
+   with the two manual readings. A successful query from a laptop does
+   not establish that the assigned collector can reach the device.
 
 ### Duplicate Poller Entries
 
@@ -139,7 +141,8 @@ Use the RRD path shown by the data source and its configured collector. Do not
 assume it is under the web application's `rra` directory. On a default FreeBSD
 package installation, RRDs are under `/var/db/cacti/rra`.
 
-Check the file's timestamps, data-source names and last update:
+Check the file's timestamps, data-source names and last update, using an
+account that can read the file:
 
 ```sh
 rrdtool info /path/to/device.rrd
@@ -186,6 +189,7 @@ Check data-source type, minimum, maximum, step and heartbeat against the
 [Data Source Template](Data-Source-Templates.md) and
 [Data Profile](Data-Profiles.md). An out-of-range value, counter reset or gap
 beyond the heartbeat can produce unknown data even when collection succeeds.
+If updates arrive late, compare the heartbeat with the collection frequency.
 
 Changing a template does not necessarily rewrite existing RRD definitions.
 Plan any RRD repair or tuning against the actual files, preserve a consistent
@@ -210,9 +214,10 @@ interpreter setuid as a troubleshooting shortcut.
 
 ## Check the Graph
 
-In Graph Management, open the affected graph and enable **Graph Debug Mode**.
-Inspect the command and RRDtool response. Check the `DEF` paths, data-source
-names, consolidation functions, requested time range and graph permissions.
+Open the affected graph under **Console > Management > Graphs** and select
+**Turn On Graph Debug Mode**. Inspect the command and RRDtool response. Check
+the `DEF` paths, data-source names, consolidation functions, requested time
+range and graph permissions.
 
 If reproducing the command as the web account, preserve its binary paths and
 environment. Replace a `graph -` or `graphv -` output destination with a
