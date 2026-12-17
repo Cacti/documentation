@@ -84,6 +84,10 @@ Cacti creates one from the **User Template** if you selected a template.
 Without a template, the user gets the **Guest User** permissions. Without
 either, access is refused.
 
+> **Warning**: With a **Guest User** and no template, every user that the web
+> server signs in gets the guest account's permissions in Cacti. Check what
+> that account can see before you allow it.
+
 ### Single logout
 
 Select **Enable Basic Authentication Logout** and enter the **Single Logout

@@ -46,7 +46,7 @@ from guessing a password through the sign-in page.
 | Setting | Default | What it changes |
 | --- | --- | --- |
 | **Lock Accounts** | Disabled | Locks an account after this many failed attempts in 1 hour. Choices: Disabled, or 1 to 6 attempts. |
-| **Auto Unlock** | 1 Hour | The minutes after which a locked account unlocks again. The account stays locked until then, even if the user enters the correct password. Choices: Disabled, 1 to 30 minutes, 1, 2, 4, 8, or 16 hours, or 1 day. With **Disabled**, Cacti never unlocks the account by itself. |
+| **Auto Unlock** | 1 Hour | The minutes after which a locked account unlocks again. The account stays locked until then, even if the user enters the correct password. Choices: Disabled, 1, 2, 5, 10, 20, or 30 minutes, 1, 2, 4, 8, or 16 hours, or 1 day. With **Disabled**, Cacti never unlocks the account by itself. |
 
 The [Sign-in Throttling](Settings-Auth.md#sign-in-throttling) settings also
 limit attempts per client address and per account, without locking the
@@ -81,10 +81,10 @@ or a password changes. Cacti sends nothing unless the email settings work. See
 | --- | --- | --- |
 | **Send email to new user** | Off | When an administrator creates an account with an email address, send that address a message. |
 | **Subject of new account message** | `New Cacti account created` | The subject of the new account message. Maximum 80 characters. |
-| **Email body for new account message** | A short text with the server, the user name, and the reset link | The message body. Maximum 1024 characters. HTML is allowed. |
+| **Email body for new account message** | A short text with the server, the user name, and the reset link | The message body. Maximum 1024 characters. Limited HTML is allowed: Cacti removes tags that are not safe in email. |
 | **Send email when an admin changes an account password** | Off | When an administrator changes a password for an account with an email address, send that address a message. |
 | **Subject of password reset message** | `Cacti password reset` | The subject used when an administrator changes a password or a user selects **Forgot password**. Maximum 80 characters. |
-| **Email body for password reset message** | A short text with the server, the user name, and the reset link | The message body. Maximum 1024 characters. HTML is allowed. |
+| **Email body for password reset message** | A short text with the server, the user name, and the reset link | The message body. Maximum 1024 characters. Limited HTML is allowed: Cacti removes tags that are not safe in email. |
 | **Reset link validity** | 15 Minutes | How long the reset link works. Choices: 5, 10, 15, or 20 minutes. |
 
 In both message bodies you can use these replacement tags:

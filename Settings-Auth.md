@@ -40,10 +40,11 @@ Those options include:
   account receives Cacti administrative notifications, such as when the
   Cacti system is experiencing issues.  Only built-in (local) accounts can be
   chosen.  The default is the account with user ID 1.
-- **Guest User** - If you select a **Guest User**, people within an organization
-  will be able to access certain Cacti pages without first authenticating.
-  This setting is good for pages like the **Graph Page** where you may
-  wish to embed live Cacti **Graphs** in other corporate websites.
+- **Guest User** - If you select a **Guest User**, anyone who can reach the
+  web server can use the pages that account allows without signing in. Use
+  it only for pages such as **Graphs** that you are willing to show to every
+  visitor. See the warning in
+  [User Management](User-Management.md#guest-anonymous-access).
 - **User Template** - When Cacti creates new Web Basic or LDAP accounts, it
   takes the default authorization of the user from this Template User
   account.  Cacti disables the template account for sign-in once you select

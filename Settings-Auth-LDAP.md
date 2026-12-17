@@ -403,7 +403,8 @@ above is the same, with these differences:
 - **TLS Certificate Requirements** has the choices **Never**, **Hard**,
   **Demand**, **Allow**, and **Try**, and the default is **Demand**. Cacti
   overrides `TLS_REQCERT` in `ldap.conf` with this value. If the stored value
-  is empty, 1.2 uses **Never**.
+  is empty, Cacti uses **Never**, on both 1.2 and develop. Check that the
+  field shows **Demand** or **Hard**.
 - The search settings and the full name and email attributes are in the
   sections **LDAP Specific Search Settings** and **LDAP CN Settings**. Always
   enter the attribute names in lower case, for example `fullname` and not
