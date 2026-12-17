@@ -9,8 +9,9 @@ plugin, check the supported Cacti versions and dependencies in its `INFO`.
 
 ## Theme and Plugin Checks
 
-Use Node 22 and the locked dependencies in `tests/e2e`. From a full Git
-checkout of Cacti, run the two core Chromium suites:
+Use Node 26 (the version in `.nvmrc`) and the locked dependencies in
+`tests/e2e`. From a full Git checkout of Cacti, run the three core Chromium
+suites:
 
 ```console
 cd tests/e2e
@@ -18,7 +19,7 @@ npm ci --ignore-scripts
 npx --no-install playwright install chromium
 CACTI_THEME_COVERAGE=1 npx --no-install playwright test \
   tests/develop-theme-correctness.spec.ts tests/develop-theme-cleanup.spec.ts \
-  --project=chromium
+  tests/develop-theme-palettes.spec.ts --project=chromium
 ```
 
 For plugin styling, the workflow checks out the pinned revisions of Thold,

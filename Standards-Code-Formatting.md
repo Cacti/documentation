@@ -10,6 +10,8 @@ avoid unrelated formatting in a focused fix.
 Cacti uses conventions based on
 [PSR-12](https://www.php-fig.org/psr/psr-12/) with project-specific exceptions.
 The checked-in formatter configuration takes precedence over these examples.
+The code examples on this page use spaces to indent so that they display
+consistently. In source files, indent with tabs.
 
 The main conventions are:
 
@@ -237,7 +239,7 @@ if ($i == 0) {
 ```
 
 ```php
-if ($var ==0) {
+if ($var == 0) {
     if ($i == 2) {
         $i++;
     }
@@ -296,7 +298,7 @@ $devices = db_fetch_assoc_prepared('SELECT *
   WHERE id = ?',
   [$device_id]);
 
-$vdefs = db_fetch_assoc("SELECT rs.*,
+$vdefs = db_fetch_assoc_prepared("SELECT rs.*,
   SUM(CASE WHEN local_graph_id = 0 THEN 1 ELSE 0 END) AS templates,
   SUM(CASE WHEN local_graph_id > 0 THEN 1 ELSE 0 END) AS graphs
   FROM (
@@ -310,10 +312,13 @@ $vdefs = db_fetch_assoc("SELECT rs.*,
   GROUP BY rs.id
   $sql_having
   $sql_order
-  $sql_limit");
+  $sql_limit",
+  $sql_params);
 ```
 
-1) Use prepared statements for values, as in the first example.
+1) Use prepared statements for values, as in both examples. In the second
+example, `$sql_where`, `$sql_having`, `$sql_order`, and `$sql_limit` hold
+`?` placeholders, and `$sql_params` holds the matching values in order.
 
 2) Build dynamic identifiers and SQL fragments from explicit allowlists.
 Do not concatenate untrusted values into SQL.
@@ -389,7 +394,7 @@ the file.
  | This code is designed, written, and maintained by the Cacti Group. See  |
  | about.php and/or the AUTHORS file for specific developer information.   |
  +-------------------------------------------------------------------------+
- | https://www.cacti.net/                                                   |
+ | http://www.cacti.net/                                                   |
  +-------------------------------------------------------------------------+
 */
 ```

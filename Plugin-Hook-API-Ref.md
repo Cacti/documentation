@@ -11,7 +11,21 @@ callback prints. With `api_plugin_hook()`, check the arguments supplied by
 the dispatcher. See [Creating a plugin](Plugin-Creating-Plugins.md).
 
 The tables retain historical file and release information. A **Current
-source** link identifies an active call site in this branch.
+source** link identifies an active call site. The links are permalinks to
+commit `33f03d0` of the `develop` branch.
+
+## Hook names built at run time
+
+The pages for authentication screens call a hook whose name is built from a
+section name: `{section}_title`, `{section}_before`, and
+`{section}_after`. The section values are `login`, `logout`, `login_2fa`,
+`denied`, `change_password`, `reset_password`, and `disabled`. The `disabled`
+section is used when Cacti logs out a suspended account.
+
+## Retired hooks
+
+Cacti no longer calls `bottom_footer`, `top_header`, `top_graph_header`, or
+`poller_command_args`. Their sections stay so that old links keep working.
 
 | Hook | Hook | Hook |
 | --- | --- | --- |
@@ -72,6 +86,7 @@ source** link identifies an active call site in this branch.
 | [user_group_admin_setup_sql_save](#user_group_admin_setup_sql_save) | [user_group_admin_tab](#user_group_admin_tab) | [user_group_remove](#user_group_remove) |
 | [user_remove](#user_remove) | [utilities_action](#utilities_action) | [utilities_array](#utilities_array) |
 | [utilities_list](#utilities_list) | [utilities_tab](#utilities_tab) | [valid_host_fields](#valid_host_fields) |
+| [queue_handlers](#queue_handlers) | [queue_transports](#queue_transports) | |
 
 ## add_graph_template_to_host
 
@@ -82,7 +97,7 @@ device ID in `host_id` and the template ID in `graph_template_id`.
 [host.php][add_graph_template_to_host-source].
 
 [add_graph_template_to_host-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L715>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L780>
 
 | file                         | introduced | retired |
 | ---------------------------- | :--------- | :------ |
@@ -100,7 +115,7 @@ receives the saved device fields.
 [lib/api_device.php][api_device_new-source].
 
 [api_device_new-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/api_device.php#L1307>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/api_device.php#L1467>
 
 | file               | introduced | retired |
 | ------------------ | :--------- | :------ |
@@ -116,7 +131,7 @@ point.
 [lib/api_device.php][api_device_save-source].
 
 [api_device_save-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/api_device.php#L1133>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/api_device.php#L1284>
 
 | file               | introduced | retired |
 | ------------------ | :--------- | :------ |
@@ -131,7 +146,7 @@ authentication realms.
 [include/auth.php][auth_alternate_realms-source].
 
 [auth_alternate_realms-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/include/auth.php#L72>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/include/auth.php#L72>
 
 | file             | introduced | retired |
 | ---------------- | :--------- | :------ |
@@ -146,7 +161,7 @@ settings here.
 [auth_profile.php][auth_profile_reset-source].
 
 [auth_profile_reset-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/auth_profile.php#L215>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/auth_profile.php#L250>
 
 | file             | introduced  | retired |
 | ---------------- | :---------- | :------ |
@@ -160,7 +175,7 @@ Receives the name of one profile setting to reset.
 [auth_profile.php][auth_profile_reset_value-source].
 
 [auth_profile_reset_value-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/auth_profile.php#L264>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/auth_profile.php#L299>
 
 | file             | introduced  | retired |
 | ---------------- | :---------- | :------ |
@@ -174,7 +189,7 @@ Receives the selected tab when Cacti processes an action on the profile page.
 [auth_profile.php][auth_profile_run_action-source].
 
 [auth_profile_run_action-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/auth_profile.php#L143>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/auth_profile.php#L178>
 
 | file             | introduced  | retired |
 | ---------------- | :---------- | :------ |
@@ -188,7 +203,7 @@ Runs when Cacti saves the user profile. Save the plugin’s user settings here.
 [auth_profile.php][auth_profile_save-source].
 
 [auth_profile_save-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/auth_profile.php#L354>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/auth_profile.php#L389>
 
 | file             | introduced  | retired |
 | ---------------- | :---------- | :------ |
@@ -203,7 +218,7 @@ tab included.
 [auth_profile.php][auth_profile_tabs-source].
 
 [auth_profile_tabs-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/auth_profile.php#L114>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/auth_profile.php#L149>
 
 | file             | introduced  | retired |
 | ---------------- | :---------- | :------ |
@@ -217,7 +232,7 @@ Receives the current tab when Cacti updates user profile data.
 [auth_profile.php][auth_profile_update_data-source].
 
 [auth_profile_update_data-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/auth_profile.php#L62>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/auth_profile.php#L97>
 
 | file             | introduced | retired |
 | ---------------- | :--------- | :------ |
@@ -232,7 +247,7 @@ post-processing specific to Boost.
 [poller_boost.php][boost_poller_bottom-source].
 
 [boost_poller_bottom-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/poller_boost.php#L377>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/poller_boost.php#L374>
 
 | file             | introduced | retired |
 | ---------------- | :--------- | :------ |
@@ -255,7 +270,7 @@ Receives the poller performance data when Cacti records its polling statistics.
 [poller.php][cacti_stats_update-source].
 
 [cacti_stats_update-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/poller.php#L1474>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/poller.php#L1480>
 
 | file       | introduced | retired |
 | ---------- | :--------- | :------ |
@@ -270,7 +285,7 @@ section.
 [lib/html.php][change_password_after-source].
 
 [change_password_after-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3714>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4336>
 
 ## change_password_before
 
@@ -281,7 +296,7 @@ supplied by the page. The page uses the `change_password` section.
 [lib/html.php][change_password_before-source].
 
 [change_password_before-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3685>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4309>
 
 ## change_password_title
 
@@ -292,7 +307,7 @@ display.
 [lib/html.php][change_password_title-source].
 
 [change_password_title-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3676>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4300>
 
 | file                    | introduced  | retired |
 | ----------------------- | :---------- | :------ |
@@ -308,7 +323,7 @@ Change Log page.
 [changelog.php][changelog_action-source].
 
 [changelog_action-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/changelog.php#L38>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/changelog.php#L38>
 
 | file          | introduced | retired |
 | ------------- | :--------- | :------ |
@@ -322,7 +337,7 @@ Adds a tab to the Change Log page.
 [changelog.php][changelog_tab-source].
 
 [changelog_tab-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/changelog.php#L89>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/changelog.php#L89>
 
 | file          | introduced | retired |
 | ------------- | :--------- | :------ |
@@ -337,7 +352,7 @@ the array with any additional patterns.
 [lib/functions.php][clog_regex_array-source].
 
 [clog_regex_array-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/functions.php#L10700>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/functions.php#L11572>
 
 | file                | introduced | retired |
 | ------------------- | :--------- | :------ |
@@ -352,7 +367,7 @@ pages.
 [include/global_arrays.php][config_arrays-source].
 
 [config_arrays-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/include/global_arrays.php#L3138>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/include/global_arrays.php#L3170>
 
 | file                      | introduced | retired |
 | ------------------------- | :--------- | :------ |
@@ -366,7 +381,7 @@ Define form field arrays for use with Cacti’s form helpers.
 [include/global_form.php][config_form-source].
 
 [config_form-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/include/global_form.php#L2541>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/include/global_form.php#L2568>
 
 | file                    | introduced | retired |
 | ----------------------- | :--------- | :------ |
@@ -381,7 +396,7 @@ initialize a connection.
 [include/global.php][config_insert-source].
 
 [config_insert-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/include/global.php#L882>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/include/global.php#L891>
 
 | file               | introduced | retired |
 | ------------------ | :--------- | :------ |
@@ -395,7 +410,7 @@ Register plugin settings and the tabs on which administrators can edit them.
 [include/global_settings.php][config_settings-source].
 
 [config_settings-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/include/global_settings.php#L3598>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/include/global_settings.php#L3827>
 
 | file                        | introduced | retired |
 | --------------------------- | :--------- | :------ |
@@ -409,7 +424,7 @@ Adds content after the default console message.
 [index.php][console_after-source].
 
 [console_after-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/index.php#L109>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/index.php#L111>
 
 | file      | introduced | retired |
 | --------- | :--------- | :------ |
@@ -423,7 +438,7 @@ Adds content before the default console message.
 [index.php][console_before-source].
 
 [console_before-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/index.php#L30>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/index.php#L30>
 
 | file      | introduced | retired |
 | --------- | :--------- | :------ |
@@ -438,7 +453,7 @@ in `new_id`. Use them to copy plugin-owned profile settings.
 [lib/auth.php][copy_user-source].
 
 [copy_user-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/auth.php#L599>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/auth.php#L1022>
 
 | file         | introduced | retired |
 | ------------ | :--------- | :------ |
@@ -452,7 +467,7 @@ Runs when Cacti creates a device graph from a graph template.
 [lib/template.php][create_complete_graph_from_template-source].
 
 [create_complete_graph_from_template-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/template.php#L2105>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/template.php#L1984>
 
 | file             | introduced | retired |
 | ---------------- | :--------- | :------ |
@@ -467,7 +482,7 @@ Return `OPER_MODE_RESKIN` if the plugin has supplied the page.
 [auth_2fa.php][custom_2fa_login-source].
 
 [custom_2fa_login-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/auth_2fa.php#L142>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/auth_2fa.php#L188>
 
 | file         | introduced | retired |
 | ------------ | :--------- | :------ |
@@ -481,7 +496,7 @@ Allows you to override the rendering of the permission denied interface.
 [permission_denied.php][custom_denied-source].
 
 [custom_denied-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/permission_denied.php#L37>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/permission_denied.php#L37>
 
 | file                  | introduced | retired |
 | --------------------- | :--------- | :------ |
@@ -496,7 +511,7 @@ Allows you to override the rendering of the auth_login.php page.
 [auth_login.php][custom_login-source].
 
 [custom_login-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/auth_login.php#L282>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/auth_login.php#L298>
 
 | file           | introduced | retired |
 | -------------- | :--------- | :------ |
@@ -510,7 +525,7 @@ Allows you to override the rendering of the logout.php page.
 [logout.php][custom_logout_message-source].
 
 [custom_logout_message-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/logout.php#L59>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/logout.php#L75>
 
 | file       | introduced | retired |
 | ---------- | :--------- | :------ |
@@ -524,7 +539,7 @@ Allows you to override the rendering of the auth_changepassword.php page.
 [auth_changepassword.php][custom_password-source].
 
 [custom_password-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/auth_changepassword.php#L254>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/auth_changepassword.php#L261>
 
 | file                    | introduced | retired |
 | ----------------------- | :--------- | :------ |
@@ -539,7 +554,7 @@ page.
 [support.php][custom_version_info-source].
 
 [custom_version_info-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/support.php#L1401>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/support.php#L1415>
 
 | file          | introduced | retired |
 | ------------- | :--------- | :------ |
@@ -554,7 +569,7 @@ template. Return the record to use.
 [graphs.php][customize_graph-source].
 
 [customize_graph-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/graphs.php#L3058>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/graphs.php#L3133>
 
 | file               | introduced | retired |
 | ------------------ | :--------- | :------ |
@@ -570,7 +585,7 @@ the details to display.
 [graphs.php][customize_template_details-source].
 
 [customize_template_details-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/graphs.php#L3057>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/graphs.php#L3132>
 
 | file               | introduced | retired |
 | ------------------ | :--------- | :------ |
@@ -586,7 +601,7 @@ to the count and list queries.
 [data_input.php][data_input_sql_where-source].
 
 [data_input_sql_where-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/data_input.php#L765>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/data_input.php#L780>
 
 | file           | introduced | retired |
 | -------------- | :--------- | :------ |
@@ -601,7 +616,7 @@ additional actions.
 [data_sources.php][data_source_action_array-source].
 
 [data_source_action_array-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/data_sources.php#L48>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/data_sources.php#L48>
 
 | file             | introduced | retired |
 | ---------------- | :--------- | :------ |
@@ -616,7 +631,7 @@ source action form.
 [data_sources.php][data_source_action_bottom-source].
 
 [data_source_action_bottom-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/data_sources.php#L617>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/data_sources.php#L697>
 
 | file             | introduced | retired |
 | ---------------- | :--------- | :------ |
@@ -631,7 +646,7 @@ operation.
 [data_sources.php][data_source_action_execute-source].
 
 [data_source_action_execute-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/data_sources.php#L610>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/data_sources.php#L690>
 
 | file             | introduced | retired |
 | ---------------- | :--------- | :------ |
@@ -648,7 +663,7 @@ the data.
 [data_sources.php][data_source_action_prepare-source].
 
 [data_source_action_prepare-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/data_sources.php#L763>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/data_sources.php#L843>
 
 | file             | introduced | retired |
 | ---------------- | :--------- | :------ |
@@ -663,7 +678,7 @@ the definition to render.
 [data_sources.php][data_source_confirmation_form-source].
 
 [data_source_confirmation_form-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/data_sources.php#L761>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/data_sources.php#L841>
 
 | file             | introduced | retired |
 | ---------------- | :--------- | :------ |
@@ -677,7 +692,7 @@ Adds content near the bottom of the data source editor.
 [data_sources.php][data_source_edit_bottom-source].
 
 [data_source_edit_bottom-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/data_sources.php#L1529>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/data_sources.php#L1627>
 
 | file             | introduced | retired |
 | ---------------- | :--------- | :------ |
@@ -691,7 +706,7 @@ Adds content near the top of the data source editor.
 [data_sources.php][data_source_edit_top-source].
 
 [data_source_edit_top-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/data_sources.php#L1035>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/data_sources.php#L1133>
 
 | file             | introduced | retired |
 | ---------------- | :--------- | :------ |
@@ -705,7 +720,7 @@ Receives an array of local data source IDs when Cacti removes data sources.
 [lib/api_data_source.php][data_source_remove-source].
 
 [data_source_remove-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/api_data_source.php#L78>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/api_data_source.php#L74>
 
 | file                    | introduced  | retired |
 | ----------------------- | :---------- | :------ |
@@ -723,7 +738,7 @@ array with any additional entries in `poller_items`.
 [lib/utility.php][data_source_to_poller_items-source].
 
 [data_source_to_poller_items-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/utility.php#L568>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/utility.php#L572>
 
 | file            | introduced | retired |
 | --------------- | :--------- | :------ |
@@ -738,7 +753,7 @@ information or a link for that data source.
 [data_sources.php][data_sources_table-source].
 
 [data_sources_table-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/data_sources.php#L1787>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/data_sources.php#L1904>
 
 | file             | introduced | retired |
 | ---------------- | :--------- | :------ |
@@ -752,7 +767,7 @@ Runs after the authentication form content. The page uses the `denied` section.
 [lib/html.php][denied_after-source].
 
 [denied_after-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3714>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4336>
 
 ## denied_before
 
@@ -763,7 +778,7 @@ supplied by the page. The page uses the `denied` section.
 [lib/html.php][denied_before-source].
 
 [denied_before-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3685>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4309>
 
 ## denied_title
 
@@ -774,7 +789,7 @@ Receives the browser title. Return the title to display. The page uses the
 [lib/html.php][denied_title-source].
 
 [denied_title-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3676>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4300>
 
 ## device_action_array
 
@@ -785,7 +800,7 @@ actions.
 [host.php][device_action_array-source].
 
 [device_action_array-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L63>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L87>
 
 | file     | introduced | retired |
 | -------- | :--------- | :------ |
@@ -800,7 +815,7 @@ action form.
 [host.php][device_action_bottom-source].
 
 [device_action_bottom-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L401>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L448>
 
 | file     | introduced | retired |
 | -------- | :--------- | :------ |
@@ -814,7 +829,7 @@ Receives the action selected for a custom bulk device operation.
 [host.php][device_action_execute-source].
 
 [device_action_execute-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L394>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L441>
 
 | file     | introduced | retired |
 | -------- | :--------- | :------ |
@@ -831,7 +846,7 @@ data.
 [host.php][device_action_prepare-source].
 
 [device_action_prepare-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L617>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L675>
 
 | file     | introduced | retired |
 | -------- | :--------- | :------ |
@@ -845,7 +860,7 @@ Adds JavaScript to the device settings page.
 [host.php][device_change_javascript-source].
 
 [device_change_javascript-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L1269>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L1328>
 
 | file     | introduced | retired |
 | -------- | :--------- | :------ |
@@ -860,7 +875,7 @@ definition to render.
 [host.php][device_confirmation_form-source].
 
 [device_confirmation_form-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L615>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L673>
 
 | file     | introduced | retired |
 | -------- | :--------- | :------ |
@@ -875,7 +890,7 @@ display.
 [host.php][device_display_text-source].
 
 [device_display_text-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L1750>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L1809>
 
 | file     | introduced  | retired |
 | -------- | :---------- | :------ |
@@ -890,7 +905,7 @@ content.
 [host.php][device_edit_pre_bottom-source].
 
 [device_edit_pre_bottom-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L1192>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L1251>
 
 | file     | introduced | retired |
 | -------- | :--------- | :------ |
@@ -905,7 +920,7 @@ This hook allows you to add custom actions to the host edit page, below the
 [host.php][device_edit_top_links-source].
 
 [device_edit_top_links-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L817>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L872>
 
 | file     | introduced | retired |
 | -------- | :--------- | :------ |
@@ -920,7 +935,7 @@ for the Devices page.
 [host.php][device_filters-source].
 
 [device_filters-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L2075>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L2134>
 
 | file     | introduced | retired |
 | -------- | :--------- | :------ |
@@ -934,7 +949,7 @@ Receives an array of device IDs after Cacti deletes their host records.
 [lib/api_device.php][device_remove-source].
 
 [device_remove-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/api_device.php#L50>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/api_device.php#L47>
 
 | file               | introduced  | retired |
 | ------------------ | :---------- | :------ |
@@ -950,7 +965,7 @@ should use.
 [host.php][device_sql_where-source].
 
 [device_sql_where-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L1597>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L1656>
 
 | file     | introduced | retired |
 | -------- | :--------- | :------ |
@@ -965,7 +980,7 @@ the page.
 [host.php][device_table_bottom-source].
 
 [device_table_bottom-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L1868>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L1927>
 
 | file     | introduced | retired |
 | -------- | :--------- | :------ |
@@ -980,7 +995,7 @@ contains devices. The callback receives the host records.
 [host.php][device_table_replace-source].
 
 [device_table_replace-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L1766>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L1825>
 
 | file     | introduced  | retired |
 | -------- | :---------- | :------ |
@@ -995,7 +1010,7 @@ change.
 [lib/api_device.php][device_template_change-source].
 
 [device_template_change-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/api_device.php#L1545>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/api_device.php#L1704>
 
 | file              | introduced  | retired |
 | ----------------- | :---------- | :------ |
@@ -1009,7 +1024,7 @@ Runs while Cacti renders the device template editor.
 [host_templates.php][device_template_edit-source].
 
 [device_template_edit-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host_templates.php#L719>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host_templates.php#L722>
 
 | file               | introduced | retired |
 | ------------------ | :--------- | :------ |
@@ -1023,7 +1038,7 @@ Runs at the top of the device template page.
 [host_templates.php][device_template_top-source].
 
 [device_template_top-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host_templates.php#L65>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host_templates.php#L65>
 
 | file               | introduced | retired |
 | ------------------ | :--------- | :------ |
@@ -1038,7 +1053,7 @@ It is used by the thold plugin to create thresholds for the new device.
 [lib/api_automation.php][device_threshold_autocreate-source].
 
 [device_threshold_autocreate-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/api_automation.php#L3722>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/api_automation.php#L3813>
 
 | file                   | introduced | retired |
 | ---------------------- | :--------- | :------ |
@@ -1053,7 +1068,7 @@ action.
 [host.php][device_top-source].
 
 [device_top-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L68>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L92>
 
 | file     | introduced | retired |
 | -------- | :--------- | :------ |
@@ -1068,7 +1083,7 @@ section.
 [lib/html.php][disabled_after-source].
 
 [disabled_after-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3714>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4336>
 
 ## disabled_before
 
@@ -1079,7 +1094,7 @@ supplied by the page. The page uses the `disabled` section.
 [lib/html.php][disabled_before-source].
 
 [disabled_before-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3685>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4309>
 
 ## disabled_title
 
@@ -1090,7 +1105,7 @@ Receives the browser title. Return the title to display. The page uses the
 [lib/html.php][disabled_title-source].
 
 [disabled_title-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3676>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4300>
 
 ## draw_navigation_text
 
@@ -1101,7 +1116,7 @@ pages so Cacti can build their breadcrumb trail.
 [lib/functions.php][draw_navigation_text-source].
 
 [draw_navigation_text-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/functions.php#L5027>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/functions.php#L5767>
 
 | file              | introduced | retired |
 | ----------------- | :--------- | :------ |
@@ -1117,7 +1132,7 @@ and `title`. If the returned array contains a `title`, it replaces the title.
 [lib/variables.php][expand_title-source].
 
 [expand_title-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/variables.php#L305>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/variables.php#L339>
 
 | file              | introduced | retired |
 | ----------------- | :--------- | :------ |
@@ -1132,7 +1147,7 @@ its exported XML in `xml_text`.
 [lib/export.php][export_action-source].
 
 [export_action-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/export.php#L1180>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/export.php#L1178>
 
 | file           | introduced  | retired |
 | -------------- | :---------- | :------ |
@@ -1147,7 +1162,7 @@ Return the options to use.
 [lib/functions.php][fgc_contextoption-source].
 
 [fgc_contextoption-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/functions.php#L8503>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/functions.php#L8960>
 
 | file              | introduced | retired |
 | ----------------- | :--------- | :------ |
@@ -1162,7 +1177,7 @@ The input includes the current name prefix.
 [lib/import.php][get_friendly_name-source].
 
 [get_friendly_name-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/import.php#L3052>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/import.php#L3371>
 
 | file           | introduced  | retired |
 | -------------- | :---------- | :------ |
@@ -1179,7 +1194,7 @@ account.
 [lib/functions.php][get_template_account-source].
 
 [get_template_account-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/functions.php#L4174>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/functions.php#L4781>
 
 | file              | introduced | retired |
 | ----------------- | :--------- | :------ |
@@ -1194,7 +1209,7 @@ from those settings.
 [settings.php][global_settings_update-source].
 
 [global_settings_update-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/settings.php#L1517>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/settings.php#L1579>
 
 | file         | introduced | retired |
 | ------------ | :--------- | :------ |
@@ -1208,7 +1223,7 @@ Runs at the top of the graph page.
 [graph.php][graph-source].
 
 [graph-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/graph.php#L38>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/graph.php#L38>
 
 | file      | introduced | retired |
 | --------- | :--------- | :------ |
@@ -1223,7 +1238,7 @@ ID and view context.
 [lib/html_graph.php][graph_buttons-source].
 
 [graph_buttons-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html_graph.php#L1941>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html_graph.php#L1946>
 
 | file      | introduced | retired |
 | --------- | :--------- | :------ |
@@ -1238,7 +1253,7 @@ ID, view type, tree ID, and branch ID.
 [lib/html.php][graph_buttons_thumbnails-source].
 
 [graph_buttons_thumbnails-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L523>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L513>
 
 ## graph_edit_after
 
@@ -1249,7 +1264,7 @@ the request contains one.
 [graphs.php][graph_edit_after-source].
 
 [graph_edit_after-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/graphs.php#L2781>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/graphs.php#L2855>
 
 | file       | introduced  | retired |
 | ---------- | :---------- | :------ |
@@ -1265,7 +1280,7 @@ a graph is required to be outputted.
 [graph_image.php][graph_image-source].
 
 [graph_image-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/graph_image.php#L49>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/graph_image.php#L51>
 
 | file            | introduced | retired |
 | --------------- | :--------- | :------ |
@@ -1281,7 +1296,7 @@ all graph items tied to the data source is selected.
 [data_sources.php][graph_items_remove-source].
 
 [graph_items_remove-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/data_sources.php#L444>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/data_sources.php#L524>
 
 | file             | introduced | retired |
 | ---------------- | :--------- | :------ |
@@ -1296,7 +1311,7 @@ presets and the graph search box.
 [lib/html_graph.php][graph_tree_page_buttons-source].
 
 [graph_tree_page_buttons-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html_graph.php#L888>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html_graph.php#L999>
 
 | file              | introduced | retired |
 | ----------------- | :--------- | :------ |
@@ -1311,7 +1326,7 @@ actions.
 [graphs.php][graphs_action_array-source].
 
 [graphs_action_array-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/graphs.php#L88>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/graphs.php#L88>
 
 | file       | introduced | retired |
 | ---------- | :--------- | :------ |
@@ -1326,7 +1341,7 @@ action form.
 [graphs.php][graphs_action_bottom-source].
 
 [graphs_action_bottom-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/graphs.php#L1697>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/graphs.php#L1761>
 
 | file       | introduced | retired |
 | ---------- | :--------- | :------ |
@@ -1340,7 +1355,7 @@ Receives the selected action when Cacti dispatches a custom bulk graph action.
 [graphs.php][graphs_action_execute-source].
 
 [graphs_action_execute-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/graphs.php#L1692>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/graphs.php#L1756>
 
 | file       | introduced | retired |
 | ---------- | :--------- | :------ |
@@ -1355,7 +1370,7 @@ callback receives the selected action data.
 [graphs.php][graphs_action_prepare-source].
 
 [graphs_action_prepare-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/graphs.php#L2124>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/graphs.php#L2191>
 
 | file       | introduced | retired |
 | ---------- | :--------- | :------ |
@@ -1370,7 +1385,7 @@ definition to render.
 [graphs.php][graphs_confirmation_form-source].
 
 [graphs_confirmation_form-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/graphs.php#L2122>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/graphs.php#L2189>
 
 | file       | introduced | retired |
 | ---------- | :--------- | :------ |
@@ -1385,7 +1400,7 @@ to display.
 [graphs.php][graphs_item_array-source].
 
 [graphs_item_array-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/graphs.php#L2283>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/graphs.php#L2350>
 
 | file       | introduced  | retired |
 | ---------- | :---------- | :------ |
@@ -1399,7 +1414,7 @@ Add a link at the top of the "Create New Graphs" page.
 [graphs_new.php][graphs_new_top_links-source].
 
 [graphs_new_top_links-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/graphs_new.php#L415>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/graphs_new.php#L421>
 
 | file           | introduced | retired |
 | -------------- | :--------- | :------ |
@@ -1414,7 +1429,7 @@ the removed graph IDs.
 [lib/api_graph.php][graphs_remove-source].
 
 [graphs_remove-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/api_graph.php#L149>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/api_graph.php#L150>
 
 | file              | introduced  | retired |
 | ----------------- | :---------- | :------ |
@@ -1432,7 +1447,7 @@ apply.
 [graphs.php][graphs_sql_where-source].
 
 [graphs_sql_where-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/graphs.php#L2943>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/graphs.php#L3018>
 
 | file       | introduced | retired |
 | ---------- | :--------- | :------ |
@@ -1447,7 +1462,7 @@ help page. The array is passed and must be returned.
 [lib/html.php][help_page-source].
 
 [help_page-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3644>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4270>
 
 | file         | introduced | retired |
 | ------------ | :--------- | :------ |
@@ -1462,7 +1477,7 @@ when it handles a get request.
 [scripts/ss_host_cpu.php][hmib_get_cpu-source].
 
 [hmib_get_cpu-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/scripts/ss_host_cpu.php#L130>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/scripts/ss_host_cpu.php#L130>
 
 | file                    | introduced | retired |
 | ----------------------- | :--------- | :------ |
@@ -1477,7 +1492,7 @@ their count, or their query values.
 [scripts/ss_host_cpu.php][hmib_get_cpu_indexes-source].
 
 [hmib_get_cpu_indexes-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/scripts/ss_host_cpu.php#L72>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/scripts/ss_host_cpu.php#L72>
 
 | file                    | introduced | retired |
 | ----------------------- | :--------- | :------ |
@@ -1492,7 +1507,7 @@ script when it handles a get request.
 [scripts/ss_host_disk.php][hmib_get_disk-source].
 
 [hmib_get_disk-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/scripts/ss_host_disk.php#L130>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/scripts/ss_host_disk.php#L130>
 
 | file                     | introduced | retired |
 | ------------------------ | :--------- | :------ |
@@ -1507,7 +1522,7 @@ interface.
 [host.php][host_edit_bottom-source].
 
 [host_edit_bottom-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L1197>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L1256>
 
 | file     | introduced | retired |
 | -------- | :--------- | :------ |
@@ -1522,7 +1537,7 @@ interface.
 [host.php][host_edit_top-source].
 
 [host_edit_top-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L854>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L909>
 
 | file     | introduced | retired |
 | -------- | :--------- | :------ |
@@ -1537,7 +1552,7 @@ Runs on the device save path. The input contains the saved device ID in
 [host.php][host_save-source].
 
 [host_save-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/host.php#L324>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/host.php#L369>
 
 | file     | introduced | retired |
 | -------- | :--------- | :------ |
@@ -1552,7 +1567,7 @@ with the entries for `hash_cache`.
 [lib/import.php][import_action-source].
 
 [import_action-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/import.php#L324>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/import.php#L376>
 
 | file           | introduced  | retired |
 | -------------- | :---------- | :------ |
@@ -1567,7 +1582,7 @@ from the input as a match for the console.
 [lib/html.php][is_console_page-source].
 
 [is_console_page-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L2088>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L2119>
 
 | file         | introduced | retired |
 | ------------ | :--------- | :------ |
@@ -1583,7 +1598,7 @@ is skipped when the notifications are built.
 [lib/snmpagent.php][is_device_in_maintenance-source].
 
 [is_device_in_maintenance-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/snmpagent.php#L418>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/snmpagent.php#L418>
 
 | file              | introduced | retired |
 | ----------------- | :--------- | :------ |
@@ -1598,7 +1613,7 @@ section.
 [lib/html.php][login_2fa_after-source].
 
 [login_2fa_after-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3714>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4336>
 
 ## login_2fa_before
 
@@ -1609,7 +1624,7 @@ supplied by the page. The page uses the `login_2fa` section.
 [lib/html.php][login_2fa_before-source].
 
 [login_2fa_before-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3685>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4309>
 
 ## login_2fa_title
 
@@ -1620,7 +1635,7 @@ Receives the browser title. Return the title to display. The page uses the
 [lib/html.php][login_2fa_title-source].
 
 [login_2fa_title-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3676>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4300>
 
 ## login_after
 
@@ -1632,7 +1647,7 @@ for the sections.
 [lib/html.php][login_after-source].
 
 [login_after-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3714>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4336>
 
 | file           | introduced | retired |
 | -------------- | :--------- | :------ |
@@ -1651,7 +1666,7 @@ form, change its background color, etc to slightly customize the login page.
 [lib/html.php][login_before-source].
 
 [login_before-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3685>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4309>
 
 | file           | introduced | retired |
 | -------------- | :--------- | :------ |
@@ -1665,7 +1680,7 @@ Used to support alternate login realm types.
 [lib/auth.php][login_options_navigate-source].
 
 [login_options_navigate-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/auth.php#L4885>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/auth.php#L6141>
 
 | file                    | introduced | retired |
 | ----------------------- | :--------- | :------ |
@@ -1680,7 +1695,7 @@ Used to authenticate the user logging in to a custom plugin defined realm.
 [lib/Auth/LocalAuthLoginProvider.php][login_process-source].
 
 [login_process-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/Auth/LocalAuthLoginProvider.php#L69>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/Auth/LocalAuthLoginProvider.php#L69>
 
 | file           | introduced | retired |
 | -------------- | :--------- | :------ |
@@ -1700,7 +1715,7 @@ when Cacti draws an authentication page. The sections are:
 [lib/html.php][login_title-source].
 
 [login_title-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3676>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4300>
 
 | file                    |
 | --------------- | ------------------------------------ | ----------------------- |
@@ -1724,7 +1739,7 @@ Runs after the authentication form content. The page uses the `logout` section.
 [lib/html.php][logout_after-source].
 
 [logout_after-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3714>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4336>
 
 ## logout_before
 
@@ -1735,7 +1750,7 @@ supplied by the page. The page uses the `logout` section.
 [lib/html.php][logout_before-source].
 
 [logout_before-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3685>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4309>
 
 ## logout_post_session_destroy
 
@@ -1747,7 +1762,7 @@ that would otherwise get unset, when `session_destroy()` is called.
 [logout.php][logout_post_session_destroy-source].
 
 [logout_post_session_destroy-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/logout.php#L56>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/logout.php#L63>
 
 | file       | introduced | retired |
 | ---------- | :--------- | :------ |
@@ -1763,7 +1778,7 @@ that would otherwise get unset, when `session_destroy()` is called.
 [logout.php][logout_pre_session_destroy-source].
 
 [logout_pre_session_destroy-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/logout.php#L42>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/logout.php#L51>
 
 | file       | introduced | retired |
 | ---------- | :--------- | :------ |
@@ -1778,7 +1793,7 @@ Receives the browser title. Return the title to display. The page uses the
 [lib/html.php][logout_title-source].
 
 [logout_title-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3676>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4300>
 
 ## nav_login_after
 
@@ -1788,7 +1803,7 @@ Adds navigation content after the signed-in user label.
 [lib/functions.php][nav_login_after-source].
 
 [nav_login_after-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/functions.php#L4982>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/functions.php#L5715>
 
 | file              | introduced | retired |
 | ----------------- | :--------- | :------ |
@@ -1802,7 +1817,7 @@ Adds navigation content before the signed-in user label.
 [lib/functions.php][nav_login_before-source].
 
 [nav_login_before-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/functions.php#L4973>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/functions.php#L5699>
 
 | file              | introduced | retired |
 | ----------------- | :--------- | :------ |
@@ -1818,7 +1833,7 @@ indexed by name, is passed. Return it with additional Symfony
 [lib/api_notification.php][notification_channels-source].
 
 [notification_channels-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/api_notification.php#L81>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/api_notification.php#L80>
 
 | file                     | introduced | retired |
 | ------------------------ | :--------- | :------ |
@@ -1833,7 +1848,7 @@ main layout table.
 [include/bottom_footer.php][page_bottom-source].
 
 [page_bottom-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/include/bottom_footer.php#L30>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/include/bottom_footer.php#L30>
 
 | file                      | introduced | retired |
 | ------------------------- | :--------- | :------ |
@@ -1848,7 +1863,7 @@ graph ID and view context before rendering a control.
 [lib/html_graph.php][page_buttons-source].
 
 [page_buttons-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html_graph.php#L1875>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html_graph.php#L1880>
 
 | file      | introduced | retired |
 | --------- | :--------- | :------ |
@@ -1862,7 +1877,7 @@ Adds elements to the HTML head of a Cacti page.
 [lib/html.php][page_head-source].
 
 [page_head-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3393>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L3411>
 
 | file                           | introduced | retired |
 | ------------------------------ | :--------- | :------ |
@@ -1880,7 +1895,7 @@ Receives the page title. Return the title to display.
 [include/top_graph_header.php][page_title-source].
 
 [page_title-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/include/top_graph_header.php#L28>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/include/top_graph_header.php#L28>
 
 | file                           | introduced | retired |
 | ------------------------------ | :--------- | :------ |
@@ -1898,7 +1913,7 @@ for this hook.
 [poller.php][poller_bottom-source].
 
 [poller_bottom-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/poller.php#L1028>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/poller.php#L1040>
 
 | file       | introduced | retired |
 | ---------- | :--------- | :------ |
@@ -1921,7 +1936,7 @@ for timeout handling.
 [poller.php][poller_exiting-source].
 
 [poller_exiting-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/poller.php#L936>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/poller.php#L948>
 
 | file       | introduced | retired |
 | ---------- | :--------- | :------ |
@@ -1936,7 +1951,7 @@ finished. Cacti then processes any remaining output on the main collector.
 [poller.php][poller_finishing-source].
 
 [poller_finishing-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/poller.php#L891>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/poller.php#L900>
 
 | file       | introduced | retired |
 | ---------- | :--------- | :------ |
@@ -1952,7 +1967,7 @@ the `remote_collect` capability.
 [lib/poller.php][poller_output-source].
 
 [poller_output-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/poller.php#L1291>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/poller.php#L1866>
 
 | file           | introduced | retired |
 | -------------- | :--------- | :------ |
@@ -1966,7 +1981,7 @@ Runs on a remote data collector during poller maintenance.
 [poller_maintenance.php][poller_remote_maint-source].
 
 [poller_remote_maint-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/poller_maintenance.php#L152>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/poller_maintenance.php#L166>
 
 | file                   | introduced | retired |
 | ---------------------- | :--------- | :------ |
@@ -1981,11 +1996,39 @@ Runs at the start of polling. On a remote collector Cacti checks the
 [poller.php][poller_top-source].
 
 [poller_top-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/poller.php#L218>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/poller.php#L218>
 
 | file       | introduced | retired |
 | ---------- | :--------- | :------ |
 | poller.php | 1.0.0      |
+
+## queue_handlers
+
+Adds message handlers to the queue worker. The callback receives the array of
+registered handlers, keyed by topic or message class, and returns it with its
+additions. See the [queue API][queue-api].
+
+**Current source**
+[lib/api_queue.php][queue_handlers-source].
+
+[queue-api]:
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/docs/development/queue-api.md>
+
+[queue_handlers-source]:
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/api_queue.php#L1833>
+
+## queue_transports
+
+Adds queue transports. The callback receives the array of transport factories,
+keyed by transport name, and returns it with its additions. Each factory
+creates an object that implements `CactiQueueTransportInterface`. See the
+[queue API][queue-api].
+
+**Current source**
+[lib/api_queue.php][queue_transports-source].
+
+[queue_transports-source]:
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/api_queue.php#L1906>
 
 ## remote_agent
 
@@ -1996,7 +2039,7 @@ value when the plugin handled the request.
 [remote_agent.php][remote_agent-source].
 
 [remote_agent-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/remote_agent.php#L112>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/remote_agent.php#L112>
 
 | file             | introduced | retired |
 | ---------------- | :--------- | :------ |
@@ -2011,7 +2054,7 @@ replicates data to a remote collector.
 [lib/api_device.php][replicate_out-source].
 
 [replicate_out-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/api_device.php#L965>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/api_device.php#L1110>
 
 | file               | introduced | retired |
 | ------------------ | :--------- | :------ |
@@ -2027,7 +2070,7 @@ section.
 [lib/html.php][reset_password_after-source].
 
 [reset_password_after-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3714>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4336>
 
 ## reset_password_before
 
@@ -2038,7 +2081,7 @@ supplied by the page. The page uses the `reset_password` section.
 [lib/html.php][reset_password_before-source].
 
 [reset_password_before-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3685>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4309>
 
 ## reset_password_title
 
@@ -2049,7 +2092,7 @@ Receives the browser title. Return the title to display. The page uses the
 [lib/html.php][reset_password_title-source].
 
 [reset_password_title-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L3676>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L4300>
 
 ## resolve_dependencies
 
@@ -2060,7 +2103,7 @@ dependencies in `dep_array`.
 [lib/export.php][resolve_dependencies-source].
 
 [resolve_dependencies-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/export.php#L1109>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/export.php#L1107>
 
 | file           | introduced  | retired |
 | -------------- | :---------- | :------ |
@@ -2076,7 +2119,7 @@ RRDtool.
 [lib/rrd.php][rrd_graph_graph_options-source].
 
 [rrd_graph_graph_options-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/rrd.php#L3760>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/rrd.php#L4308>
 
 | file        | introduced | retired |
 | ----------- | :--------- | :------ |
@@ -2091,7 +2134,7 @@ the data query.
 [lib/data_query.php][run_data_query-source].
 
 [run_data_query-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/data_query.php#L102>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/data_query.php#L115>
 
 | file               | introduced | retired |
 | ------------------ | :--------- | :------ |
@@ -2105,7 +2148,7 @@ Adds content at the bottom of the Settings page.
 [settings.php][settings_bottom-source].
 
 [settings_bottom-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/settings.php#L1169>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/settings.php#L1210>
 
 | file         | introduced | retired |
 | ------------ | :--------- | :------ |
@@ -2120,7 +2163,7 @@ can initialize their entries here.
 [lib/snmpagent.php][snmpagent_cache_install-source].
 
 [snmpagent_cache_install-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/snmpagent.php#L592>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/snmpagent.php#L590>
 
 | file              | introduced | retired |
 | ----------------- | :--------- | :------ |
@@ -2129,16 +2172,19 @@ can initialize their entries here.
 ## substitute_host_data
 
 This allows you to add to the substitution variables that Cacti can parse.
+The callback receives an array with the keys `string`, `l_escape_string`,
+`r_escape_string`, and `host_id`. Return the array with the changed text in
+`string`.
 
 **Current source**
 [lib/variables.php][substitute_host_data-source].
 
 [substitute_host_data-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/variables.php#L432>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/variables.php#L477-L480>
 
-| file              | introduced | retired |
-| ----------------- | :--------- | :------ |
-| lib/variables.php | 1.0.0      | 1.1.5   |
+| file              | introduced |
+| ----------------- | :--------- |
+| lib/variables.php | 1.0.0      |
 
 ## support_process_tables
 
@@ -2151,7 +2197,7 @@ discarded.
 [support.php][support_process_tables-source].
 
 [support_process_tables-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/support.php#L803>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/support.php#L811>
 
 | file        | introduced | retired |
 | ----------- | :--------- | :------ |
@@ -2168,7 +2214,7 @@ hook.
 [lib/functions.php][text_regex_array-source].
 
 [text_regex_array-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/functions.php#L10701>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/functions.php#L11573>
 
 | file              | introduced | retired |
 | ----------------- | :--------- | :------ |
@@ -2192,7 +2238,7 @@ visitor’s realm before emitting the tab link.
 [lib/html.php][top_graph_header_tabs-source].
 
 [top_graph_header_tabs-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html.php#L2170>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html.php#L2201>
 
 | file         | introduced | retired |
 | ------------ | :--------- | :------ |
@@ -2207,7 +2253,7 @@ code.
 [lib/html_tree.php][top_graph_jquery_function-source].
 
 [top_graph_jquery_function-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html_tree.php#L404>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html_tree.php#L398>
 
 | file              | introduced | retired |
 | ----------------- | :--------- | :------ |
@@ -2222,7 +2268,7 @@ calls the graph header).
 [include/global_session.php][top_graph_refresh-source].
 
 [top_graph_refresh-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/include/global_session.php#L39>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/include/global_session.php#L39>
 
 | file                                      | introduced | retired |
 | ----------------------------------------- | :--------- | :------ |
@@ -2248,7 +2294,7 @@ view page. The HTML is rendered only if a valid graph tree leaf is selected.
 [lib/html_tree.php][tree_after-source].
 
 [tree_after-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html_tree.php#L1591>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html_tree.php#L1645>
 
 | file              | introduced | retired |
 | ----------------- | :--------- | :------ |
@@ -2263,7 +2309,7 @@ selected.
 [lib/html_graph.php][tree_view_page_end-source].
 
 [tree_view_page_end-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/html_graph.php#L1958>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/html_graph.php#L1963>
 
 | file              | introduced | retired |
 | ----------------- | :--------- | :------ |
@@ -2278,7 +2324,7 @@ Receives the local data source ID after Cacti refreshes the title cache.
 [lib/variables.php][update_data_source_title_cache-source].
 
 [update_data_source_title_cache-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/variables.php#L130>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/variables.php#L125>
 
 | file              | introduced | retired |
 | ----------------- | :--------- | :------ |
@@ -2293,7 +2339,7 @@ the plugin has handled it.
 [user_admin.php][user_admin_action-source].
 
 [user_admin_action-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/user_admin.php#L83>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/user_admin.php#L85>
 
 | file           | introduced | retired |
 | -------------- | :--------- | :------ |
@@ -2307,7 +2353,7 @@ Receives the user ID while Cacti renders the editor, or zero for a new user.
 [user_admin.php][user_admin_edit-source].
 
 [user_admin_edit-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/user_admin.php#L1983>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/user_admin.php#L1901>
 
 | file           | introduced | retired |
 | -------------- | :--------- | :------ |
@@ -2322,7 +2368,7 @@ plugin has rendered the tab.
 [user_admin.php][user_admin_run_action-source].
 
 [user_admin_run_action-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/user_admin.php#L2099>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/user_admin.php#L2019>
 
 | file           | introduced | retired |
 | -------------- | :--------- | :------ |
@@ -2336,7 +2382,7 @@ Receives the fields prepared for the user record. Return the fields to save.
 [user_admin.php][user_admin_setup_sql_save-source].
 
 [user_admin_setup_sql_save-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/user_admin.php#L624>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/user_admin.php#L524>
 
 | file           | introduced | retired |
 | -------------- | :--------- | :------ |
@@ -2350,7 +2396,7 @@ Adds a tab to the user editor.
 [user_admin.php][user_admin_tab-source].
 
 [user_admin_tab-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/user_admin.php#L1976>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/user_admin.php#L1894>
 
 | file           | introduced | retired     |
 | -------------- | :--------- | :---------- |
@@ -2366,7 +2412,7 @@ settings.
 [user_admin.php][user_admin_user_save-source].
 
 [user_admin_user_save-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/user_admin.php#L769>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/user_admin.php#L691>
 
 | file           | introduced | retired |
 | -------------- | :--------- | :------ |
@@ -2381,7 +2427,7 @@ the plugin has handled it.
 [user_group_admin.php][user_group_admin_action-source].
 
 [user_group_admin_action-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/user_group_admin.php#L192>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/user_group_admin.php#L194>
 
 | file                 | introduced | retired |
 | -------------------- | :--------- | :------ |
@@ -2395,7 +2441,7 @@ Receives the group ID while Cacti renders the editor, or zero for a new group.
 [user_group_admin.php][user_group_admin_edit-source].
 
 [user_group_admin_edit-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/user_group_admin.php#L1882>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/user_group_admin.php#L1741>
 
 | file                 | introduced | retired |
 | -------------------- | :--------- | :------ |
@@ -2410,7 +2456,7 @@ plugin has rendered the tab.
 [user_group_admin.php][user_group_admin_run_action-source].
 
 [user_group_admin_run_action-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/user_group_admin.php#L1954>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/user_group_admin.php#L1813>
 
 | file                 | introduced | retired |
 | -------------------- | :--------- | :------ |
@@ -2424,7 +2470,7 @@ Runs when Cacti saves a user group. Use it to save plugin-owned group settings.
 [user_group_admin.php][user_group_admin_save-source].
 
 [user_group_admin_save-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/user_group_admin.php#L626>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/user_group_admin.php#L512>
 
 | file                 | introduced | retired |
 | -------------------- | :--------- | :------ |
@@ -2438,7 +2484,7 @@ Receives the fields prepared for the group record. Return the fields to save.
 [user_group_admin.php][user_group_admin_setup_sql_save-source].
 
 [user_group_admin_setup_sql_save-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/user_group_admin.php#L565>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/user_group_admin.php#L451>
 
 | file                 | introduced | retired |
 | -------------------- | :--------- | :------ |
@@ -2452,7 +2498,7 @@ Adds a tab to the group editor.
 [user_group_admin.php][user_group_admin_tab-source].
 
 [user_group_admin_tab-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/user_group_admin.php#L1875>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/user_group_admin.php#L1734>
 
 | file                 | introduced | retired |
 | -------------------- | :--------- | :------ |
@@ -2466,7 +2512,7 @@ Receives the ID of the group being removed.
 [user_group_admin.php][user_group_remove-source].
 
 [user_group_remove-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/user_group_admin.php#L434>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/user_group_admin.php#L319>
 
 | file                 | introduced | retired |
 | -------------------- | :--------- | :------ |
@@ -2480,7 +2526,7 @@ Receives the ID of the user being removed.
 [lib/auth.php][user_remove-source].
 
 [user_remove-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/lib/auth.php#L647>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/lib/auth.php#L1052>
 
 | file           | introduced | retired |
 | -------------- | :--------- | :------ |
@@ -2496,7 +2542,7 @@ plugin handled it.
 [utilities.php][utilities_action-source].
 
 [utilities_action-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/utilities.php#L148>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/utilities.php#L153>
 
 | file          | introduced | retired |
 | ------------- | :--------- | :------ |
@@ -2511,7 +2557,7 @@ global `$utilities` array.
 [utilities.php][utilities_array-source].
 
 [utilities_array-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/utilities.php#L967>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/utilities.php#L972>
 
 | file          | introduced | retired |
 | ------------- | :--------- | :------ |
@@ -2525,7 +2571,7 @@ Adds entries to the System Utilities page.
 [utilities.php][utilities_list-source].
 
 [utilities_list-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/utilities.php#L999>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/utilities.php#L1004>
 
 | file          | introduced | retired |
 | ------------- | :--------- | :------ |
@@ -2539,7 +2585,7 @@ Adds a tab to System Utilities.
 [support.php][utilities_tab-source].
 
 [utilities_tab-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/support.php#L201>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/support.php#L205>
 
 | file          | introduced  | retired |
 | ------------- | :---------- | :------ |
@@ -2557,7 +2603,7 @@ Input Method** fields that take their value from the **Device**.
 [include/global_form.php][valid_host_fields-source].
 
 [valid_host_fields-source]:
-  <https://github.com/Cacti/cacti/blob/32e8be90738ed35136f55d6a0dba68906cf792e2/include/global_form.php#L42>
+  <https://github.com/Cacti/cacti/blob/33f03d0b3f1d6a39bb886503acc433311b7d3dca/include/global_form.php#L42>
 
 | file                    | introduced | retired |
 | ----------------------- | :--------- | :------ |

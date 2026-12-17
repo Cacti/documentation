@@ -1,17 +1,11 @@
 # HTML Manual Content and Publication
 
-The static manual uses the current Markdown chapters, images and examples.
-It replaces the old DocBook chapter content while retaining the 75 chapter
-filenames and 313 bookmarks inventoried from
-[the published HTML manual](https://files.cacti.net/docs/html/).
-
-The content follows the work already prepared for the documentation website:
-version selection, installation and upgrade guides, collector and graphing
-concepts, the manual index, and the code-checked FAQ. The updated website
-manuals page distinguishes released and development documentation. The static
-build uses that distinction and the documentation repository's
-chapters. It retains `resources/css/Cacti-Github.css` as the documentation
-stylesheet.
+The build renders the Markdown chapters, images, and examples in this
+repository as a static HTML manual. It keeps the 75 chapter filenames and 313
+bookmarks (303 chapter bookmarks and 10 homepage fragments) of the
+[published HTML manual](https://files.cacti.net/docs/html/), and it uses
+`resources/css/Cacti-Github.css` as the stylesheet. Each page states whether
+it documents released or development Cacti.
 
 ![Rendered graph chapter with populated example data][preview]
 

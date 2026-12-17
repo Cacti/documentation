@@ -31,3 +31,9 @@ services and narrowly defined ports.
   flag-day rewrite.
 - Public plugin APIs must depend on stable application contracts, not domain
   internals or legacy globals.
+
+## Implementation status
+
+On `develop`, only the `Cacti\Domain\Installation` namespace exists in
+`lib/Domain`. The other contexts have no namespace yet. `develop` requires
+PHP 8.3 or later, which is the floor for domain code.

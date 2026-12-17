@@ -20,6 +20,14 @@ holds a renewable lease for a run and executes one idempotent operation at a
 time. Web and CLI interfaces submit commands and render run views; they do not
 perform installation work directly.
 
+## Implementation status
+
+`develop` has the domain objects `InstallRun`, `InstallRunId`, and
+`InstallRunState` in `lib/Domain/Installation`. They are in-memory only: no
+table, lease, or checkpoint code exists. The implemented states are `ready`,
+`running`, `succeeded`, `failed`, and `cancelled`. There is no `validating`
+state. A `failed` run can move back to `ready` for a retry.
+
 ## Consequences
 
 - Refreshing a wizard page and querying status are side-effect free.

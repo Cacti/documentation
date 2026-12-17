@@ -35,7 +35,9 @@ load the assets.
 [Download the example plugin](resources/carddemo.zip) and extract it into
 your development installation’s `plugins/` directory, or create
 `plugins/carddemo/` and copy the four standalone dashboard files below.
-The sample uses fixed
+The download is a superset: it is version 1.1 and registers the
+`dashboard.php` and `charts.php` pages as one realm, and it adds a charts
+page and an Intropage panel. The sample uses fixed
 measurements so you can compare your result with the screenshots without
 configuring a poller.
 
@@ -74,7 +76,9 @@ function plugin_carddemo_install() {
 
 The page can return the whole grid or one card. Both paths call the same
 renderer, which keeps the card ID, controls, and markup consistent.
-Only the two IDs in the catalogue select content.
+`gfrv()` accepts only the two IDs in the catalog and the values `0` and
+`1` for the expanded state. For any other value, Cacti ends the request with
+an input error.
 
 ```php
 <?php
@@ -130,14 +134,13 @@ function carddemo_render($id, $title, $expanded) {
     <?php
 }
 
-if (isset($_GET['card'])) {
-    $id = $_GET['card'];
-    if (!is_string($id) || !isset($titles[$id])) {
-        http_response_code(404);
-        exit;
-    }
+if (isrv('card')) {
+    $id = gfrv('card', FILTER_VALIDATE_REGEXP,
+        ['options' => ['regexp' => '/^(load|devices)$/']]);
+    $expanded = gfrv('expanded', FILTER_VALIDATE_REGEXP,
+        ['options' => ['regexp' => '/^[01]$/', 'default' => '0']]) === '1';
 
-    carddemo_render($id, $titles[$id], ($_GET['expanded'] ?? '') === '1');
+    carddemo_render($id, $titles[$id], $expanded);
     exit;
 }
 
@@ -349,11 +352,11 @@ labels, including translated labels, and print the returned HTML once.
 The helpers escape their labels. Give each measurement a unit or a
 denominator that the reader can interpret.
 
-| Helper and arguments, in order | What the reader sees |
+| Helper and arguments, in order (see the [chart reference](Card-API-Charts.md) for every option) | What the reader sees |
 | --- | --- |
-| `card_gauge($percent, $center_label, $sub_label = '', $severity = 'none')` | A semicircle filled from 0 to 100 with a central value and optional caption. |
+| `card_gauge($percent, $center_label, $sub_label = '', $severity = 'none', $ticks = [])` | A semicircle filled from 0 to 100 with a central value and optional caption. |
 | `card_bar($percent, $label = '', $severity = 'none')` | A horizontal percentage bar and optional label beneath it. |
-| `card_stat($value, $label)` | A large formatted value with a caption. Format its units before passing it. |
+| `card_stat($value, $label, $delta = null, $higher_is_better = true)` | A large formatted value with a caption. Format its units before passing it. Pass `$delta`, a change in percent, to show a trend. |
 | `card_stackbar($segments, $legend = false)` | One bar with a segment for each array entry. Each entry has `percent`, `severity`, and an optional `label`. Set the second argument to true to show labeled legend chips. |
 | `card_bullet($min, $avg, $max, $label, $summary = '', $severity = 'none', $scale_min = 0.0, $scale_max = 100.0)` | A colored band from minimum to maximum, an average marker, and the two scale endpoints. All five numbers use the same measurement unit. |
 
@@ -448,7 +451,7 @@ account and dashboard ID. For server storage, use Cacti's authenticated
 request and CSRF handling for writes. Allow only authorized card IDs,
 discard duplicates, and validate heights against each card's limits.
 
-On the next visit, intersect the saved order with the current catalogue.
+On the next visit, intersect the saved order with the current catalog.
 Decide where newly available cards belong. Render cards in that order and
 apply the saved `data-expanded`, `data-height`, and size class **before**
 calling `init`. Pass the same adapter to `serialize` if you customized

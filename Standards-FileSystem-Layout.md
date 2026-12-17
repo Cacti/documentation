@@ -23,8 +23,11 @@ keep scheduling separate from individual data collection scripts.
 - `lib/` contains shared functions and application classes. Existing `api_*`
   files provide management operations; `html_*` files provide rendering and
   form helpers. Keep reusable operations independent of request superglobals.
-- `lib/Auth/` and `lib/Console/` contain namespaced classes mapped by Composer
-  on the development branch. Check `composer.json` before adding a namespace.
+- Namespaced classes live in subdirectories of `lib/`. On the development
+  branch, Composer maps `lib/Auth/`, `lib/Clock/`, `lib/Console/`,
+  `lib/HtmlSanitizer/`, `lib/Logging/`, and `lib/RateLimiter/`. Other
+  namespaced directories, such as `lib/Domain/` and `lib/Plugin/`, are not in
+  the Composer autoload map. Check `composer.json` before adding a namespace.
 - `include/vendor/` is the Composer installation directory. Declare PHP
   dependencies in `composer.json` and commit the lockfile; do not commit
   installed package trees or edit generated autoload files.
