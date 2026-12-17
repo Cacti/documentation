@@ -44,10 +44,10 @@ find the cause when the map is blank. It describes plugin version 3.0.
    the next step describes.
 
 2. Make sure the poller user can write to `plugins/gpsmap/XML`. The directory
-   name is uppercase, which matters on case-sensitive file systems. Under
-   SELinux, the directory also needs a context that both the web server and the
-   poller can write. If the poller runs as a different account than the web
-   server, give that account write access to this directory only.
+   name is uppercase, which matters on case-sensitive file systems. Only the
+   poller writes there; the web server only reads the files. Under SELinux,
+   the directory needs a context that lets the poller user write and the web
+   server read. Give write access to this directory only.
 3. **Do not let the web server serve `plugins/gpsmap/XML` directly.** The files
    list the name, address, and status of every mapped device. The plugin serves
    them itself after it checks the viewer's permissions. Apache uses the shipped

@@ -139,7 +139,7 @@ the sections below.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| **Sanitize remote directory** | unset | **Deletes files in the remote directory that the export does not contain.** Applies to FTP, FTPS, and RSYNC. For RSYNC it adds `--delete-delay --prune-empty-dirs` to the command. Point it only at a directory that holds nothing else. |
+| **Sanitize remote directory** | unset | **Deletes files in the remote directory.** With FTP and FTPS, the export deletes everything in the directory before it uploads. With RSYNC, it adds `--delete-delay --prune-empty-dirs` and deletes files that the export does not contain. Point it only at a directory that holds nothing else. |
 | **Remote Host** | none | Host that receives the export. The plugin refuses a **Remote Host**, **User**, **Export Directory**, or **Local Scratch Directory** that starts with `-` or contains control characters. |
 | **Remote Port** | none | Port for a non-standard setup. Empty uses the default. |
 | **Use passive mode** | unset | Connect to the FTP server in passive mode. |
