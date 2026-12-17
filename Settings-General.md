@@ -23,9 +23,6 @@ Each of these settings will be documented below.
 
 ## Log Settings
 
-These settings are on the **Logging** tab of **Console > Configuration >
-Settings**.
-
 Cacti has the ability to log at various levels for various files.  It has the
 ability
 to log to both the standard cacti.log file, as well as sending some

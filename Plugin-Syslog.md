@@ -158,9 +158,8 @@ changing SQL modes for every application on the server.
 
 ## Requirements
 
-This page follows the plugin's `develop` branch, which is unreleased and can
-change. That branch declares version 5.0 and Cacti compatibility 1.2.23 in its
-`INFO` file. Use the README and release notes of the release you install.
+The current release is 5.1. Also read the README and release notes of the
+release you install.
 
 - Cacti 1.2.23 or later, as declared in `INFO`, and PHP 8.0 or later as stated
   in the plugin README. Cacti's own PHP and database requirements also apply.
