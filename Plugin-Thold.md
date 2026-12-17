@@ -1,167 +1,275 @@
 # Thold
 
 The Thresholds plugin (`thold`) is a fault management system driven by the
-data in Cacti graphs. It checks data sources against thresholds after each
-poll, raises alerts and warnings, and sends notifications by email, syslog, and
-SNMP trap or inform. It can also notify people when a device changes status.
-Administrators and operations staff who want to be told when a measured value
-or a device goes out of range need it.
+data in Cacti graphs. After each poll it checks data sources against
+thresholds, raises alerts and warnings, and sends notifications by email,
+syslog, and SNMP trap or inform. It can also notify people when a device
+changes status. Use this page if you administer Cacti and want to be told
+when a measured value or a device goes out of range.
 
-This page follows the plugin's `develop` branch, which is unreleased and can
-change. That branch declares version 1.8.3 and Cacti compatibility 1.2.29 in
-its `INFO` file.
+This page describes plugin version 2.1, the latest release.
 
 ## Requirements
 
-- Plugin version 1.8.3 and Cacti 1.2.29 or later, as declared in `INFO`.
-- The `INFO` file lists no required plugins. Other plugins can use Thold, for
-  example the Maintenance Scheduler shows a **Thold Devices** tab when Thold
-  is enabled.
+- Cacti 1.2.29 or later and PHP 8.1 or later. On PHP 8.0 the plugin refuses to
+  install or enable and logs why. On PHP 7.4, which Cacti 1.2.29 through
+  1.2.31 still accept, the plugin cannot load and Cacti pages fail, so
+  upgrade PHP before you upgrade Thold.
+- No other plugins.
 - Working email in Cacti, configured under **Console > Configuration >
-  Settings > Mail/Reporting/DNS**, if you want email notifications.
-- The PHP binary configured in Cacti (the `path_php_binary` setting). The
-  poller uses it to start `poller_thold.php` and `thold_notify.php` in the
-  background, and the Threshold Daemon uses it to start its child processes.
-- The Cacti SNMP Agent support, if you want SNMP notifications. The setting
-  states that this feature requires it.
-- systemd, only if you want to run the optional Threshold Daemon as a service.
-  The plugin ships a unit file.
-- On Cacti older than 1.2.31, the README says to add a small snippet to
-  `applySkin()` in `include/layout.js` so the **Cancel** buttons on forms
-  work. See the README for the exact code.
+  Settings > Mail/Reporting/DNS**, for email notifications.
+- The PHP binary set in Cacti. The poller uses it to start `poller_thold.php`
+  and `thold_notify.php` in the background, and the Threshold Daemon uses it
+  to start its child processes.
+- The Cacti SNMP Agent plugin, for SNMP notifications.
+- systemd, only if you run the optional Threshold Daemon as a service. The
+  plugin ships a unit file.
 
-## Installation
+<a id="installation"></a>
+## Install and enable
 
-Install the plugin in `plugins/thold`, using the directory name `thold` rather
-than `plugin_thold`. Then follow the generic steps in
-[Plugin Management](Plugins.md) to install and enable it.
+Install the plugin in `plugins/thold`. The directory name must be `thold`, not
+`plugin_thold`. Then follow [Plugin Management](Plugins.md) to install and
+enable it.
 
-After installing:
+After you enable it:
 
-1. Check that email works in Cacti with the test option under **Console >
-   Configuration > Settings > Mail/Reporting/DNS**.
+1. Send a test email under **Console > Configuration > Settings >
+   Mail/Reporting/DNS** to confirm that Cacti can send mail.
 2. Open **Console > Configuration > Settings** and review the
-   **Alerting/Thold** tab, which controls the global defaults.
-3. Grant the thold realms to users, as described below.
-
-If you use the Threshold Daemon, restart the `thold_daemon` service after
-upgrading the plugin so the long-running process loads the new code. On
-upgrade the plugin also prunes its own development-only files, such as the
-`tests/` directory.
+   **Alerting/Thold** tab, which holds the global defaults.
+3. Grant the realms below to your users.
 
 ## Permissions
 
-| Realm | Pages |
+| Realm | Allows |
 | --- | --- |
-| **Configure Thresholds** | `thold.php` |
-| **Configure Threshold Templates** | `thold_templates.php` |
-| **Manage Notification** | `notify_lists.php`, `notify_queue.php` |
-| **View Thresholds** | `thold_graph.php`, `graph_thold.php`, `thold_view_failures.php`, `thold_view_normal.php`, `thold_view_recover.php`, `thold_view_recent.php`, `thold_view_host.php` |
+| **Configure Thresholds** | Create, edit, and delete thresholds on **Console > Management > Thresholds** (`thold.php`), and use the bulk threshold actions. |
+| **Configure Threshold Templates** | Create, edit, import, and export threshold templates on **Console > Templates > Threshold** (`thold_templates.php`). |
+| **Manage Notification Lists** | Edit notification lists and the notification queue (`notify_lists.php`, `notify_queue.php`). |
+| **View Thresholds** | See the **Thold** tab with the **Dashboard**, **Thresholds**, **Log**, and **Device Status** pages (`thold_graph.php`). |
 
-When Cacti supports role augmentation, the plugin adds **View Thresholds** to
+When Cacti provides role augmentation, the plugin adds **View Thresholds** to
 the **Normal User** role, **Configure Threshold Templates** to the **Template
-Editor** role, and the threshold and notification pages to the **General
+Editor** role, and the threshold and notification list pages to the **General
 Administration** role.
+
+Users see only the devices, thresholds, and graphs they may view under Cacti's
+permissions. A user can save High, Low, and Normal trigger commands, which run
+programs on the Cacti server, only when **Enable Command Execution** is on and
+the user also holds the **Settings** realm. Other users keep the stored
+commands and do not see the command fields.
+
+`cli/apply_realms.php` grants **View Thresholds** to every Cacti user at once.
+Run it only if you want that.
+
+## First use
+
+1. Create a notification list. Open **Console > Management > Notification
+   Lists** and select **Add**. On the **General** tab, enter a **Name**, enter
+   **To Email Addresses**, leave **Enabled** checked, and select **Create**.
+   The list appears in **Notification Lists**.
+2. Open **Console > Management > Thresholds** and select **Add**. Under
+   **Threshold Creation Criteria**, set **Create Type** to **Non Templated**.
+   Select the **Device**, the graph, and the data source in turn, then select
+   **Create**. The threshold edit page opens.
+3. In the threshold, choose your list in **Alert Notification List**. Set the
+   **High Threshold** and **Low Threshold** under **Alert - High / Low
+   Settings**, and select **Save**.
+4. Open the **Thold** tab, then **Thresholds**. The threshold is listed with a
+   status color. Selecting a threshold name opens it for editing.
+5. To test it, set a limit that the current value already breaches. After the
+   value has stayed in breach for the **Breach Duration**, the status turns to
+   **Alert** and the list receives an email. Restore the limit afterward. The
+   **Log** page shows the alert and the restoral.
+
+<a id="using-thold"></a>
+<a id="threshold-types-and-data-manipulation"></a>
+<a id="create-a-notification-list"></a>
+<a id="notification-queue"></a>
+## Daily tasks
+
+### Watch the Thold tab
+
+The **Thold** tab opens on the **Dashboard**, a set of cards for threshold
+health, breaches, alerts, device status, run statistics, and the notification
+queue. Filter the cards by site and timespan, and reorder, remove, expand, or
+refresh them. The layout is saved for each user. The **Run Statistics** card
+needs **Configure Thresholds**, and the **Notification Queue** card needs
+**Manage Notification Lists**. With the Intropage plugin, every card also
+appears as an Intropage panel. The **Thresholds**, **Log**, and **Device
+Status** pages list thresholds, the threshold log, and device state.
+
+### Manage thresholds
+
+**Console > Management > Thresholds** opens **Threshold Management**. The
+filters are **Search**, **Site**, **Device**, **Template**, **Data Template**,
+**Status**, and **Thresholds**. The color legend covers Alert, Baseline Alert,
+Warning, Notice, Ok, Acknowledgment, and Disabled. Select thresholds and use
+an action: **Acknowledge**, **Suspend Notifications**, **Resume
+Notifications**, **Delete**, **Enable**, **Disable**, **Reapply Suggested
+Names**, or **Propagate Template**.
+
+![Six synthetic thresholds in the list](images/plugin-thold-thresholds.png)
+
+Each threshold has a **Threshold Type**:
+
+- **High / Low** alerts when the value is above the high value or below the
+  low value for the **Breach Duration**.
+- **Time Based** alerts when the value breaches the high or low value
+  **Breach Count** times within the **Breach Window**.
+- **Baseline Deviation** compares the value with a floating window of past
+  data and alerts when the change goes up or down by more than the
+  **Deviation UP** or **Deviation DOWN** value.
+
+High / Low and Time Based thresholds have a warning section and an alert
+section. **Re-Alert Cycle** sets how often to notify again while the
+threshold has not cleared. **Data Type** chooses how the value is calculated:
+**Exact Value**, **CDEF**, **Percentage** (with a **Percent Data Source** as
+the denominator), **RPN Expression**, or **Upper + Lower bytes**. An RPN
+expression can use other data sources of the same graph and follows RRDtool
+RPN logic.
+
+### Create thresholds from templates
+
+Create a threshold template on **Console > Templates > Threshold** for a data
+template, then apply it in one of these ways:
+
+1. Add the template to a device template, or to one device under
+   **Associated Threshold Templates**. Thresholds are created for each device
+   made from that device template when **Auto Create Thresholds** is on or
+   when automation runs.
+2. On **Console > Management > Graphs**, select graphs, choose the action
+   **Create Threshold from Template**, choose a template, and continue. The
+   same action exists for data sources.
+3. Run `cli/thresholds.php`, described under
+   [Command-line scripts](#command-line-scripts).
+
+To move templates between systems, use **Export** on the template list and
+the **Import** button on the same page, or `cli/import.php`.
+
+### Manage notification lists
+
+A notification list is a named group of recipients.
+
+1. Open **Console > Management > Notification Lists** and select **Add**.
+2. On the **General** tab, enter a **Name** and **Description**, leave
+   **Enabled** checked, and enter **To Email Addresses** and optionally
+   **BCC Email Addresses**. Select **Create**.
+3. Use the **Devices**, **Thresholds**, and **Templates** tabs and the
+   **Associate** action to link items to the list.
+
+You can duplicate or delete lists from the list page. Choose a list in the
+**Alert Notification List** and **Warning Notification List** fields of a
+threshold or template. For device up and down events, set **Threshold Up/Down
+Email Notification**, **Notification List**, and **Host Failure Count** under
+**Device Up/Down Notification Settings** on the device page.
+
+### Acknowledge a breached threshold
+
+On the **Thresholds** page, each breached threshold has icons to acknowledge
+it, to suspend notifications until it clears, and to resume notifications.
+The same actions exist in bulk on **Threshold Management**.
+
+### Review the notification queue
+
+When **Enable Notification Queue** is on, **Console > Management >
+Notification Queue** shows **Event Notifications**, with the columns
+**Attempts** and **Next Attempt**. Filter by **Topic** and **Processed**. The
+**Suspend** and **Resume** buttons pause and restart sending, and the page
+title shows who suspended it and how long ago.
+
+A failed email is tried up to five times, waiting 1, 2, 4, and 8 minutes
+between attempts. After the fifth failure the entry stays as an error and is
+not retried.
+
+> **Warning:** **Purge** removes every pending notification from the queue.
 
 ## Settings
 
 Settings are on **Console > Configuration > Settings** under the
-**Alerting/Thold** tab. Some defaults are presets used when you create new
-thresholds or templates. The setting descriptions in the interface give the
-details. The tables below cover each section.
+**Alerting/Thold** tab. Some defaults are presets that fill new thresholds and
+templates. The setting descriptions in the interface give more detail.
 
 ### General
 
-| Setting | Default | Purpose |
+| Setting | Default | Effect |
 | --- | --- | --- |
-| **Disable All Thresholds** | Off | Disables alerting on all thresholds, for example during network maintenance. |
-| **Auto Create Thresholds** | Off | Creates all thresholds that belong to the device template when a device is created or saved, or when automation runs. |
+| **Disable All Thresholds** | Off | Stops alerting on all thresholds, for example during network maintenance. |
+| **Auto Create Thresholds** | Off | Creates all thresholds of the device template when a device is created or saved, or when automation runs. |
 | **Consider Unknown Data as Zero** | Off | Treats unknown data (`U`) as zero in threshold checks. |
-| **Default Management Status** | Any | The default status filter on the threshold management page. |
+| **Default Management Status** | Any | Status filter that **Threshold Management** opens with. |
+| **Recent Time** | 30 Minutes | How long a restored threshold stays marked **Recovered**. Choices run from 10 Minutes to 8 Hours. |
 | **Empty ifHighSpeed Default** | 10000 | Value used for expression thresholds when `ifHighSpeed` and `ifSpeed` are both zero. |
 
 ### Notification Preferences
 
-| Setting | Default | Purpose |
+| Setting | Default | Effect |
 | --- | --- | --- |
-| **Disable Legacy Notifications** | Off | Disables specific email alerts that are not tied to a notification list. |
+| **Disable Legacy Notifications** | Off | Disables email alerts that are not tied to a notification list. |
 | **Threshold Notification Templated** | Off | A new threshold template owns its notification settings by default. |
-| **Enable Command Execution** | Off | Allows commands to run on threshold breach and restoral events. |
-| **Enable Per Thold Notification** | Off | Allows custom email bodies on thresholds. |
-| **Enable Notification Queue** | Off | Sends notifications out of band, by the notification daemon or the notification poller, instead of inline. |
-| **Enable Sending Alert Emails to Warning Notification Lists** | Off | Warning list recipients also receive alert emails. |
+| **Enable Command Execution** | Off | Allows commands to run on threshold breach and restoral. |
+| **Enable Per Thold Notification** | Off | Allows custom email bodies on individual thresholds. |
+| **Enable Notification Queue** | Off | Sends notifications out of band instead of inline. |
+| **Enable Sending Alert Emails to Warning Notification Lists** | Off | Recipients of the warning list also receive alert emails. |
 
 ### Threshold Daemon
 
-| Setting | Default | Purpose |
+| Setting | Default | Effect |
 | --- | --- | --- |
-| **Enable Threshold Daemon** | Off | Uses a dedicated daemon to check thresholds, to improve performance or to move monitoring to another server. |
-| **Force Threshold Daemon Debug** | Off | Turns on daemon debug output for systemd or command-line runs. |
-| **Daemon Down Notification Frequency** | 7200 | How often to send an email when the daemon is found to be down. |
-| **Daemon Threads** | Cacti **concurrent_processes** setting | The number of threads the daemon uses. |
+| **Enable Threshold Daemon** | Off | Checks thresholds in a dedicated daemon, to improve performance or to move monitoring to another server. |
+| **Force Threshold Daemon Debug** | Off | Turns on daemon debug output for systemd or command-line runs, from the next loop. |
+| **Daemon Down Notification Frequency** | Every 2 Hours | How often to email when the daemon is down. Choices run from Disabled to Every 2 Hours. |
+| **Daemon Threads** | The Cacti **concurrent_processes** value | Number of threads the daemon uses, 1 to 10. |
 
 ### Logging
 
-| Setting | Default | Purpose |
-| --- | --- | --- |
-| **Log Threshold Breaches** | Off | Writes every threshold failure to the Cacti log. |
-| **Show Data Source in Log** | Off | Adds the data source name to the log if it is not present. |
-| **Log Threshold Changes** | Off | Writes threshold changes to the Cacti log. |
-| **Debug Log** | Off | Writes thold debug messages. |
-| **Alert Log Retention** | 1 Month (31 days) | How long threshold log entries are kept. |
-| **Log action Consider Unknown Data as Zero** | Off | Logs when unknown data is treated as zero. |
+**Log Threshold Breaches**, **Show Data Source in Log**, **Log Threshold
+Changes**, **Debug Log**, and **Log action Consider Unknown Data as Zero** are
+off by default and add detail to the Cacti log. **Alert Log Retention**
+(default 1 Month) sets how long threshold log entries are kept: 1, 2, 3, 4, or
+6 months, 1 year, or Indefinitely.
 
 ### Syslog Settings
 
 **Syslog Enabled**, **Default Priority/Level**, and **Default Facility** are
-presets for new thresholds. The settings on each threshold decide the actual
-syslog behavior.
+presets for new thresholds.
 
 ### Alert Presets and Baseline Presets
 
-| Setting | Default | Purpose |
+| Setting | Default | Effect |
 | --- | --- | --- |
 | **Weekend exemptions** | Off | Thold does not run on weekends. |
 | **Default Trigger Count** | 1 | Consecutive breaches needed to raise an alert. |
-| **Re-Alerting** | 12 | Repeat the alert after this many poller cycles. |
+| **Re-Alerting** | 12 | Repeats the alert after this many poller cycles. |
 | **Baseline Time Range Default** | 86400 | Default time range for baseline thresholds. |
 | **Baseline Trigger Count** | 2 | Consecutive breaches of the baseline needed to raise an alert. |
 | **Baseline Deviation Percentage** | 20 | Default deviation for baseline thresholds. |
 
 ### SNMP Notification Options
 
-| Setting | Default | Purpose |
+| Setting | Default | Effect |
 | --- | --- | --- |
-| **SNMP Notifications** | 0 | Sends status messages (informs or traps) to SNMP receivers. |
+| **SNMP Notifications** | Off | Sends threshold status messages (informs or traps) to SNMP receivers. Needs the Cacti SNMP Agent plugin. |
 | **Disable Warning Notifications** | Off | Sends no notification for warning breaches. |
 | **Disable Restoration Notifications** | Off | Sends no notification when a threshold returns to normal. |
 
 ### Emailing Options
 
-| Setting | Default | Purpose |
-| --- | --- | --- |
-| **Send Emails with Urgent Priority** | Off | Marks emails as urgent. |
-| **Send Alerts as Text** | Off | Sends plain text alerts with no graph. The default is HTML with the graph embedded. |
-| **Send Email separately for each address** | Off | Sends one email per address. |
-| **From Email Address** | Cacti **settings_from_email** value | The address threshold emails come from. |
-| **From Name** | Cacti **settings_from_name** value | The sender name. |
+**Send Emails with Urgent Priority**, **Send Alerts as Text**, and **Send
+Email separately for each address** are off by default. Without **Send Alerts
+as Text**, alerts are HTML with the graph embedded. **From Email Address** and
+**From Name** default to the Cacti mail settings.
 
 ### Device Notification Options
 
-These settings control Cacti device up and down notifications.
-
-| Setting | Default | Purpose |
-| --- | --- | --- |
-| **Enable Notifications** | On | Enables dead and recovering device notifications. |
-| **Single Email Notification** | On | Sends one email per processing cycle for all down devices. Notification lists and the queue only. |
-| **Single Email Notification Subject** | Thold Device Notification: Up/Down Devices Found | Subject for those combined emails. |
-| **Notification Delay** | -1 | Pause large bursts of down notifications to see whether the problem is transient. Two settings share this label: the number of down devices that triggers the pause, and how long to wait. |
-| **Global Notification Email** | None | Recipient of dead device notifications when the global notification list is selected. |
-
-**Down Subject**, **Down Message**, **Recovering Subject**, and **Recovering
-Message** set the device email text and support replacement tags such as
-`<HOSTNAME>` and `<DESCRIPTION>`. **Status Change Command** runs a command,
-with no arguments, when a device changes state.
+**Enable Notifications** (on) turns on dead and recovering device
+notifications. **Single Email Notification** (on) sends one email per cycle
+for all down devices. **Global Notification Email** is the recipient when a
+device uses the global list. **Down Subject**, **Down Message**, **Recovering
+Subject**, and **Recovering Message** set the email text and support tags such
+as `<HOSTNAME>` and `<DESCRIPTION>`. **Status Change Command** runs a program
+without arguments when a device changes state.
 
 ### Alert/Warning Message Defaults
 
@@ -170,205 +278,126 @@ Restoral Message** hold the text at the top of each notification. Each allows
 up to 1024 characters and may contain HTML, which is removed from text-only
 emails.
 
-## Using Thold
+## Background processing
 
-The plugin adds a **Thold** tab at the top of the interface for users with the
-**View Thresholds** realm. Its page has three sub-tabs: **Thresholds**,
-**Log**, and **Device Status**. It also adds these console pages:
+After each polling cycle, the poller starts `poller_thold.php` in the
+background. If the previous run is still active, the new one logs `Thold
+poller N skipped a launch` and exits. One run checks all thresholds, updates
+device status, sends device up and down notifications, deletes threshold log
+entries older than **Alert Log Retention**, and writes a `THOLD STATS` line to
+the Cacti log. When **Enable Notification Queue** is on, each run also sends
+queued notifications.
 
-- **Console > Management > Thresholds**: **Threshold Management**, where you
-  create and edit thresholds.
-- **Console > Templates > Threshold**: **Threshold Templates**, which hold
-  the settings used to create thresholds. This page also imports templates.
-- **Console > Management > Notification Lists**: groups of email recipients.
-- **Console > Management > Notification Queue**: **Event Notifications**
-  waiting to be sent.
+When **Enable Threshold Daemon** is on, `thold_daemon.php` runs the checks
+instead. The poller script then only checks that the daemon is alive, and it
+emails administrators if the daemon stopped, at the interval in **Daemon Down
+Notification Frequency**.
 
-The following example uses synthetic data. It shows **Threshold Management**
-with six thresholds on two test devices, the status filters, and the color
-legend for Alert, Baseline Alert, Warning, Notice, Ok, Acknowledgment, and
-Disabled.
+To run the daemon as a systemd service:
 
-![Six synthetic thresholds in the list](images/plugin-thold-thresholds.png)
+1. Copy `plugins/thold/service/systemd/thold_daemon.service` to
+   `/etc/systemd/system`.
+2. Edit the copy. Replace `<CACTIDIR>` with your Cacti base path. Change
+   `mariadb.service` to `mysql.service` if you use MySQL. Change `User=apache`
+   to the user that runs your poller, for example `www-data` on Debian and
+   Ubuntu.
+3. Load and start the service:
 
-The filters are **Search**, **Site**, **Device**, **Template**, **Data
-Template**, **Status**, and **Thresholds**. Select thresholds and use the
-actions **Acknowledge**, **Suspend Notifications**, **Resume Notifications**,
-**Delete**, **Enable**, **Disable**, **Reapply Suggested Names**, and
-**Propagate Template**.
+   ```console
+   systemctl daemon-reload
+   systemctl enable --now thold_daemon
+   ```
 
-### Threshold types and data manipulation
+4. Check `systemctl status thold_daemon`, then check **Enable Threshold
+   Daemon** on the **Alerting/Thold** tab.
 
-Each threshold has a **Threshold Type**:
+If you enable the daemon in Cacti but do not run the service, nothing checks
+thresholds.
 
-- **High / Low** alerts when the value is above the high value or below the
-  low value for the **Breach Duration**.
-- **Time Based** alerts when the value breaches the high or low value a set
-  number of times (**Breach Count**) within the **Breach Window**.
-- **Baseline Deviation** compares the value with a floating window of past
-  data and alerts when the change goes up or down by more than the configured
-  deviation.
+For counter, derive, and absolute data sources, a gap of more than two
+sampling intervals leaves the threshold state unchanged and starts a new
+baseline.
 
-High / Low and Time Based thresholds have both warning and alert sections.
-**Re-Alert Cycle** sets how often to notify again if the threshold has not
-cleared.
+<a id="command-line-tools"></a>
+## Command-line scripts
 
-**Data Type** chooses how the value is calculated: **Exact Value**, **CDEF**,
-**Percentage** (with a **Percent Data Source** as the denominator),
-**RPN Expression**, or **Upper + Lower bytes**. Expression thresholds can use
-other data sources in the same graph and follow RRDtool RPN logic.
+Run these from the Cacti directory as the user that runs the poller. They need
+a working Cacti installation. Write each value after an equals sign, as in
+`--host-ids='3 4'`.
 
-### Create thresholds from templates
+`cli/thresholds.php` creates thresholds from threshold templates:
 
-Create a threshold template for a graph template, then apply it in one of
-these ways.
+| Option | Meaning |
+| --- | --- |
+| `--auto-create=N` | Create all thresholds from the templates of the device template of device `N`, then stop. |
+| `--host-ids='N1 N2 ...'` | Device IDs to create thresholds for. |
+| `--graph-template=N` | Graph template ID to create thresholds for. |
+| `--thold-template=N` | Threshold template ID to use. |
+| `--graph-ids='N1 N2 ...'` | Graph IDs to create thresholds for. |
 
-1. Add the template to a device template. Thresholds are created for each
-   device made from that device template, when **Auto Create Thresholds** is
-   enabled or automation runs.
-2. On **Console > Management > Graphs**, select graphs, choose **Create
-   Threshold from Template**, choose a template, and continue. The same action
-   exists for data sources.
-3. Use `cli_thresholds.php` from the command line.
+Without `--auto-create`, give at least one of the device, graph template,
+threshold template, or graph options. For example, to create thresholds from
+threshold template 5 for devices 3 and 4:
 
-One data source can have several thresholds, for example a baseline check and
-a high and low check on the same value.
-
-### Create a notification list
-
-1. Open **Console > Management > Notification Lists** and click the plus icon.
-2. On the **General** tab, enter a **Name** and **Description** and leave
-   **Enabled** set. Enter **To Email Addresses** and optionally **BCC Email
-   Addresses**.
-3. Save, then use the **Devices**, **Thresholds**, and **Templates** tabs to
-   associate items with the list using the **Associate** action.
-
-Lists can be duplicated or deleted from the list page. Choose a list in the
-**Alert Notification List** and **Warning Notification List** fields of a
-threshold or template.
-
-### Acknowledge a breached threshold
-
-On the **Thresholds** sub-tab, each breached threshold has icons to
-acknowledge it, to suspend notifications until it clears, and to resume
-notifications. The same acknowledge and suspend actions are available in
-bulk on **Threshold Management**.
-
-### Notification queue
-
-When **Enable Notification Queue** is on, the **Event Notifications** page
-lists queued notifications with their **Attempts** and **Next Attempt**
-columns. Use the **Suspend** and **Resume** buttons to pause and restart
-sending. The page title shows who suspended notifications and how long ago.
-Failed emails are retried up to five times with a delay that grows from one
-minute to eight minutes. After the fifth failed attempt the entry stops
-retrying.
-
-## Background Processing
-
-After each polling cycle the `poller_bottom` hook starts `poller_thold.php` in
-the background. It registers itself as a process, so a second copy does not
-run at the same time. When the Threshold Daemon is not enabled, one run:
-
-- checks all thresholds,
-- updates device status and sends device up and down notifications,
-- deletes threshold log entries older than **Alert Log Retention**,
-- prunes old data,
-- writes a `THOLD STATS` line to the Cacti log with the run time, number of
-  thresholds, and device counts.
-
-When **Enable Notification Queue** is on and the notification daemon is not
-set, each run also starts `thold_notify.php` to send queued notifications.
-
-When **Enable Threshold Daemon** is on, the checks run in `thold_daemon.php`
-instead. The poller script then only checks that the daemon is alive and
-emails administrators if it has not started or has stopped, at the interval
-set by **Daemon Down Notification Frequency**.
-
-To install the daemon on a systemd system, copy the unit file from
-`plugins/thold/service/systemd/thold_daemon.service` to
-`/etc/systemd/system`, replace the `<CACTIDIR>` placeholder with your Cacti
-base path, change `mariadb.service` to `mysql.service` if needed, then run:
-
-```console
-systemctl daemon-reload
-systemctl enable --now thold_daemon
+```sh
+php plugins/thold/cli/thresholds.php --host-ids='3 4' --thold-template=5
 ```
 
-If you enable the daemon but do not run it, thresholds are not checked.
+`cli/import.php --filename=FILE` imports a threshold template that you
+exported from the plugin. `cli/upgrade.php` forces the database upgrade.
+`cli/upgrade_legacy.php [--dry-run]` upgrades an install older than 1.5, as
+described in the upgrade notes. `cli/apply_realms.php` grants **View
+Thresholds** to every user.
 
-Rate calculations for counter, derive, and absolute data sources handle gaps.
-When the gap between samples is more than two effective sampling intervals, the
-rate is treated as unknown and the next sample starts a new baseline. An
-unknown rate leaves the threshold state unchanged and writes a warning.
+## Uninstall
 
-The `plugin_thold_log` table grows with each event and is purged by
-**Alert Log Retention**.
+Uninstalling removes the SNMP agent cache entries, the Intropage panels, and
+every row of the Cacti settings table whose name contains `thold`. The global
+defaults are lost. The thresholds, templates, notification lists, and logs stay
+in the database. Back up the settings before you uninstall.
 
-## Command-Line Tools
+## Upgrade notes
 
-Run these from the Cacti directory as the poller user.
+- Restart the `thold_daemon` service after you upgrade the plugin so the
+  long-running process loads the new code. The upgrade also removes bundled
+  development files, such as the `tests/` directory, from the plugin
+  directory.
+- The plugin upgrades itself automatically from version 1.5 or later. An
+  older install is left untouched, and Thold writes an error to the Cacti log
+  until you run the legacy upgrade from the Cacti directory:
 
-`cli_thresholds.php` creates thresholds from templates:
+  ```sh
+  php plugins/thold/cli/upgrade_legacy.php --dry-run
+  php plugins/thold/cli/upgrade_legacy.php
+  ```
 
-```console
-usage: cli_thresholds.php --auto-create=N | [--host-ids='N1 N2 ...'] [--graph-template=N] [--thold-template=N] [--graph-ids='N1 N2 ...']
-
---auto-create=N         - Auto Create all Thresholds for this Device id using Templates associated
-                          the Devices Device Template.
---host-ids='N1 N2 ...'  - The Devices ID to create Thresholds for
---graph-template=N      - The Graph Template to create Thresholds for
---thold-template=N      - The Threshold Template to use for creating Thresholds
---graph-ids='N1 N2 ...' - The Threshold Template to use for creating Thresholds
-```
-
-With the second method you must give at least one of the device, graph
-template, threshold template, or graph options.
-
-`cli_import.php` imports a threshold template exported from the plugin:
-
-```console
-usage: cli_import.php --filename=N
-
---filename=N  - A valid threshold template exported using the thold plugin.
-```
-
-The background scripts also accept options, for testing and service use:
-
-```console
-usage: poller_thold.php [--debug] [--force]
-usage: thold_daemon.php [ --foreground | -f ] [ --debug ]
-usage: thold_notify.php [--thread=N] [--debug]
-```
-
-The `--thread=N` option of `thold_notify.php` is accepted for compatibility
-but ignored.
+  Installs older than 1.0 are not supported. Uninstall Thold and install the
+  current release. Uninstalling does not remove thresholds or templates; it
+  removes only the settings. See [Uninstall](#uninstall).
+- Version 2.0 moved the command-line scripts. `cli_thresholds.php` is now
+  `cli/thresholds.php`, `cli_import.php` is `cli/import.php`, and the scripts
+  in `extras/` are in `cli/`. The upgrade deletes the old files, so update any
+  cron entry or script that calls them.
 
 ## Troubleshooting
 
-- If thresholds appear not to work after you enable **Enable Threshold
-  Daemon**, install and start the `thold_daemon` service. Without it nothing
-  checks the thresholds.
-- Messages from `THOLD` in the Cacti log include `Thold Daemon Child[...]
-  Died!` for a failed daemon child and `The Threshold Processing Script
-  'poller_thold.php' is missing` if the plugin files are incomplete.
-- Turn on **Debug Log**, or run `poller_thold.php --debug`, for detailed
-  messages.
-- Emails not arriving: test Cacti's mail settings first, and check whether
-  **Enable Notification Queue** is on. If it is, review the **Event
-  Notifications** page for attempts and errors.
-- No alerts at all: check that **Disable All Thresholds** is not set and that
-  the threshold and its template are enabled.
-- Weekend gaps: **Weekend exemptions** stops thold from running on weekends.
-- Cancel buttons doing nothing on Cacti older than 1.2.31: apply the
-  `applySkin()` change from the README.
+| Symptom or message | Cause | Action |
+| --- | --- | --- |
+| No thresholds are checked after you enable **Enable Threshold Daemon**. | The `thold_daemon` service is not running. | Install and start the service. |
+| `Thold Daemon Child[...] Died!` | A daemon child process stopped. | Check the daemon and the Cacti log around that time. |
+| `Thold poller N skipped a launch` | The previous run still owns the slot. | Check `THOLD STATS` run times. Reduce the number of thresholds or enable the daemon. |
+| `Thold N must be upgraded with cli/upgrade_legacy.php` | The install is older than 1.5. | Run the legacy upgrade. |
+| Emails do not arrive. | Cacti mail is not working, or the queue holds them. | Test the Cacti mail settings. If **Enable Notification Queue** is on, check **Event Notifications**. |
+| No alerts at all. | **Disable All Thresholds** is on, or the threshold or its template is disabled. | Clear the setting and enable the threshold. |
+| Thold does not alert at weekends. | **Weekend exemptions** is on. | Clear it or set the exemption per threshold. |
 
-## More Information
+<a id="more-information"></a>
+## Related pages
 
-- [Plugin repository](https://github.com/Cacti/plugin_thold)
-- [README](https://github.com/Cacti/plugin_thold/blob/develop/README.md)
 - [Plugin Management](Plugins.md)
 - [Supported plugins](supported-plugins.md)
+- [Plugin repository](https://github.com/Cacti/plugin_thold) and its
+  [README](https://github.com/Cacti/plugin_thold/blob/develop/README.md)
 
 ---
 
