@@ -2,68 +2,160 @@
 
 Router Configs backs up the configuration of routers and switches, keeps the
 earlier versions in an archive, and shows the differences between two backups.
-It is for network administrators who want a record of device configuration
-changes next to their monitoring. Depending on the device type, a backup
-either has the device copy its configuration to a TFTP server or has the
-plugin capture the output of a command over SSH.
+Network administrators use it to keep a record of device configuration changes
+next to their monitoring. Depending on the device type, a backup either has
+the device copy its configuration to a TFTP server, or has the plugin capture
+the output of a command over SSH.
 
-This page follows the plugin's `develop` branch, which is unreleased and can
-change. The branch declares version 2.1 and Cacti compatibility 1.2.29 in its
-`INFO` file. Do not treat this page as a description of a released version.
+This guide describes Router Configs 3.0, which declares Cacti 1.2.29 as its
+minimum version in its `INFO` file.
 
 ## Requirements
 
-- Version 2.1 and Cacti 1.2.29 or later, as declared in `INFO`. No other plugin
-  is required.
-- For TFTP device types: a TFTP server that the devices can reach, and a
-  backup directory that the TFTP server writes to and that the poller user can
-  read.
-- For SSH capture device types and for SSH, SCP and SFTP connections: the PHP
-  `ssh2` extension. Without it the plugin logs that PHP does not have the ssh2
-  module installed. SSH capture device types do not need a TFTP server.
-- Optionally an external `scp` binary, set in **SCP Path**.
-- Optionally the Thold plugin. The **Thold Notification List** setting appears
+- Cacti 1.2.29 or later. No other plugin is required.
+- For TFTP device types: a TFTP server that the devices can reach. The server
+  writes to a directory that the poller user can read.
+- For SSH capture device types and for SSH, SCP, and SFTP connections: the PHP
+  `ssh2` extension. SSH capture device types need no TFTP server.
+- For encrypted credentials: the PHP `sodium` extension.
+- Optional: an external `scp` program, set in **SCP Path**.
+- Optional: the Thold plugin. The **Thold Notification List** setting appears
   only when Thold's `plugin_notification_lists` table exists.
-- The PHP binary path from Cacti's **Paths** settings, which the poller uses
-  to start the backup script. If it is empty, `php` is used.
+- The PHP binary path from the Cacti **Paths** settings. The poller uses it
+  to start the backup script. If it is empty, the poller uses `php`.
 
-## Installation
+<a id="installation"></a>
+## Install and enable
 
-Follow the generic steps in [Plugin Management](Plugins.md), installing the
+Follow [Plugin Management](Plugins.md) for the common steps. Install the
 plugin in `plugins/routerconfigs`.
 
-After installation:
+The TFTP backup directory and the archive directory must be outside the Cacti
+directory. The plugin refuses directories inside it, because the web server
+could serve configurations from there. The archive directory must be an
+absolute path to an existing directory. Create both directories before the
+first backup:
 
-1. Grant the **Router Configs** realm to the users who manage backups.
-2. Set the transfer options under **Console > Configuration > Settings >
-   Router Configs**. At minimum review **TFTP Server IP**, **TFTP Backup
-   Directory Path** and **Archive Directory Path**.
-3. Create an authentication account, check the device type for your device
-   and create the device.
+- Let the TFTP server write to the TFTP backup directory.
+- Let the poller user read and write both directories.
 
-Make sure the account that runs the poller can write to the archive directory,
-and that the TFTP server and the poller user can both use the TFTP backup
-directory. The plugin's README lists the permissions to verify.
+The defaults are `/var/lib/cacti/routerconfigs/incoming/` and
+`/var/lib/cacti/routerconfigs/archive/`.
 
-On install and upgrade the plugin adds built-in device types. A device type
-with the same name that already exists is never overwritten. The built-in
-types are Cisco IOS, Cisco CatOS, Cisco Nexus, HP Comware, Dell Switch, Ruckus
-ICX, Ubiquiti EdgeSwitch, Netgear Managed and TP-Link JetStream (TFTP), and
-MikroTik RouterOS, Juniper Junos, Arista EOS, HPE Aruba CX, Extreme EXOS,
-Huawei VRP and Fortinet FortiOS (SSH capture). Prompts and commands differ
-between models and firmware, so check each definition against your devices.
+On install and upgrade, the plugin adds built-in device types. It never
+overwrites a device type that has the same name.
 
-The plugin's README notes that on Cacti releases below 1.2.31 the Cancel
-buttons on forms need a click binding for the `cactiReturnTo` class in
-Cacti's `include/layout.js`. See the README for the snippet.
+| Method | Device types |
+| --- | --- |
+| TFTP | Cisco IOS, Cisco CatOS, Cisco Nexus, HP Comware, Dell Switch, Ruckus ICX, Ubiquiti EdgeSwitch, Netgear Managed, TP-Link JetStream |
+| SSH capture | MikroTik RouterOS, Juniper Junos, Arista EOS, HPE Aruba CX, Extreme EXOS, Huawei VRP, Fortinet FortiOS |
+
+Prompts and commands differ between models and firmware, so check each
+definition against your own devices.
+
+Uninstalling the plugin runs no cleanup. The tables and the backup files
+remain.
+
+### Encrypt stored credentials
+
+By default, the plugin stores account and enable passwords in a reversible
+encoding. To encrypt them, add a key of at least 16 characters to the Cacti
+`include/config.php` file:
+
+```php
+$routerconfigs_secret_key = 'a long random value';
+```
+
+The plugin re-encrypts existing passwords the next time a backup uses them or
+you enter a new password. Keep a copy of the key with your Cacti backups.
+Without the key, the plugin cannot read the encrypted passwords.
 
 ## Permissions
 
-The plugin registers one realm in `setup.php`.
-
-| Realm | Pages covered |
+| Realm | Allows |
 | --- | --- |
-| Router Configs | `router-devices.php`, `router-accounts.php`, `router-backups.php`, `router-compare.php`, `router-devtypes.php` |
+| **Router Configs** | The pages `router-devices.php`, `router-accounts.php`, `router-backups.php`, `router-compare.php`, and `router-devtypes.php`. |
+
+A user with this realm can point a device at any address and run a backup with
+any stored account. Grant it only to people who may use those credentials.
+
+## First use
+
+1. Select **Console > Configuration > Settings**, then the **Router Configs**
+   tab. Review **TFTP Server IP**, **TFTP Backup Directory Path**, and
+   **Archive Directory Path**, then save.
+2. Open **Console > Utilities > Router Configs** and select the
+   **Authentication** tab. Add an account with a name, a username, a password,
+   and, if needed, an enable password.
+3. Select the **Device Types** tab. Check that the type for your device
+   exists, or add one.
+4. Select the **Devices** tab and add a device. Set **Description**, **IP
+   Address**, **Device Type**, **Connection Type**, **Authentication
+   Account**, and the schedule.
+5. Select the device, then choose **Backup** from the actions list.
+   The backup starts at once.
+6. Select the **Backups** tab. The new configuration appears in the list.
+   Select **View Config** to read it.
+
+If **Presentation Mode** is **Top Tab**, Router Configs appears as a tab
+instead of a console menu entry.
+
+<a id="using-router-configs"></a>
+<a id="set-up-a-device"></a>
+<a id="background-processing"></a>
+## Daily tasks
+
+The pages share a row of tabs: **Devices**, **Device Types**,
+**Authentication**, **Backups**, and **Compare**.
+
+![Device list with three synthetic devices][img-routerconfigs-devices]
+
+![Backups list with four synthetic backups][img-routerconfigs-backups]
+
+### Set up a device type
+
+A device type holds the connection type, the username and password prompts,
+the **Copy TFTP** command, an optional **Capture Command**, **Show Version**,
+the confirmation prompts, the timeouts, **Any Key prompt**, and **Post-Login
+Prompts**. A **Capture Command** always runs over SSH and needs no TFTP
+server. SSH capture types never fall back to Telnet.
+
+### Schedule a device
+
+Set **Schedule Type**, **Rerun Every**, and, for weekly and monthly schedules,
+**Days of Week**, **Months of Year**, **Days of Month**, **Weeks of Month**, and
+**Days of Week (Monthly)**. The optional **TFTP Server** field overrides the
+global setting. A device with the Manual schedule type is backed up only when
+you choose **Backup**.
+
+The device bulk actions are **Backup**, **Edit (bulk change settings)**,
+**Delete**, **Enable**, **Disable**, and **Clear SSH Host Key**. Use **Clear
+SSH Host Key** only after you verify a legitimate host key change on the
+device.
+
+The plugin also adds **Add to RouterConfigs Backup** to the actions of the
+Cacti devices list. It adds the selected devices and skips those already
+present.
+
+### Compare two backups
+
+1. On the **Backups** tab, select **Compare** for a stored configuration, or
+   open the **Compare** tab.
+2. Choose the two backups.
+3. Set **Diff Mode** to **Inline** or **Side by Side**, and set the number of
+   **Context Lines**.
+
+The **Compare Output** box shows the differences, or `There are no Changes`.
+
+### How backups run
+
+The poller starts `router-download.php` in the background during the first
+poller interval of every hour. In the hour set by **Download Hour**, it backs
+up each enabled device whose next backup time has come. In other hours, it
+retries only the devices whose last backup failed. After a run, the retention
+cleanup deletes backups older than **Retention Period** days, except those of
+disabled or removed devices when **Keep Inactive Device Backups** is on.
+Storage grows with the number of devices and the retention period.
 
 ## Settings
 
@@ -72,170 +164,103 @@ Settings**, in three sections.
 
 ### General Settings
 
-| Setting | Default | Purpose |
+| Setting | Default | Effect |
 | --- | --- | --- |
-| **Presentation Mode** | Console | Show Router Configs on the Console or as a top tab. |
-| **Config Diff Context Lines** | 3 | Unchanged lines shown around each change when comparing backups. The Compare page can override it. |
+| **Presentation Mode** | Console | Shows Router Configs in the console menu or as a top tab. |
+| **Config Diff Context Lines** | 3 | The unchanged lines around each change in a comparison. |
 | **Default timeout** | 1 | Seconds to wait for a response. |
-| **Connection timeout** | 10 | Seconds to wait when establishing the initial connection. A hung device is abandoned so the run continues. |
+| **Connection timeout** | 10 | Seconds to wait for the first connection. The run abandons a hung device and continues. |
 | **Default sleep time** | 125000 | Sleep time in microseconds. |
-| **Close without exit** | off | When ticked, no `exit` command is sent when closing a device connection. |
-| **Debug Connection Buffer** | off | Log the direct output of the device connection. |
-| **Assume all devices elevated** | off | Assume that all devices are elevated. |
-| **Download Hour** | 0 | Hour of the day (0 to 23) for the full downloads. |
-| **Retry Schedule** | 4 | Time to wait before another attempt when a scheduled download fails. |
-| **Retention Period** | 30 | Days to retain old backups. |
-| **Keep Inactive Device Backups** | off | Keep aged-out backups of disabled or removed devices when the retention cleanup runs. |
+| **Close without exit** | Off | When on, the plugin sends no `exit` command when it closes a connection. |
+| **Debug Connection Buffer** | Off | Logs the direct output of the device connection. |
+| **Assume all devices elevated** | Off | Assumes that all devices are already in privileged mode. |
+| **Download Hour** | 0 | The hour of day (0 to 23) for the full run. |
+| **Retry Schedule** | 4 | The time to wait before another attempt after a failed scheduled backup. |
+| **Retention Period** | 30 | Days to keep old backups. |
+| **Keep Inactive Device Backups** | Off | Keeps aged-out backups of disabled or removed devices. |
 
 ### Transfer Options
 
-| Setting | Default | Purpose |
+| Setting | Default | Effect |
 | --- | --- | --- |
-| **Default connection type** | SSH/Telnet | Default connection type for devices that inherit it. The choices are SSH/Telnet, SSH, Telnet, SCP and SFTP. |
-| **Separate By Device** | on | Archive configurations in a folder per device. |
-| **Dated Subdirectory** | off | Insert a date-based subdirectory into the archive path, before the per-device folder. |
-| **SCP Path** | empty | External SCP binary. Empty uses PHP's SCP module. External SCP is disabled while SSH host key verification is on. |
-| **Verify SSH Host Keys** | off | Record each device's SSH host key on first connect and refuse to send credentials if it later changes. SSH/Telnet mode does not fall back to Telnet while this is on. |
-| **TFTP Server IP** | address of the Cacti host name | Address of the Cacti server, as seen by the devices. |
-| **TFTP Backup Directory Path** | `<Cacti base path>/backups/` | Directory the TFTP server writes to. |
-| **Archive Directory Path** | `<Cacti base path>/plugins/routerconfigs/backups/` | Directory backups are archived to (moved from the TFTP directory). |
+| **Default connection type** | SSH | The connection type for devices that inherit it: **SSH/Telnet**, **SSH**, **Telnet**, **SCP**, or **SFTP**. |
+| **Separate By Device** | On | Archives configurations in a folder for each device. |
+| **Dated Subdirectory** | Off | Inserts a date-based folder in the archive path, before the device folder. |
+| **SCP Path** | empty | An external SCP program. Empty uses the PHP SCP module. External SCP is off while **Verify SSH Host Keys** is on. |
+| **Verify SSH Host Keys** | On | Records each device's SSH host key on first connection, and refuses to send credentials if the key later changes. |
+| **Allow Telnet Fallback** | Off | Lets a device with the **SSH/Telnet** connection type retry over Telnet when SSH fails. Telnet sends passwords unencrypted. The plugin ignores this setting while **Verify SSH Host Keys** is on. |
+| **TFTP Server IP** | The address of the Cacti server's host name | The address of the Cacti server as the devices see it. |
+| **TFTP Backup Directory Path** | /var/lib/cacti/routerconfigs/incoming/ | The directory that the TFTP server writes to. It must be outside the Cacti directory. |
+| **Archive Directory Path** | /var/lib/cacti/routerconfigs/archive/ | The absolute path to which the plugin moves backups from the TFTP directory. It must be outside the Cacti directory. See the warning below. |
+
+> **Warning:** Each stored backup keeps the absolute directory it was written
+> to. If you change **Archive Directory Path**, the plugin refuses the older
+> backups that are outside the new path. **View Config** and **Compare** fail
+> for them, and the retention cleanup deletes their database rows but leaves
+> the files. Copy the old archive before you change the path, and keep the
+> files for as long as you need them.
 
 ### Email Options
 
-| Setting | Default | Purpose |
+| Setting | Default | Effect |
 | --- | --- | --- |
-| **From Address** | empty | Sender address of the nightly backup email. |
-| **From Name** | empty | Sender name of the nightly backup email. |
-| **Email Address** | empty | Comma delimited list of recipients. |
-| **Include Config Diffs** | off | Append a unified diff of each changed device to the email. Binary configurations are skipped. |
-| **Include Secrets in Diffs** | off | Send secret values in the emailed diff as they are. When off, secret-like lines are redacted. |
-| **Diff Exclude Patterns** | empty | Regular expressions, one per line, for configuration lines to ignore when comparing. |
-| **Thold Notification List** | None | Also send the email to the recipients of this Thold notification list. Shown only when Thold is installed. |
+| **From Address** | empty | The sender address of the nightly backup e-mail. |
+| **From Name** | empty | The sender name of the e-mail. |
+| **Email Address** | empty | A comma-separated list of recipients. |
+| **Include Config Diffs** | Off | Adds a unified diff of each changed device to the e-mail. It skips binary configurations. |
+| **Include Secrets in Diffs** | Off | Sends secret values in the diff as they are. When off, the plugin hides secret-like lines, such as management users, hashes, and ciphers. |
+| **Diff Exclude Patterns** | empty | Regular expressions, one for each line, for lines to ignore when comparing. |
+| **Thold Notification List** | None | Sends the e-mail also to a Thold notification list. Shown only when Thold is installed. |
 
-## Using Router Configs
+<a id="command-line-tools"></a>
+## Command-line scripts
 
-The plugin adds **Console > Utilities > Router Configs** when **Presentation
-Mode** is **Console**. When it is **Top Tab**, a tab appears for users with the
-realm instead. The pages share a row of tabs: **Devices**, **Device Types**,
-**Authentication**, **Backups** and **Compare**.
+`router-download.php` runs the backups, and the poller starts it. You can run
+it from the Cacti directory as the poller user, with `--device=ID` (or
+`--devices=ID,ID`) for particular devices, `--force` to back up all enabled
+devices whatever their schedule, `--retry` for failed devices only, and
+`--quiet` to log without printing:
 
-The following screenshot shows the device list with synthetic data: three
-example devices with their last backup, device type, connection type, number of
-stored configurations, schedule and directory columns.
-
-![Device list with three synthetic devices][img-routerconfigs-devices]
-
-The next screenshot shows the **Backups** tab with four synthetic stored
-configurations, each with **View Config** and **Compare** links.
-
-![Backups list with four synthetic backups][img-routerconfigs-backups]
-
-### Set up a device
-
-1. On the **Authentication** tab, add an account with a name, username,
-   password and, if needed, an enable password.
-2. On the **Device Types** tab, check the device type you need or add one. A
-   device type holds the connection type, username and password prompts, the
-   **Copy TFTP** command, an optional **Capture Command**, **Show Version**,
-   confirmation prompts, timeouts, **Any Key prompt** and **Post-Login
-   Prompts**. A **Capture Command** always runs over SSH and needs no TFTP
-   server.
-3. On the **Devices** tab, add a device. Set **Description**, **IP Address**,
-   **Device Type**, **Connection Type**, **Authentication Account** and the
-   schedule. The optional **TFTP Server** overrides the global setting.
-4. Choose the schedule with **Schedule Type**, **Rerun Every**, and, for
-   weekly and monthly schedules, **Days of Week**, **Months of Year**, **Days
-   of Month**, **Weeks of Month** and **Days of Week (Monthly)**.
-
-Device bulk actions are **Backup**, **Edit (bulk change settings)**,
-**Delete**, **Enable**, **Disable** and **Clear SSH Host Key**. **Backup**
-starts a backup of the selected devices immediately. Use **Clear SSH Host
-Key** after a legitimate host key change when **Verify SSH Host Keys** is on.
-
-The plugin also adds an **Add to RouterConfigs Backup** action to the Cacti
-devices list, which adds the selected devices to Router Configs and skips any
-that are already present.
-
-### Compare two backups
-
-1. On the **Backups** tab, select **Compare** for a stored configuration, or
-   open the **Compare** tab.
-2. Choose the two backups. Set **Diff Mode** to **Inline** or **Side by
-   Side**, and the number of **Context Lines**.
-3. The **Compare Output** box shows the differences, or "There are no
-   Changes".
-
-## Background Processing
-
-Router Configs hooks into `poller_bottom`. During the first poller interval of
-every hour it starts `router-download.php` in the background. In the hour set
-by **Download Hour** this is a full run. In other hours the script is started
-with `--retry`, which only selects enabled devices whose retry attempt time
-(set after a failed backup) has come. In a normal run each enabled device is
-backed up when its next backup time has come. A device with the Manual
-schedule type is backed up only through the **Backup** action. After a
-run, the retention cleanup deletes backups older than **Retention Period**
-days, except for disabled or removed devices when **Keep Inactive Device
-Backups** is on. An invalid retention value logs a warning and defaults to 30
-days.
-
-Backups are files in the archive directory, and the database keeps one row per
-stored configuration, so storage grows with the number of devices and the
-retention period. The plugin writes its messages to the Cacti log with the
-`RCONFIG` tag.
-
-## Command-Line Tools
-
-`router-download.php` runs the backups. The poller runs it, and an
-administrator can run it manually from the Cacti directory as the poller user.
-
-```console
-php -q plugins/routerconfigs/router-download.php [options]
+```shell
+php -q plugins/routerconfigs/router-download.php --device=12 --debug
 ```
 
-The script accepts these options.
+## Upgrade notes
 
-| Option | Purpose |
-| --- | --- |
-| `--device=ID`, `--devices=ID[,ID...]` | Back up only these device IDs (numeric). |
-| `-d`, `--debug` | Debug output. |
-| `-b`, `--debug-buffer` | Debug output including the connection buffer. |
-| `-r`, `--retry` | Back up only enabled devices whose retry attempt is due. |
-| `-f`, `--force` | Back up all enabled devices regardless of schedule. |
-| `--simulate-schedule` | Run as a simulated scheduled run. |
+After an upgrade, check that the TFTP and archive directories are outside the
+Cacti directory and that the archive path is absolute, as described under
+[Install and enable](#install-and-enable). A backup run stops with an error
+otherwise.
 
-A non-numeric device ID, an unknown option or a missing value prints an error
-and exits with a non-zero status.
+- New installations default to SSH with host key verification and no Telnet
+  fallback. An upgrade keeps the earlier behavior for settings that you never
+  saved.
+- The Authentication page no longer sends the stored enable password to the
+  form. Leave the field blank to keep it, or select **Clear Enable Password**
+  to remove it.
 
 ## Troubleshooting
 
-- "FATAL: TFTP Backup Path is not set or is not a directory" in the log:
-  set **TFTP Backup Directory Path** to an existing directory that the TFTP
-  server writes to.
-- "ERROR: Backup Path is not set or is not a directory" appears during the
-  retention cleanup: check the same path.
-- SSH devices fail and the log or debug output says PHP does not have the ssh2
-  module: install the PHP `ssh2` extension.
-- A backup is refused with "SSH host key ... changed": verify the change with
-  the device, then use **Clear SSH Host Key**. With **Verify SSH Host Keys**
-  on, the plugin refuses to send credentials when the key differs from the
-  stored one.
-- Output of some HP devices contains ANSI codes, and the README states that
-  these devices currently do not work with Router Configs. Turn on **Debug
-  Connection Buffer** to see the device output.
-- Every backup shows a difference because of a timestamp line: add the line
-  to **Diff Exclude Patterns**.
-- Restoring a saved configuration to a device is not supported.
+| Symptom | Cause and action |
+| --- | --- |
+| `FATAL: TFTP Backup Path is not set, is not a directory, or is inside the Cacti directory` | Set **TFTP Backup Directory Path** to an existing directory outside the Cacti directory that the TFTP server writes to. |
+| `ERROR: Backup Path is not set, is not a directory, or is inside the Cacti directory` during the cleanup | Check **Archive Directory Path** the same way. |
+| SSH devices fail, and the debug output says PHP does not have the ssh2 module. | Install the PHP `ssh2` extension. |
+| `ERROR: SSH host key verification failed for Device ...` | The device key differs from the stored key. Verify the change on the device, then use **Clear SSH Host Key**. |
+| Output of some HP devices contains ANSI codes. | The plugin README states that these devices do not work yet. Turn on **Debug Connection Buffer** to see the output. |
+| Every backup shows a difference because of a timestamp line. | Add the line to **Diff Exclude Patterns**. |
+| You want to restore a configuration to a device. | Router Configs does not restore configurations. |
 
-## More Information
+<a id="more-information"></a>
+## Related pages
 
-- [Router Configs repository](https://github.com/Cacti/plugin_routerconfigs)
-- [Router Configs README][readme]
 - [Plugin Management](Plugins.md)
 - [Supported plugins](supported-plugins.md)
+- [Plugin README][readme]
 
 [img-routerconfigs-devices]: images/plugin-routerconfigs-devices.png
 [img-routerconfigs-backups]: images/plugin-routerconfigs-backups.png
+
 [readme]: https://github.com/Cacti/plugin_routerconfigs/blob/develop/README.md
 
 ---
