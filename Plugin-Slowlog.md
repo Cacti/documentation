@@ -29,15 +29,17 @@ Cacti 1.2.29 or later and PHP 8.2 or later.
 
 1. Download the release into the plugins folder under the directory name
    `slowlog`, not `plugin_slowlog`. Replace `<cacti-root>` with your Cacti
-   directory, and `www-data` with the account your web server runs as (for
-   example `apache` on Enterprise Linux):
+   directory:
 
    ```bash
    cd <cacti-root>/plugins
    sudo git clone --branch v3.0.1 --depth 1 \
      https://github.com/Cacti/plugin_slowlog.git slowlog
-   sudo chown -R www-data:www-data slowlog
    ```
+
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. Do not make them writable by the
+   web server.
 
 2. Open **Console > Configuration > Plugins**, then install and enable
    **Slowlog**. See [Plugin Management](Plugins.md).
@@ -64,7 +66,7 @@ The plugin has no settings of its own.
 
 1. Back up the Cacti database and the `plugins/slowlog` directory.
 2. Replace the files with the new release, keeping the directory name
-   `slowlog` and the web server ownership.
+   `slowlog` and file permissions that the web server and poller can read.
 3. Open **Console > Configuration > Plugins** or the **SlowLog** tab. The
    plugin updates its tables, records the new version, and removes files that
    the new release no longer ships.

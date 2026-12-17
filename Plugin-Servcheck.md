@@ -37,15 +37,17 @@ proxies, and CA chains to them.
 
 1. Download the release into the plugins folder under the directory name
    `servcheck`, not `plugin_servcheck`. Replace `<cacti-root>` with your Cacti
-   directory, and `www-data` with the account your web server runs as (for
-   example `apache` on Enterprise Linux):
+   directory:
 
    ```bash
    cd <cacti-root>/plugins
    sudo git clone --branch v1.0.3 --depth 1 \
      https://github.com/Cacti/plugin_servcheck.git servcheck
-   sudo chown -R www-data:www-data servcheck
    ```
+
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. Do not make them writable by the
+   web server.
 
 2. Open **Console > Configuration > Plugins**, then install and enable
    **Service Monitor**. See [Plugin Management](Plugins.md).
@@ -65,7 +67,7 @@ entry. It also registers Intropage panels if the Intropage plugin is installed.
 
 1. Back up the Cacti database and the `plugins/servcheck` directory.
 2. Replace the files with the new release, keeping the directory name
-   `servcheck` and the web server ownership.
+   `servcheck` and file permissions that the web server and poller can read.
 3. Stop the running `poller_servcheck.php` process. It runs for a while and
    keeps the old code in memory. Cacti's poller starts it again on the next
    cycle.

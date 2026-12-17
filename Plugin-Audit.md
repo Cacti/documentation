@@ -64,15 +64,17 @@ Read this section before you install the plugin. The log is itself sensitive.
 
 1. Download the release into the plugins folder under the directory name
    `audit`, not `plugin_audit`. Replace `<cacti-root>` with your Cacti
-   directory, and `www-data` with the account your web server runs as (for
-   example `apache` on Enterprise Linux):
+   directory:
 
    ```bash
    cd <cacti-root>/plugins
    sudo git clone --branch v2.0.1 --depth 1 \
      https://github.com/Cacti/plugin_audit.git audit
-   sudo chown -R www-data:www-data audit
    ```
+
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. Do not make them writable by the
+   web server.
 
 2. Open **Console > Configuration > Plugins**, then install and enable
    **Audit**. See [Plugin Management](Plugins.md).
@@ -91,7 +93,7 @@ until you turn them on.
 
 1. Back up the Cacti database and the `plugins/audit` directory.
 2. Replace the files with the new release, keeping the directory name `audit`
-   and the web server ownership.
+   and file permissions that the web server and poller can read.
 3. Open **Console > Configuration > Plugins** or the audit log page. The
    upgrade runs when one of these pages loads, and it keeps your settings.
 

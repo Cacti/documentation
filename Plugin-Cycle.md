@@ -22,15 +22,17 @@ it up and for users who run the display.
 
 1. Download the release into the plugins folder under the directory name
    `cycle`, not `plugin_cycle`. Replace `<cacti-root>` with your Cacti
-   directory, and `www-data` with the account your web server runs as (for
-   example `apache` on Enterprise Linux):
+   directory:
 
    ```bash
    cd <cacti-root>/plugins
    sudo git clone --branch v5.0 --depth 1 \
      https://github.com/Cacti/plugin_cycle.git cycle
-   sudo chown -R www-data:www-data cycle
    ```
+
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. Do not make them writable by the
+   web server.
 
 2. Open **Console > Configuration > Plugins**, then install and enable
    **Cycle**. See [Plugin Management](Plugins.md).
@@ -44,7 +46,7 @@ Installation grants the realm to the user who installs the plugin and adds a
 
 1. Back up the `plugins/cycle` directory.
 2. Replace the files with the new release, keeping the directory name `cycle`
-   and the web server ownership.
+   and file permissions that the web server and poller can read.
 3. Open **Console > Configuration > Plugins** or the **Cycle** tab. The upgrade
    runs on one of these pages and removes files that the new release no longer
    ships.

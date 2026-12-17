@@ -37,15 +37,17 @@ and mail reports.
 
 1. Download the release into the plugins folder under the directory name
    `reportit`, not `plugin_reportit`. Replace `<cacti-root>` with your Cacti
-   directory, and `www-data` with the account your web server runs as (for
-   example `apache` on Enterprise Linux):
+   directory:
 
    ```bash
    cd <cacti-root>/plugins
    sudo git clone --branch v4.1 --depth 1 \
      https://github.com/Cacti/plugin_reportit.git reportit
-   sudo chown -R www-data:www-data reportit
    ```
+
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. Do not make them writable by the
+   web server.
 
 2. Open **Console > Configuration > Plugins**, then install and enable
    **ReportIt**. See [Plugin Management](Plugins.md).
@@ -66,7 +68,7 @@ README][readme] has the snippet.
 
 1. Back up the Cacti database and the `plugins/reportit` directory.
 2. Replace the files with the new release, keeping the directory name
-   `reportit` and the web server ownership.
+   `reportit` and file permissions that the web server and poller can read.
 3. Open **Console > Configuration > Plugins**. For an enabled plugin, the
    database upgrade runs when that page, the console index, or the poller
    script loads.

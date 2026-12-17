@@ -24,15 +24,17 @@ TopX, give users access, or rank a data source that TopX does not rank yet.
 
 1. Download the release into the plugins folder under the directory name
    `topx`, not `plugin_topx`. Replace `<cacti-root>` with your Cacti
-   directory, and `www-data` with the account your web server runs as (for
-   example `apache` on Enterprise Linux):
+   directory:
 
    ```bash
    cd <cacti-root>/plugins
    sudo git clone --branch v1.3.2 --depth 1 \
      https://github.com/Cacti/plugin_topx.git topx
-   sudo chown -R www-data:www-data topx
    ```
+
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. Do not make them writable by the
+   web server.
 
 2. Open **Console > Configuration > Plugins**, then install and enable
    **TopX**. See [Plugin Management](Plugins.md).
@@ -115,7 +117,7 @@ field and the **Chart Label Pattern** tokens.
 
 1. Back up the Cacti database and the `plugins/topx` directory.
 2. Replace the files with the new release, keeping the directory name `topx`
-   and the web server ownership.
+   and file permissions that the web server and poller can read.
 3. Open any Cacti console page. The plugin updates its registration and
    schema, and removes files that the new release no longer ships.
 
