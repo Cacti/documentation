@@ -21,6 +21,7 @@ under `plugins/NAME`, using the directory name declared by that plugin.
 | [Audit](https://github.com/Cacti/plugin_audit) | Record Cacti activity and forward audit events to remote Syslog. [Manual page](Plugin-Audit.md). | `plugins/audit` |
 | [Credentials](https://github.com/Cacti/plugin_credentials) | Manage reusable encrypted credentials and external secret providers. [Manual page](Plugin-Credentials.md). | `plugins/credentials` |
 | [Cycle](https://github.com/Cacti/plugin_cycle) | Rotate through selected graphs for an operations display. [Manual page](Plugin-Cycle.md). | `plugins/cycle` |
+| [Data Streams](https://github.com/Cacti/plugin_stream) | Receive telemetry that Telegraf, collectd, StatsD, IoT devices, and Cisco equipment send to Cacti. [Manual page](Plugin-Stream.md). | `plugins/stream` |
 | [Evidence](https://github.com/Cacti/plugin_evidence) | Inventory SNMP Entity MIB hardware, serial numbers, and firmware changes. [Manual page](Plugin-Evidence.md). | `plugins/evidence` |
 | [FlowView](https://github.com/Cacti/plugin_flowview) | Collect and report on network flow data, with scheduled reports. [Manual page](Plugin-Flowview.md). | `plugins/flowview` |
 | [Graph Export](https://github.com/Cacti/plugin_gexport) | Export Cacti graphs to files for use outside the Cacti interface. [Manual page](Plugin-Gexport.md). | `plugins/gexport` |
