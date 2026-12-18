@@ -3,90 +3,89 @@
 The Tags plugin (`tags`) draws colored tags on Cacti graphs to mark events at
 a point in time. You can enter tags by hand, and the plugin can create
 automatic tags for events such as a device restart, a new device, a Cacti
-version change, or a plugin being enabled. Administrators who want to match
-graph changes with maintenance work and system events need it.
+version change, or a plugin being enabled. Use it to match graph changes with
+maintenance work and system events.
 
-This page follows the plugin's `develop` branch, which is unreleased and can
-change. That branch declares version 0.1 and Cacti compatibility 1.2.29 in its
-`INFO` file. The plugin has no published release.
+This page describes plugin version 1.0.1, the latest release. Its `INFO` file
+declares Cacti 1.2.29 as the minimum version. The development branch has the
+same code as the release.
 
 ## Requirements
 
-- Plugin version 0.1 and Cacti 1.2.29 or later, as declared in `INFO`.
-- The `INFO` file lists no required plugins.
-- The PHP binary configured in Cacti (the `path_php_binary` setting), which
-  the poller uses to start the background `poller_tags.php` script. If the
-  setting is empty, `php` is used from the path.
-- The PHP `pcntl` functions, which `poller_tags.php` uses for signal handling.
-- The main Cacti server. The `INFO` file declares no remote data collector
-  support for viewing or management.
-- On Cacti older than 1.2.31, the README says to add a small snippet to
-  `applySkin()` in `include/layout.js` so the **Cancel** buttons on forms
-  work. See the README for the exact code.
+- Cacti 1.2.29 or later. No other plugin is required.
+- The PHP binary set in the Cacti `path_php_binary` setting, which the poller
+  uses to start the background `poller_tags.php` script. If the setting is
+  empty, the plugin runs `php`.
+- The PHP `pcntl` extension. `poller_tags.php` calls `pcntl_async_signals()`
+  when it starts.
+- Use on the main Cacti server. The `INFO` file declares no remote data
+  collector support for viewing or management.
+- On Cacti older than 1.2.31, add a short snippet to `applySkin()` in
+  `include/layout.js` so the **Cancel** buttons on forms work. The plugin
+  README gives the exact code.
 
-## Installation
+<a id="installation"></a>
+## Install and enable
 
-Install the plugin in `plugins/tags`, using the directory name `tags` rather
-than `plugin_tags`. Then follow the generic steps in
-[Plugin Management](Plugins.md) to install and enable it.
+Follow [Plugin Management](Plugins.md), with these additions. The directory
+name must be `tags`, not `plugin_tags`.
+
+1. Download the release into the plugins folder. This example assumes Cacti is
+   in `/var/www/html/cacti`:
+
+   ```sh
+   cd /var/www/html/cacti/plugins
+   sudo git clone --depth 1 --branch v1.0.1 \
+     https://github.com/Cacti/plugin_tags.git tags
+   ```
+
+2. Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. The web server does not need
+   write access to the plugin code.
+
+3. Open **Console > Configuration > Plugins**, then install and enable
+   **Tags**.
+4. Grant the realms in [Permissions](#permissions) to the users who need them.
+5. Open **Console > Configuration > Settings**, select the **Tags** tab, and
+   choose a device in **Select Primary Device**. Tags about the Cacti system
+   appear on that device.
 
 Installation creates the tables `plugin_tags_event`,
 `plugin_tags_event_archive`, `plugin_tags_uptime`, and `plugin_tags_state`.
-After installing, open **Console > Configuration > Settings > Tags** and choose
-a primary device. When the plugin's data is removed, these tables are dropped
-and the plugin's settings are deleted.
 
+## Upgrade
+
+1. Back up the Cacti database.
+2. Disable the plugin under **Console > Configuration > Plugins**. Do not
+   uninstall it.
+3. Replace the files in `plugins/tags` with the new release and check the
+   ownership.
+4. Enable the plugin and open **Console > Management > Tags**. The plugin
+   updates its tables when its version changes.
+
+Version 1.0 added the **Plugin Tags - Manage** realm. On upgrade, every user
+and user group that held **Plugin Tags - view** also receives the manage realm,
+so access does not change. Remove the manage realm from anyone who should only
+list tags.
+
+<a id="permissions"></a>
 ## Permissions
 
-| Realm | Pages |
+| Realm | Allows |
 | --- | --- |
-| **Plugin Tags - view** | `tags.php` |
+| **Plugin Tags - view** | The page `tags.php`, which lists tags. |
+| **Plugin Tags - Manage** | Adding, editing, deleting, enabling, disabling, and archiving tags. |
 
-This is the only realm the plugin registers.
+A user with only the view realm sees the list without the plus icon and
+without the actions list. A user can tag only the devices and graphs that
+Cacti lets that user view, and the edit form lists only those. Saving a tag and
+every bulk action need a POST request with the Cacti security token.
 
-## Settings
-
-Settings are on **Console > Configuration > Settings** under the **Tags** tab.
-
-### Settings section
-
-| Setting | Default | Purpose |
-| --- | --- | --- |
-| **Hide tags in graphs** | Off | Do not display tags in graphs. |
-| **Data Retention** | 1 Year | Tags older than this are moved to the archive and are no longer displayed. Choices are Never, 7 Days, 14 Days, 1 Month, 3 Months, 6 Months, 1 Year, and 2 Years. |
-| **Graph legend limit** | 4 | When the number of tags is above the limit, the legend is aggregated. The number of vertical lines is limited to 5 times this value. |
-| **Select Primary Device** | None | Typically a local Cacti device. Tags related to the Cacti system are displayed on it. |
-
-### Automatic tags - host specific
-
-Each automatic tag has an on and off setting and a color setting. The color
-choices are Black, Red, Green, Blue, Yellow, Grey, Brown, and Pink. The default
-color is Black, and the plugin recommends a different color for each tag type.
-
-| Setting | Default | Purpose |
-| --- | --- | --- |
-| **Host restart automatic tag** | On | Create a tag when a device restarts. |
-| **Host added automatic tag. Will be displayed on 'Default' device and specific device** | On | Create tags when a device is added. |
-| **Device save/change automatic tag** | On | Create a tag when a device is saved or changed. |
-| **Data source reindex automatic tag** | On | Create a tag when the set of indexes returned by a device data query changes. |
-
-### Automatic tags - others
-
-| Setting | Default | Purpose |
-| --- | --- | --- |
-| **Choose how to display tags listed below** | All devices | Show the tags below on **All devices** or only on the **Primary device**. |
-| **Cacti version automatic tag** | On | Create a tag when the Cacti version changes. |
-| **Poller overrun automatic tag** | On | Create a tag when a polling cycle exceeds the configured poller interval. |
-| **Data collector status automatic tags** | On | Create tags when a remote data collector goes down or recovers. |
-| **Plugin status automatic tag** | On | Create a tag when a plugin is enabled, disabled, or upgraded. |
-
-## Using Tags
+## Daily tasks
 
 Open **Console > Management > Tags**. The page is titled **Tags Management**.
-The plus icon creates a tag.
 
-The following example uses synthetic data. It shows the tag list with seven
-tags: a mix of automatic tags (**Automatic** column **Yes**) and manual tags,
+The screenshot uses synthetic data. It shows seven tags, automatic and manual,
 each with its color swatch, time, target, and device.
 
 ![Tags Management list with seven synthetic tags](images/plugin-tags-list.png)
@@ -94,52 +93,96 @@ each with its color swatch, time, target, and device.
 The filter bar has **Device**, **Search**, **Target**, **Type**, **Tags**,
 **Archive**, **Presets**, **From**, and **To**. The list columns are
 **Description**, **Tag time**, **Target**, **Device**, **Graph**, **Site**, and
-**Automatic**. Select tags and use the actions **Delete**, **Disable**,
-**Enable**, or **Archive**.
+**Automatic**. Select tags and choose **Delete**, **Disable**, **Enable**, or
+**Archive**. The archive view offers only **Delete**.
 
 ### Add a manual tag
 
-1. Click the plus icon on **Tags Management**.
-2. Enter a **Description** of up to 64 characters.
+1. Select the plus icon on **Tags Management**. You need the **Plugin Tags -
+   Manage** realm.
+2. Enter a **Description** of up to 64 characters. The plugin removes line
+   breaks when it saves.
 3. Choose **For which device**: **All devices**, **All devices with the same
    site id**, **Specific device**, **Specific graph**, or **Primary Cacti
    device**. Then select the **Device**, **Graph**, or **Site** that applies.
-4. Set **Date and time of tag** and **Choose color**.
-5. Leave **Enable** checked and save. A disabled tag is not shown in graphs.
+4. Set **Date and time of tag**, which defaults to the current time, and
+   **Choose color**.
+5. Leave **Enable** checked and select **Create**. A disabled tag is not shown
+   on graphs.
+
+To check the result, open a graph that the tag applies to and whose time range
+includes the tag time. The tag appears as a vertical line in its color, and
+the legend lists it under **Tags:**.
 
 ### Hide tags on a graph
 
-Tags are drawn on graphs unless **Hide tags in graphs** is set. The graph
-view adds a tag icon next to the graph. Clicking it toggles **Disable Tags**
-or **Enable Tags** for your session.
+Tags are drawn on graphs unless **Hide tags in graphs** is set. The graph view
+adds a tag icon next to each graph. Selecting it switches between **Disable
+Tags** and **Enable Tags** for your session.
 
-## Background Processing
+## Settings
+
+Settings are on the **Tags** tab of **Console > Configuration > Settings**.
+
+### Settings section
+
+| Setting | Default | What it changes |
+| --- | --- | --- |
+| **Hide tags in graphs** | Off | Stops drawing tags on graphs for everyone. |
+| **Data Retention** | 1 Year | Tags older than this move to the archive and are no longer drawn. The choices are Never, 7 Days, 14 Days, 1 Month, 3 Months, 6 Months, 1 Year, and 2 Years. **Never** keeps tags in the main table. |
+| **Graph legend limit** | 4 | When a graph has more tags than this value, the legend is aggregated. The number of vertical lines is limited to 5 times this value. |
+| **Select Primary Device** | None | The device that shows tags about the Cacti system. Typically a local Cacti device. |
+
+### Automatic tags: host specific
+
+Each automatic tag has an on and off setting and a color setting. The color
+choices are Black, Red, Green, Blue, Yellow, Grey, Brown, and Pink. The default
+color is Black. The plugin recommends a different color for each tag type.
+
+| Setting | Default | What it changes |
+| --- | --- | --- |
+| **Host restart automatic tag** | On | Creates a tag when a device restarts. Color: **Host restart tag color**. |
+| **Host added automatic tag. Will be displayed on 'Default' device and specific device** | On | Creates tags when a device is added. Color: **Host added tag color**. |
+| **Device save/change automatic tag** | On | Creates a tag when a device is saved or changed. Color: **Device save/change tag color**. |
+| **Data source reindex automatic tag** | On | Creates a tag when the set of indexes that a device data query returns changes. Color: **Data source reindex tag color**. |
+
+### Automatic tags: others
+
+| Setting | Default | What it changes |
+| --- | --- | --- |
+| **Choose how to display tags listed below** | All devices | Shows the tags below on **All devices** or only on the **Primary device**. |
+| **Cacti version automatic tag** | On | Creates a tag when the Cacti version changes. Color: **Cacti version tag color**. |
+| **Poller overrun automatic tag** | On | Creates a tag when a polling cycle exceeds the poller interval. Color: **Poller overrun tag color**. |
+| **Data collector status automatic tags** | On | Creates tags when a remote Data Collector goes down or recovers. Color: **Data collector status tag color**. |
+| **Plugin status automatic tag** | On | Creates a tag when a plugin is enabled, disabled, or upgraded. Color: **Plugin state tag color**. |
+
+## How Tags works
 
 At the end of every polling cycle, the `poller_bottom` hook runs these steps.
 
-- On the main poller, it checks for poller overrun events.
+- On the main poller, it checks for poller overrun and Data Collector events.
 - On every poller, it starts `poller_tags.php` in the background.
 
 `poller_tags.php` then:
 
-- archives tags older than the **Data Retention** setting,
+- archives tags older than **Data Retention**,
 - checks devices for restarts and new devices,
-- checks for a Cacti version change when **Cacti version automatic tag** is on,
-- checks for poller overrun events when **Poller overrun automatic tag** is on,
-- checks for plugin status changes when **Plugin status automatic tag** is on,
+- checks for a Cacti version change when that setting is on,
+- checks for poller overrun events when that setting is on,
+- checks for plugin status changes when that setting is on,
 - writes a `TAGS STATS` line to the Cacti log with the run time and the number
   of tags created, and saves it in the `plugin_tags_stats` setting.
 
-Another run exits quietly if the previous one is still active. Reindex
-tags are created when a data query run changes its indexes, and device change
-tags are created when a device is saved. Archived tags move to the
-`plugin_tags_event_archive` table. The `plugin_tags_event` table grows with
-every tag, so set **Data Retention** to a value that suits your install.
+A new run exits quietly if the previous one is still active. The plugin creates
+reindex tags when a data query changes its indexes, and device change tags when
+a device is saved. Archived tags move to the `plugin_tags_event_archive` table.
+The `plugin_tags_event` table grows with every tag, so set **Data Retention**
+to a value that suits your installation.
 
-## Command-Line Tools
+## Command-line tools
 
-`poller_tags.php` can be run by hand from the Cacti directory as the poller
-user, for testing.
+`poller_tags.php` can run by hand from the Cacti directory as the poller user,
+for testing.
 
 ```console
 usage: poller_tags.php [--force] [--debug]
@@ -150,21 +193,33 @@ usage: poller_tags.php [--force] [--debug]
 
 ## Troubleshooting
 
-- If the Cacti log shows `Cannot create tag, primary device not set`, choose a
-  device in **Select Primary Device** on the **Tags** settings tab.
-- Selecting the **Primary Cacti device** target on the tag list without a
-  primary device shows a message asking you to set one in the Tags settings.
-- `Another Tags Process Still Running` appears in debug output when a previous
-  run has not finished.
-- Run `poller_tags.php --debug` to log debug messages under the `TAGS`
-  category.
+| Symptom | Cause and fix |
+| --- | --- |
+| The Cacti log shows `Cannot create tag, primary device not set`. | Choose a device in **Select Primary Device** on the **Tags** settings tab. |
+| Choosing the **Primary Cacti device** target shows a message about the primary device. | Set the primary device in the **Tags** settings, as the message says. |
+| `Another Tags Process Still Running` appears in debug output. | A previous run has not finished. |
+| The plus icon or the actions list is missing. | The user lacks the **Plugin Tags - Manage** realm. |
+| Tags do not appear on graphs. | Check **Hide tags in graphs**, the **Disable Tags** icon on the graph, the tag's **Enable** setting, and **Data Retention**. |
+| You need more detail. | Run `poller_tags.php --debug`. It logs debug messages under the `TAGS` category. |
 
-## More Information
+## Uninstall
 
-- [Plugin repository](https://github.com/Cacti/plugin_tags)
-- [README](https://github.com/Cacti/plugin_tags/blob/develop/README.md)
+Uninstalling the plugin keeps its tables and settings. Cacti 1.3 (develop) adds
+a **Remove Plugin Data Tables and Settings** action on the Plugins page. After
+you uninstall, it drops the four tables and deletes the settings whose names
+begin with `plugin_tags` or `tags_`. Back up the database first.
+
+Cacti 1.2.x has no such action, so the tables and settings stay. Back up the
+database first. Then, after you uninstall, you can drop the four tables
+yourself, naming each one, and nothing else: `plugin_tags_event`,
+`plugin_tags_event_archive`, `plugin_tags_uptime`, and `plugin_tags_state`.
+The plugin has no other removal step in 1.2.x.
+
+## Related pages
+
 - [Plugin Management](Plugins.md)
-- [Supported plugins](supported-plugins.md)
+- [Plugin repository](https://github.com/Cacti/plugin_tags) and its
+  [README](https://github.com/Cacti/plugin_tags/blob/develop/README.md)
 
 ---
 

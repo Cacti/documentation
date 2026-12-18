@@ -1,148 +1,248 @@
 # Maintenance
 
-The Maintenance Scheduler plugin (`maint`) lets you define maintenance
-windows so that other plugins stop alerting on devices while work is in
-progress. A window can be a single period or repeat every day or every week.
-Administrators who use Thold, WebSeer, or Servcheck and want planned work to
-stay quiet need it.
+The Maintenance Scheduler plugin (`maint`) lets you define maintenance windows
+so that other plugins skip checks or alerts for devices while planned work is
+in progress. A window can be a single period or repeat every day or every
+week. Use this page if you administer Cacti and want planned work to stay
+quiet.
 
-This page follows the plugin's `develop` branch, which is unreleased and can
-change. That branch declares version 1.3 and Cacti compatibility 1.2.29 in its
-`INFO` file.
+This page describes plugin version 2.0.1, the latest release. Its `INFO` file
+declares Cacti 1.2.29 as the minimum version. The development branch has the
+same code as the release.
+
+## What a schedule affects
+
+The plugin suppresses nothing by itself. It keeps the schedules and answers a
+question from other code: is this device, WebSeer URL, or Servcheck test in
+maintenance now? Only the code listed here asks. An item in the first column
+is affected while a matching schedule is active, enabled, and associated with
+that item.
+
+| Honored by | What happens during a window |
+| --- | --- |
+| Thold 2.1 | Thold still evaluates and logs the device's thresholds. Their breach counters do not advance and Thold sends no notification. |
+| WebSeer | The URL is not checked in that poller run. |
+| Servcheck | The test is not run in that poller run. |
+| Thold 2.1, device status | Thold sends no device-down or device-recovering email for the device. It only writes a log line. |
+| The Cacti SNMP agent, in Cacti core | The agent sends no failed-poll, device-down, or device-recovering notification for the device. It still updates its status tables. |
+
+The SNMP agent asks through the `is_device_in_maintenance` hook, which this
+plugin implements for devices. Any plugin can use that hook. The Intropage
+plugin reads the schedule tables to list current and upcoming windows on a
+dashboard panel; it does not suppress anything.
+
+Cacti core calls the hook only in the SNMP agent. Separately, the Devices page
+in Cacti develop uses the schedules for its **Status** filter: the maintenance
+choice (status -5) lists the devices that are in a window now. Cacti's own
+device status handling, such as marking a device down, does not check
+schedules, and neither does a plugin that calls neither the hook nor this
+plugin's check functions.
+WebSeer and Servcheck check schedules only while this plugin is enabled.
 
 ## Requirements
 
-- Plugin version 1.3 and Cacti 1.2.29 or later, as declared in `INFO`.
-- The `INFO` file lists no required plugins and the plugin runs no external
-  programs.
-- The plugin does not suppress anything by itself. A plugin that supports it
-  asks the Maintenance Scheduler whether an item is in maintenance. Cacti core
-  hooks and the Thold, WebSeer, and Servcheck plugins use this check.
-- The plugin tabs for associating items appear only when the matching plugin
-  is enabled: **Thold Devices** needs Thold, **WebSeer** needs WebSeer, and
-  **Servcheck** needs Servcheck.
-- On Cacti older than 1.2.31, the README says to add a small snippet to
-  `applySkin()` in `include/layout.js` so the **Cancel** buttons on forms
-  work. See the README for the exact code.
+- Cacti 1.2.29 or later, and PHP 8.0 or later. The plugin refuses to install,
+  upgrade, or enable on an older PHP version and writes the reason to the
+  Cacti log.
+- No required plugins and no external programs.
+- The tabs that associate items with a schedule appear only when the matching
+  plugin is enabled: **Thold Devices** needs Thold, **WebSeer** needs WebSeer,
+  and **Servcheck** needs Servcheck. WebSeer is deprecated, and Servcheck
+  replaces it.
+- On Cacti older than 1.2.31, add a short snippet to `applySkin()` in
+  `include/layout.js` so the **Cancel** buttons on forms work. The plugin
+  README gives the exact code.
 
-## Installation
+<a id="installation"></a>
+## Install and enable
 
-Install the plugin in `plugins/maint`, using the directory name `maint` rather
-than `plugin_maint`. Then follow the generic steps in
-[Plugin Management](Plugins.md) to install and enable it.
+Follow [Plugin Management](Plugins.md), with these additions. The directory
+name must be `maint`, not `plugin_maint`.
+
+1. Download the release into the plugins folder. This example assumes Cacti is
+   in `/var/www/html/cacti`:
+
+   ```sh
+   cd /var/www/html/cacti/plugins
+   sudo git clone --depth 1 --branch v2.0.1 \
+     https://github.com/Cacti/plugin_maint.git maint
+   ```
+
+2. Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. The web server does not need
+   write access to the plugin code.
+
+3. Open **Console > Configuration > Plugins**, then install and enable
+   **Maintenance Scheduler**.
 
 Installation creates two tables, `plugin_maint_schedules` and
-`plugin_maint_hosts`. Uninstalling the plugin leaves both tables in place.
+`plugin_maint_hosts`.
+
+## Upgrade
+
+1. Back up the Cacti database.
+2. Disable the plugin under **Console > Configuration > Plugins**. Do not
+   uninstall it.
+3. Replace the plugin files with the new release in `plugins/maint` and check
+   the ownership.
+4. Enable the plugin and open **Console > Management > Maintenance
+   Schedules**. The plugin updates its tables when its version changes, and
+   then removes files that the new release no longer ships.
+
+Plugin version 2.0 changed three behaviors that matter when you upgrade from
+1.3:
+
+- Saving a schedule and every bulk action need a POST request with the Cacti
+  security token. A link that used GET changes nothing.
+- The two device actions need the **Maintenance Schedules** realm, not only
+  the Devices realm.
+- The plugin refuses to associate item ID 0. That ID is a wildcard that puts
+  every item of one type in maintenance. Rows with ID 0 that an earlier
+  version saved still match when the plugin checks a device, and an upgrade
+  does not remove them. A schedule with such a row puts every device in
+  maintenance during its window. To look for them, run this query:
+
+  ```sql
+  SELECT * FROM plugin_maint_hosts WHERE host = 0;
+  ```
+
+  Each row it returns belongs to the schedule in its `schedule` column. Open
+  that schedule on the **Maintenance Schedules** page and remove the
+  association, or delete the schedule.
 
 ## Permissions
 
-| Realm | Pages |
+| Realm | Allows |
 | --- | --- |
-| **Maintenance Schedules** | `maint.php` |
+| **Maintenance Schedules** | The page `maint.php`, and the two maintenance actions on the **Devices** list and the device edit page. |
 
-The realm is added to the **System Administration** role when Cacti supports
-role augmentation. Grant the realm to any other user who must manage
-schedules.
+When Cacti supports role augmentation, the plugin adds the realm to the
+**System Administration** role. Grant the realm to any other user who must
+manage schedules. A user with only the Devices realm does not see the
+maintenance actions, and the actions refuse that user.
 
 ## Settings
 
-The plugin has no settings page. Everything is configured on each schedule,
-described below.
+The plugin has no settings page. Each schedule holds its own settings.
 
-## Using Maintenance
+| Field | Default | What it changes |
+| --- | --- | --- |
+| **Schedule Name** | New Maintenance Schedule | The name shown in lists. The plugin removes `<`, `>`, quotes, and backslashes. |
+| **Enabled** | Checked | A schedule that is not enabled is never active. |
+| **Schedule Type** | **One Time** | **One Time** is active once. **Recurring** repeats. |
+| **Interval** | **Every Day** | Shown for **Recurring** only. Choose **Every Day** or **Every Week**. |
+| **Start Time** | The time you open the form | When the window starts. The form accepts most date and time formats. |
+| **End Time** | One hour after the form opens | When the window ends. It must be later than the start time. |
+
+## Daily tasks
 
 Open **Console > Management > Maintenance Schedules**. The list shows each
 schedule with its name, whether it is active now, type, start, end, interval,
-and enabled state.
+and enabled state. Use **Search** to filter. The search matches the schedule
+name, and, when Thold is enabled, the hostname, description, location, and
+site name of its devices. When Servcheck is enabled, it also matches the host
+name and name of its tests.
 
-The following example uses synthetic data. It shows the schedule list with
-three schedules: a one-time schedule that is active, a one-time schedule that
-is disabled, and a weekly recurring schedule.
+The screenshot shows three synthetic schedules: a one-time schedule that is
+active, a one-time schedule that is disabled, and a weekly recurring schedule.
 
 ![Three synthetic schedules in the list](images/plugin-maint-schedules.png)
 
-Use the **Search** box to filter the list. The search also matches the
-hostname, description, location, and site name of associated Thold devices and
-the hostname and description of associated Servcheck tests.
-
 ### Create a schedule
 
-1. Open **Console > Management > Maintenance Schedules** and click the plus
+1. Open **Console > Management > Maintenance Schedules** and select the plus
    icon.
 2. On the **General** tab, enter a **Schedule Name** and leave **Enabled**
    checked.
-3. Choose a **Schedule Type**: **One Time** or **Recurring**.
-4. For a recurring schedule, choose an **Interval**: **Every Day** or
-   **Every Week**.
-5. Set **Start Time** and **End Time**. The form accepts most date and time
-   formats.
-6. Click **Create**.
+3. Choose a **Schedule Type**. For **Recurring**, choose an **Interval**.
+4. Set **Start Time** and **End Time**.
+5. Select **Create**. If the end is not after the start, Cacti shows an error
+   and does not save the schedule.
 
-The new schedule opens with additional tabs for associating items.
+The saved schedule opens with the tabs for associating items.
 
 ### Associate items with a schedule
 
+A schedule affects only the items that you associate with it.
+
 1. Open the schedule and select the **Thold Devices**, **WebSeer**, or
-   **Servcheck** tab.
-2. Filter the list if needed. The device tab filters by site, data collector,
-   location, and template, and can show only associated items.
-3. Check the items and choose the **Associate** action, then click
-   **Continue**. Choose **Disassociate** to remove them.
+   **Servcheck** tab. The tab shows a message until you save the schedule.
+2. Filter the list if needed. The device tab filters by **Site**, **Data
+   Collector**, **Location**, and **Template**, and can show only associated
+   items.
+3. Check the items, choose **Associate** from the actions list, and select
+   **Go**, then **Continue**. Choose **Disassociate** to remove items.
 
-Items cannot be associated before the schedule is saved, because the tabs show
-a message that the schedule must be created first.
+The **Thold Devices** tab lists every Cacti device, not only devices with
+thresholds. The **Associated Schedules** column shows the other schedules for
+each item.
 
-### Schedule actions
+### Change or remove schedules
 
-On the schedule list, select schedules and use the actions:
+Check schedules in the list and choose an action:
 
-- **Update Time (Now + 1 Hour)** sets the selected schedules to start now and
-  end in one hour.
-- **Delete** removes the schedules and disassociates their devices.
+- **Update Time (Now + 1 Hour)** sets each selected schedule to start at the
+  current minute and end one hour later.
+- **Delete** removes the schedules and their associations.
 
 ### Put a device in maintenance from the device list
 
-The plugin adds two actions to the **Devices** list under **Console >
-Management > Devices**, and two links at the top of the device edit page:
+The plugin adds two actions to **Console > Management > Devices**, and two
+links at the top of the device edit page. You need the **Maintenance
+Schedules** realm.
 
 - **Enable maintenance for this device (now+1h)** creates a schedule that
-  starts now and ends in one hour, and associates the selected devices with it.
-  The confirmation page lets you set a schedule name (the default is Quick
-  Maintenance), choose **One Time** or **Recurring**, and pick **Every Day**
-  or **Every Week** for a recurring schedule.
+  starts now and ends in one hour, and associates the selected devices with
+  it. The confirmation page lets you set the **Schedule name** (the default is
+  Quick Maintenance), the **Schedule Type**, and, for **Recurring**, **Every
+  Day** or **Every Week**.
 - **Add device(s) to existing maintenance schedule** associates the selected
   devices with a schedule that you choose.
 
-## Background Processing
+Both actions say how many devices they changed.
 
-The plugin has no poller hook and no scheduled task. When another plugin asks
-whether an item is in maintenance, the plugin looks up the schedules for that
-item and checks the time.
+### Verify that a window works
 
-- A one-time window is active from its start time up to, but not including,
-  its end time.
+1. Create a schedule that covers the current time and associate one test
+   device.
+2. Confirm that the schedule list shows **Yes** in the **Active** column.
+3. Wait for the next poller cycle. With debug logging on, WebSeer and
+   Servcheck write `Maintenance schedule active, skipped` for the item.
+
+## How the plugin decides
+
+The plugin has no poller hook and no scheduled task. When another plugin asks,
+the plugin finds the enabled schedules for that item and checks the time.
+
+- A window is active from its start time up to, but not including, its end
+  time.
 - When a recurring window has ended, the next check moves its start and end
-  forward by whole days until the window is in the future or current. The new
-  times are saved to the schedule and logged with an `INFO` message in the
-  `MAINT` log category. The wall-clock hour stays the same across daylight
-  saving changes.
+  forward by whole days until the window is current or in the future. The
+  plugin saves the new times and logs an `INFO` message in the `MAINT` log
+  category. The local hour stays the same across daylight saving changes.
 
 ## Troubleshooting
 
-- If a recurring schedule never becomes active, check the Cacti log for a
-  `WARNING` message from `MAINT` saying the schedule has an invalid recurring
-  interval. The interval must be a whole number of days, so choose **Every
-  Day** or **Every Week** and save the schedule again.
-- A schedule must be **Enabled** and associated with the item to take effect.
-- If **Cancel** buttons do nothing on Cacti older than 1.2.31, apply the
-  `applySkin()` change from the README.
+| Symptom | Cause and fix |
+| --- | --- |
+| A recurring schedule never becomes active. | Look in the Cacti log for a `WARNING` from `MAINT` about an invalid recurring interval. Choose **Every Day** or **Every Week** and save again. |
+| Alerts continue during a window. | Check that the schedule is **Enabled**, that it is associated with that item, and that the plugin in question is in the table above. |
+| The **Thold Devices**, **WebSeer**, or **Servcheck** tab is missing. | Enable the matching plugin. |
+| The device actions are missing. | The user lacks the **Maintenance Schedules** realm. |
+| **Cancel** buttons do nothing on Cacti older than 1.2.31. | Apply the `applySkin()` change from the plugin README. |
+| The plugin does not install and the Cacti log names a PHP version. | Upgrade to PHP 8.0 or later. |
 
-## More Information
+## Uninstall
 
-- [Plugin repository](https://github.com/Cacti/plugin_maint)
-- [README](https://github.com/Cacti/plugin_maint/blob/develop/README.md)
+Uninstalling the plugin leaves the `plugin_maint_schedules` and
+`plugin_maint_hosts` tables in the database.
+
+## Related pages
+
 - [Plugin Management](Plugins.md)
-- [Supported plugins](supported-plugins.md)
+- [Thold](Plugin-Thold.md)
+- [Plugin repository](https://github.com/Cacti/plugin_maint) and its
+  [README](https://github.com/Cacti/plugin_maint/blob/develop/README.md)
 
 ---
 
