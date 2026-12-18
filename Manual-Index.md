@@ -284,6 +284,7 @@ Install and manage plugins, or read the guide for one. To write a plugin, see
 - [Nagios Plugin for Cacti](Plugin-Npc.md)
 - [QuickTree](Plugin-Quicktree.md)
 - [ReportIt](Plugin-Reportit.md)
+- [REST API](Plugin-Restapi.md)
 - [Router Configs](Plugin-Routerconfigs.md)
 - [Service Check](Plugin-Servcheck.md)
 - [Slowlog](Plugin-Slowlog.md)

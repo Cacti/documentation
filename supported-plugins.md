@@ -35,6 +35,7 @@ under `plugins/NAME`, using the directory name declared by that plugin.
 | [Nagios Plugin for Cacti](https://github.com/Cacti/plugin_npc) | View Nagios status and history stored through NDOUtils. [Manual page](Plugin-Npc.md). | `plugins/npc` |
 | [QuickTree](https://github.com/Cacti/plugin_quicktree) | Collect graphs into a personal playlist and save them as a graph tree. [Manual page](Plugin-Quicktree.md). | `plugins/quicktree` |
 | [ReportIt](https://github.com/Cacti/plugin_reportit) | Generate and schedule tabular reports from RRD data. [Manual page](Plugin-Reportit.md). | `plugins/reportit` |
+| [REST API](https://github.com/Cacti/plugin_restapi) | Read Cacti data, and change some of it, over HTTPS with API keys, rate limits, and an OpenAPI description. [Manual page](Plugin-Restapi.md). | `plugins/restapi` |
 | [Router Configs](https://github.com/Cacti/plugin_routerconfigs) | Back up network device configurations and compare revisions. [Manual page](Plugin-Routerconfigs.md). | `plugins/routerconfigs` |
 | [Service Check](https://github.com/Cacti/plugin_servcheck) | Check network services, responses, and certificate expiry. [Manual page](Plugin-Servcheck.md). | `plugins/servcheck` |
 | [Slowlog](https://github.com/Cacti/plugin_slowlog) | Import and analyze MySQL or MariaDB slow query logs. [Manual page](Plugin-Slowlog.md). | `plugins/slowlog` |
