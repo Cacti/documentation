@@ -27,7 +27,10 @@ name. Use a plugin-specific namespace for classes. Keep the lifecycle function
 names Cacti looks up, such as `plugin_example_version()`, in the global
 namespace.
 
-[Download the example plugin](resources/example.tgz).
+[Download the example plugin](resources/example.tgz). Its `INFO` file sets
+`compat = 1.2.0`. After you copy it, set `compat` to the oldest Cacti version
+that you test, as described in
+[Plugin Development](Plugin-Development.md#info-file-structure).
 
 ## Publishing Your Plugin
 

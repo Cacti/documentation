@@ -27,7 +27,8 @@ statement functions for values to avoid the risk of SQL injection
 attacks from the Cacti website. Examples include:
 
 ```php
-// Example prepared statements
+// Example prepared statements. Validate request input first.
+$id       = get_filter_request_var('id');
 $hostname = db_fetch_cell_prepared('SELECT hostname FROM host WHERE id = ?', [$id]);
 $host     = db_fetch_row_prepared('SELECT * FROM host WHERE id = ?', [$id]);
 $graphs   = db_fetch_assoc_prepared('SELECT * FROM graph_local WHERE host_id = ?', [$id]);
@@ -48,15 +49,12 @@ concatenate user-supplied SQL, even when ordinary values are parameterized.
    should be wrapped onto a continuation line for ease of use and readability.
    The following keywords should also be placed at the start of a new line:
 
-   - join statements (excluding JOIN itself which should not be used) (e.g.,
-     INNER
-      JOIN, LEFT JOIN, RIGHT JOIN, OUTER JOIN, CROSS JOIN)
+   - join statements, such as INNER JOIN, LEFT JOIN, RIGHT JOIN, OUTER JOIN,
+     and CROSS JOIN. Do not use a bare JOIN.
 
-      **Note:** \*Any implicit join or JOIN without one of the modifiers should
-      be
-      converted to an explicit join with a modifier. When converting the
-      implicit
-      join statement, remember to remove the WHERE joining clause.
+      **Note:** Convert any implicit join, or JOIN without one of the
+      modifiers, to an explicit join with a modifier. When you convert an
+      implicit join, remove the joining condition from the WHERE clause.
 
    - AND / OR
 
@@ -101,16 +99,16 @@ $templates = db_fetch_assoc_prepared('SELECT DISTINCT gt.id, gt.name
     INNER JOIN graph_templates_graph AS gtg
     ON gt.id = gtg.graph_template_id
     INNER JOIN graph_templates_item AS gti
-    ON gtg.graph_template_id=gti.graph_template_id
+    ON gtg.graph_template_id = gti.graph_template_id
     INNER JOIN data_template_rrd AS dtr
-    ON gti.task_item_id=dtr.id
+    ON gti.task_item_id = dtr.id
     INNER JOIN data_template_data AS dtd
-    ON dtd.data_template_id=dtr.data_template_id
+    ON dtd.data_template_id = dtr.data_template_id
     AND dtd.local_data_id = 0
-    WHERE gtg.local_graph_id=0
+    WHERE gtg.local_graph_id = 0
     AND dtr.local_data_id = 0
     AND dtd.local_data_id = 0
-    AND dtd.data_input_id in (?,?,?)
+    AND dtd.data_input_id IN (?, ?, ?)
     ORDER BY gt.name',
     [2, 11, 12]);
 ```
@@ -121,7 +119,7 @@ $templates = db_fetch_assoc_prepared('SELECT DISTINCT gt.id, gt.name
 
 ```php
 $user_realms = db_fetch_assoc('SELECT ua.id, uar.realm_id
-    FROM user_auth ua, user_auth_realms uar
+    FROM user_auth ua, user_auth_realm uar
     WHERE ua.id = uar.user_id');
 ```
 
@@ -129,8 +127,8 @@ $user_realms = db_fetch_assoc('SELECT ua.id, uar.realm_id
 
 ```php
 $user_realms = db_fetch_assoc('SELECT ua.id, uar.realm_id
-    FROM user_auth ua
-    INNER JOIN user_auth_realms uar
+    FROM user_auth AS ua
+    INNER JOIN user_auth_realm AS uar
     ON ua.id = uar.user_id');
 ```
 

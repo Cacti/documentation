@@ -19,7 +19,7 @@ For the card grid, its controls and saving a layout, see the
 | --- | --- |
 | PHP helpers | `lib/html.php`, one `card_*()` function per chart |
 | Styles | `include/css/card-widgets.css`, loaded by the standard page header |
-| Colours | The `--cc-sev-*` and `--cc-series-*` custom properties |
+| Colors | The `--cc-sev-*` and `--cc-series-*` custom properties |
 
 The gauge, bar, statistic, stacked bar, bullet and sparkline helpers came
 with the original Card API. The distribution, tiles, mini bar, pill, donut,
@@ -68,25 +68,27 @@ example's Intropage panel, installed in Cacti 1.2.x and develop.
   out rather than drawn at 0.
 - **Name every chart.** Trend charts, the waffle and the mini bar take an
   accessible name. Make it say what is measured and over what period.
-- **Do not rely on colour.** Pair a coloured state with words, such as a
+- **Do not rely on color.** Pair a colored state with words, such as a
   legend, a tile label or the statistic's **Better** and **Worse** text.
 
-### Severity and series colours
+### Severity and series colors
 
-Most helpers take a severity that colours the chart. `card_severity()`
+Most helpers take a severity that colors the chart. `card_severity()`
 accepts these tokens:
 
-| Token passed | Colour | Custom property |
+| Token passed | Color | Custom property |
 | --- | --- | --- |
 | `up`, `good` | Green | `--cc-sev-up` |
 | `warn`, `warning`, `recovering` | Orange | `--cc-sev-warn` |
 | `down`, `bad`, `error` | Red | `--cc-sev-down` |
-| anything else, or omitted | Neutral grey | |
+| anything else, or omitted | Neutral gray | |
 
 The multi-line chart, and donut segments given no severity, use the
-series palette `--cc-series-1` to `--cc-series-6` in order. Its defaults
-are the Okabe-Ito colour-blind-safe colours. Set any of these properties
-on a grid, a card or the theme to retint the charts.
+series palette `--cc-series-1` to `--cc-series-16` in order, and the
+sequence repeats after the sixteenth series. The defaults of the first six
+are the Okabe-Ito color-blind-safe colors. Series 7 to 16 use other hues.
+Set any of these properties on a grid, a card, or the theme to retint the
+charts, and set all sixteen to retint every series.
 
 ## Single values
 
@@ -138,7 +140,7 @@ return card_bar(42, __('/var: 42% of 20 GB used', 'carddemo'), 'up');
 `card_minibar($percent, $label = '', $severity = 'none')`
 
 A thin inline bar sized for a table cell. `$label` becomes its tooltip and
-accessible name. Keep the number in a neighbouring cell so it can be read
+accessible name. Keep the number in a neighboring cell so it can be read
 and sorted.
 
 ```php
@@ -165,7 +167,7 @@ return $html . '</tbody></table>';
 `card_stat($value, $label, $delta = null, $higher_is_better = true)`
 
 A large value with a caption. Pass `$delta`, a change in percent, to add an
-arrow for its direction. The colour, a tooltip and text for screen readers
+arrow for its direction. The color, a tooltip and text for screen readers
 say whether that change is better or worse. Set `$higher_is_better` to
 false for measurements such as latency or errors. Without `$delta` the
 markup is the same as before the change indicator existed.
@@ -181,7 +183,7 @@ return card_stat('12.4 ms', __('Average latency', 'carddemo'), 6.2, false);
 
 `card_pill($text, $severity = 'none')`
 
-A small coloured label for a state, inline with text or in a table.
+A small colored label for a state, inline with text or in a table.
 
 ```php
 return card_pill(__('Online', 'carddemo'), 'up') . ' '
@@ -199,7 +201,7 @@ return card_pill(__('Online', 'carddemo'), 'up') . ' '
 `card_tiles($tiles)`
 
 A grid of counts. Each tile is an array of `value`, `label` and an optional
-`severity` that colours its border and value. The grid fits as many tiles
+`severity` that colors its border and value. The grid fits as many tiles
 on a line as the card allows.
 
 ```php
@@ -219,7 +221,7 @@ return card_tiles([
 
 One bar split into parts of a whole. Each segment is an array of
 `percent`, `severity` and an optional `label`. Calculate the percentages
-from one total. Set `$legend` to true to list the labelled segments.
+from one total. Set `$legend` to true to list the labeled segments.
 
 ```php
 return card_stackbar([
@@ -238,14 +240,14 @@ return card_stackbar([
 false)`
 
 Parts of a whole drawn clockwise from the top. A segment with a
-`severity` takes that colour. A segment without one takes the next series
-colour, so the same helper suits states and categories. Segments stop at
-100%. The chart's accessible name lists the centre label and each labelled
+`severity` takes that color. A segment without one takes the next series
+color, so the same helper suits states and categories. Segments stop at
+100%. The chart's accessible name lists the center label and each labeled
 segment with its share, such as `18.3k: kern 46%, daemon 27%, auth 18%,
 local7 9%`.
 
 ```php
-// segments without a severity take the series colours in order
+// segments without a severity take the series colors in order
 return card_donut([
     ['percent' => 46, 'label' => 'kern'],
     ['percent' => 27, 'label' => 'daemon'],
@@ -254,7 +256,7 @@ return card_donut([
 ], '18.3k', __('messages', 'carddemo'), true);
 ```
 
-Keep the centre text short. A long caption overflows the hole, so put
+Keep the center text short. A long caption overflows the hole, so put
 detail in the legend or the card instead.
 
 ![Donut of syslog facilities][donut]
@@ -353,7 +355,7 @@ return card_sparkline([99.2, 99.6, 99.1, 98.4, 97.9, 99.0, 99.7, 99.8], __('Avai
 
 Several lines on one shared scale, such as inbound and outbound traffic.
 Each series is an array of `values` and an optional `label`, and takes the
-next series colour. Sample N of every series is drawn at the same
+next series color. Sample N of every series is drawn at the same
 position. An unknown sample is skipped and the line joins the samples on
 either side of it, so the later samples keep their position but the line
 shows no break; say so in the card if missing periods matter. A series
@@ -491,7 +493,7 @@ Register, authorize and remove panels as described in
 
 - [Chart helpers on 1.2.x][php-12x] and [on develop][php-dev]
 - [Chart styles on 1.2.x][css-12x] and [on develop][css-dev]
-- [Chart unit tests][tests] and [browser regressions][e2e]
+- [Chart unit tests][tests] and [browser regressions][e2e] (1.2.x only)
 
 [gallery]: images/card-charts-gallery.png
 [gauge]: images/card-charts-gauge.png

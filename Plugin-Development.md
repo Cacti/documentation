@@ -82,11 +82,19 @@ section.
   Each entry gives the directory name and can include a colon followed by a
   minimum version. For example, `thold:1.2.1 monitor:2.0` requires Thold 1.2.1
   or later and Monitor 2.0 or later.
+- `php` sets the PHP versions the plugin supports, such as `>=8.3`. A bare
+  version sets the minimum. Separate several comparisons with a space.
+  Cacti refuses to install the plugin on a PHP version outside the range.
+- `extensions` lists PHP extensions that must be loaded, such as
+  `extensions = gmp intl`. Separate names with spaces or commas. Cacti
+  refuses to install the plugin when one is missing.
 - `capabilities` is a comma-separated list of flags that describe which
   operations the plugin supports on a remote data collector.
 - `nosync` is a comma-separated list of files or directories to skip at the
   top level of the plugin directory. An entry such as `*.csv` skips files with
-  that extension at the top level. Throughout the directory tree, Cacti skips
+  that extension at the top level. Cacti always skips `.git`, `.github`,
+  `.gitattributes`, and `tests` at the top level, with or without `nosync`.
+  Throughout the directory tree, Cacti skips
   files ending in `tar`, `gz`, `zip`, `tgz`, `ttf`, `z`, `exe`, `pack`,
   `swp`, and `swo`.
 
@@ -155,14 +163,17 @@ exists before calling it from a plugin that also supports Cacti 1.2.
   modes drop empty strings and `null`. An empty list returns an empty
   placeholder string; skip the query in that case.
 - `db_insert_batch($table, $columns, $rows, $chunk = 200, $replace = false,
-  $update_columns = [])` writes rows with prepared multi-row `INSERT` or
-  `REPLACE` statements of at most `$chunk` rows. Each row is a list in
-  `$columns` order or an array keyed by column name. `$update_columns` adds
-  `ON DUPLICATE KEY UPDATE` for the listed columns. Each chunk is its own
-  statement, so call it inside `db_begin_transaction()` when the batch must be
-  all or nothing. It validates the whole input first and returns `false`
-  without a query when it is invalid, for example an unsafe table or column
-  name or a row with the wrong number of values.
+  $update_columns = [], $log = true, $db_conn = false)` writes rows with
+  prepared multi-row `INSERT` or `REPLACE` statements of at most `$chunk`
+  rows. Each row is a list in `$columns` order or an array keyed by column
+  name. `$update_columns` adds `ON DUPLICATE KEY UPDATE` for the listed
+  columns, which must be in `$columns`; do not combine it with `$replace`.
+  Set `$log` to `false` to suppress error logging, and pass `$db_conn` to use
+  another connection. Each chunk is its own statement, so call it inside
+  `db_begin_transaction()` when the batch must be all or nothing. It
+  validates the whole input first and returns `false` without a query when it
+  is invalid, for example an unsafe table or column name or a row with the
+  wrong number of values.
 - `db_is_safe_identifier($identifier)` returns `true` when a table or column
   name has only letters, digits and underscores.
 - `db_format_qualified_identifier($identifier)` validates a table name, or

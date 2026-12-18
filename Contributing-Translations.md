@@ -27,10 +27,10 @@ msgfmt --check-format -o /dev/null locales/po/cacti.pot
 
 The script requires GNU gettext (`xgettext`) and `realpath` (GNU coreutils). It
 finds the repository from its own location and writes `locales/po/cacti.pot`;
-`msgfmt` validates the template. It reads only PHP files at most two directory
-levels below the repository root, so confirm that each new or changed message
-appears in the template, especially for files in deeper directories. Review the
-resulting diff and keep it focused on the changed strings.
+`msgfmt` validates the template. It reads every PHP file in the repository
+except plugins, `include/vendor`, `tests`, `node_modules`, and dot files and
+directories. Review the resulting diff and keep it focused on the changed
+strings.
 
 Commit the source template, `locales/po/cacti.pot`, with your code change.
 Leave per-language `.po` and compiled `.mo` updates to Weblate.

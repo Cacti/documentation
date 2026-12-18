@@ -31,10 +31,14 @@ Extract [workflowdemo version 2](resources/workflowdemo-2.zip) over
 php plugins/workflowdemo/upgrade.php
 ```
 
-This is a CLI entry point supplied by the example. Replacing `INFO`
-changes the version on disk. The migration separately updates the version
-in `plugin_config` after verifying the database change. It accepts an
-installed version of `1.0` or `2.0` and requires version `2.0` on disk.
+This is a CLI entry point supplied by the example, which you can use to
+rehearse the schema change. A plugin that Cacti upgrades itself should
+provide the upgrade step described in
+[Use the upgrade step that Cacti runs](#use-the-upgrade-step-that-cacti-runs).
+Replacing `INFO` changes the version on disk. The migration separately
+updates the version in `plugin_config` after verifying the database change.
+It accepts an installed version of `1.0` or `2.0` and requires version `2.0`
+on disk.
 
 The same column definition is used on upgrade and fresh installation:
 
@@ -104,6 +108,39 @@ SELECT COUNT(*) FROM plugin_workflowdemo_devices;
 Expect the `note` column and zero records. This distinguishes a working
 fresh install from an upgrade that only succeeds when historical data or
 an earlier installation step is present.
+
+## Use the upgrade step that Cacti runs
+
+Cacti has its own upgrade contract. Define the function
+`plugin_<name>_upgrade($old, $new)` in the plugin's `setup.php`. For the
+example, that is `plugin_workflowdemo_upgrade($old, $new)`. Cacti passes the
+installed version and the version on disk. Return `false` to refuse the
+upgrade before you change anything. Throw an exception for any failure after
+you start changing data.
+
+If the step fails, Cacti puts back the plugin files that it saved before the
+upgrade, when it saved them, and resets the version in `plugin_config`. If it
+cannot put the files back, the plugin stays **Awaiting Upgrade** so that you
+can retry. If the restore stops part way, or the step had already changed the
+database, the plugin is set to **Disabled by Error**. Cacti does not undo
+database changes that the step made, so make each change safe to run again, as
+the example does.
+A step that takes no arguments, or a plugin that has only
+`plugin_<name>_check_config()`, still runs, but Cacti cannot refuse the
+upgrade through its return value. Cacti runs the step and the rollback in
+`lib/Plugin/PluginInstaller.php`.
+
+After you load or restore plugin files, the plugin shows the status
+**Awaiting Upgrade** on **Console > Configuration > Plugins**. Cacti refuses
+to enable, disable, or check the plugin until the upgrade runs. To finish the
+upgrade from the command line, run this command from the Cacti root:
+
+```console
+php cli/plugin_manage.php --plugin=workflowdemo --upgrade
+```
+
+The command prints the outcome. Verify the result with the same
+`plugin_config` and `SHOW COLUMNS` queries that you used above.
 
 ---
 
