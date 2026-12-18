@@ -38,15 +38,22 @@ SNMP, and device availability checks have their own network requirements.
 
 ## Data Collector User Interface
 
-The image below shows the current online collector (aka pollers).  On this page,
-we can see the current, average, and max data collection times, the
-**Data Collector** processes and threads used, the number of **Devices** as well
-as what those **Devices** are polling.  The Actions drop-down allows you to
-Enable, Disable, and Delete **Remote Data Collectors**.  There is also a
-`Full Sync` option there.  The `Full Sync` option will replicate key Cacti
-tables to the selected **Remote Data Collectors** for things like
-authentication,
-global settings, etc.
+Open **Console > Data Collection > Data Collectors**. The image below shows the
+current online collectors (also called pollers). The page shows the current,
+average, and maximum data collection times, the **Data Collector** processes
+and threads used, the number of **Devices**, and what those **Devices** are
+polling. The Actions drop-down offers these actions:
+
+- **Delete**, **Disable**, and **Enable** the selected **Data Collectors**.
+- **Clear Statistics** clears the collection statistics of the selected
+  **Data Collectors**.
+- **Full Sync** replicates key Cacti tables, such as the authentication and
+  global settings tables, to the selected **Remote Data Collectors**.
+- **Auth Sync** sends only the authentication data to the selected
+  **Remote Data Collectors**.
+
+Cacti shows **Full Sync** and **Auth Sync** only on the **Main Data Collector**
+and only to users with the Settings permission.
 
 In the current Cacti design, you should not have to perform a `Full Sync`
 very often.  It would mainly be used to push the user database and global

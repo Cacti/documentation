@@ -3,26 +3,25 @@
 ## Aggregate Overview
 
 **Aggregate Templates** are a special form of a **Graph Template**. They allow
-you to easily create **Graphs** that combine data from multiple common
-**Graphs** from multiple **Devices**, and allow you to easily manage the
-resulting **Aggregate Graphs** to add and remove elements from other common
-**Graphs**.
+you to create **Graphs** that combine data from multiple common **Graphs** from
+multiple **Devices**, and to manage the resulting **Aggregate Graphs** by adding
+and removing elements from other common **Graphs**.
 
 To create **Aggregate Graphs** that are managed through a Template, you first
 must create the **Aggregate Template**. Then from the Cacti **Graphs** page, you
 can select the **Graphs** that you want used as part of the **Aggregate**. You
-then select `Create Aggregate from Template` from the Cacti Actions drop-down.
+then select **Create Aggregate from Template** from the Actions drop-down.
 
 Once you have created your **Aggregate Graphs**, they behave like any other
-Cacti Graph. They can be a part of a Tree, zoomed, etc. They have an added
-bonus - you can add and remove **Graphs** from aggregate in a very controlled
-way, reducing the effort to maintain them during their life-cycle.
+Cacti Graph. They can be part of a Tree and you can zoom them. You can also
+add and remove **Graphs** from an aggregate in a controlled way, which reduces
+the effort to maintain them.
 
 If you wish to change settings for **Graphs** managed by the **Aggregate
-Template**, simply make the changes in the **Aggregate Template**, and they
-will cascade to attached **Aggregate Graphs** with **Propagation Enabled**. An
-aggregate whose propagation has been disabled no longer follows these template
-settings. See [Aggregate Graphs](Aggregates.md) for membership and propagation.
+Template**, make the changes in the **Aggregate Template**. They cascade to
+attached **Aggregate Graphs** with **Propagation Enabled**. An aggregate whose
+propagation is disabled no longer follows these template settings. See
+[Aggregate Graphs](Aggregates.md) for membership and propagation.
 
 ## Aggregate Template Interface
 
@@ -35,10 +34,11 @@ that allows you to define the Graph Canvas as well as its formatting. You
 should experiment until you find the mechanism that works best to suit your
 needs.
 
-The `Aggregate Template` `Prefix` setting allows you to provide a pattern to be
-applied to the **Aggregate Graph** legend items. Any `host`, `query` or `input`
-references can be used in the `Prefix` section in order to uniquely identify the
-**Graph Item**.
+The `Prefix` setting of the **Aggregate Template** provides a pattern that
+Cacti applies to the **Aggregate Graph** legend items. You can use any `host`,
+`query`, or `input` variable in the `Prefix` to identify each **Graph Item**
+uniquely. The **Prefix Replacement Values** list on the edit page, and on the
+**Create Aggregate from Template** page, shows the variables that you can use.
 
 There are several `Graph Types` transformations that deal with how `AREA`,
 `LINEX` and `STACK` items are handled in the resulting **Aggregate Graph**,
@@ -46,20 +46,19 @@ they include:
 
 - **Keep Graph Types** - No transformation will occur. All `AREA`, `LINE`, and
   `STACKS` will be unchanged.
-- **Keep Type and Stack** - Which means the types will be preserved, but all
-  data will be stacked instead of simply LINEX it will be transformed to
-  LINEX:STACK
-- **Convert to Area/STACK Graph** - All `LINEX` will be converted to `AREA` and
-  stacked.
-- **Convert to LINE1** - All **Graph Items** will be converted to `LINE1`
-- **Convert to LINE2** - All **Graph Items** will be converted to `LINE2`
-- **Convert to LINE3** - All **Graph Items** will be converted to `LINE3`
-- **Convert to LINE1/Stack** - All **Graph Items** will be converted to `LINE1`
+- **Keep Type and STACK** - Cacti keeps the types but stacks all data. A
+  `LINEX` item becomes `LINEX:STACK`.
+- **Convert to AREA/STACK Graph** - All `LINEX` items are converted to `AREA`
   and stacked.
-- **Convert to LINE2/Stack** - All **Graph Items** will be converted to `LINE2`
-  and stacked.
-- **Convert to LINE3/Stack** - All **Graph Items** will be converted to `LINE3`
-  and stacked.
+- **Convert to LINE1 Graph** - All **Graph Items** are converted to `LINE1`.
+- **Convert to LINE2 Graph** - All **Graph Items** are converted to `LINE2`.
+- **Convert to LINE3 Graph** - All **Graph Items** are converted to `LINE3`.
+- **Convert to LINE1/STACK Graph** - All **Graph Items** are converted to
+  `LINE1` and stacked.
+- **Convert to LINE2/STACK Graph** - All **Graph Items** are converted to
+  `LINE2` and stacked.
+- **Convert to LINE3/STACK Graph** - All **Graph Items** are converted to
+  `LINE3` and stacked.
 
 The `Totaling` setting has multiple values. They include:
 
@@ -99,19 +98,19 @@ order. The options include:
 The `Graph Template Items` section allows you to either Skip or Total (aka
 include) the **Graph Items** in the resulting **Aggregate Graphs**. When you
 think about how a resulting **Aggregate** graph will look, there are some
-elements that simply will not result in a good looking **Graph**. In those cases
+elements that do not result in a good looking **Graph**. In those cases
 you will want to remove them from the resulting **Aggregate Graphs**.
 
 The `Color Template` option allows you to use differing Color rotations when
 displaying elements on the resulting **Aggregate Graphs**. **Color Templates**
-can be added and removed from the **Color Templates** menu pick under
-`Console > Templates`.
+can be added and removed under **Console > Templates > Color**.
 
 ![Aggregate Templates Edit Canvas Options](images/aggregate-templates-edit2.png)
 
 The several sections allow you to override any of the common **Graph Template**
-elements from the resulting **Aggregate Graph**. We will not explain those
-options here, only let you know that you can override them in your resulting
+elements from the resulting **Aggregate Graph**. This page does not explain
+those options here, only let you know that you can override them in your
+resulting
 **Aggregate Graph**.
 
 ![Aggregate Templates Edit Common Options](images/aggregate-templates-edit3.png)

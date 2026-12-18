@@ -1,38 +1,29 @@
 # Script Data Query Walkthrough
 
-The goal of this HowTo will be to show the **principles of writing a Script Query**,
-including script, XML and all needed templates. Why should you create such a
-thing? Suppose your target features some indexed readings that are **not**
-available via SNMP but by some other method (e.g. wget/cgi, ssh, NRPE, …).
-Writing Script Data Queries works very much the same way as SNMP Data Queries.
-But nevertheless, I'll take you through all of the steps now.
+This walkthrough shows how to write a **Script Query**: the script, the XML
+file, and all needed templates. Use a script query when your target has indexed
+readings that are **not** available through SNMP but through another method,
+for example HTTP, SSH, or NRPE. A script query works much like an SNMP data
+query. You need basic PHP skills and the knowledge of [Data
+Queries](Data-Queries.md).
 
-The example uses PHP. Why PHP? First, it's easier to copy stuff from already
-existing PHP scripts. Second, it would be possible to use Cacti functions. It
-should be possible to imagine how this works with other programming languages.
-Strictly speaking, I'm not that much of a PHP expert. So be patient with me.
+The example gathers interface traffic data. Interface traffic is available
+through SNMP and an SNMP query is faster, so use the example to learn the
+principles and not for production. The script is written in PHP because you
+can reuse Cacti functions and existing PHP scripts. The same principles apply
+to other languages.
 
-Please pay attention. This HowTo will not explain how to write a **Script Server
-Data Query** (yes, there is such a thing!). It would not introduce that many
-changes. But this will be left to some other HowTo.
+This walkthrough does not cover a **Script Server Data Query**. See [PHP Script
+Server](PHP-Script-Server.md) for it and for the XML tags that it needs.
 
-Personally, my primary goal was to use an example that all users should be able
-to copy to execute each and every step on its own. Unfortunately, there seems to
-be no example that is common enough and interesting at the same time. So I'm
-sorry to announce that this HowTo will show “Interface Traffic Data Gathering”.
-Yes, I know, this is not that new. And surely, it will not be as fast as pure
-SNMP. So, to my shame, I suppose that this will never make it into any
-production environment. But, again, this is not the primary goal.
+A script query has a drawback. Cacti starts a PHP instance each time it
+fetches a value from the target device, so it is slower than SNMP. Spine does
+not change that, because Spine also has to start PHP. The **Script Server Data
+Query** avoids this overhead.
 
-Before starting the work, I feel encouraged to point out a drawback of this
-approach. Cacti will start a PHP instance each time it has to fetch a value
-from the target device. This is not that fast, obviously. And it will not
-prosper from the performance boost when switching over from cmd.php to Spine. Of
-course, even Spine will need to start PHP! And that's exactly where the thingy
-called **Script Server Data Query** drops in. But let's leave this for the next
-main chapter.
-
-The code runs on Cacti 0.8.7 versions.
+The inline code fragments on this page illustrate the query protocol and are
+not complete scripts. The downloadable script at the end of the page is the
+runnable example.
 
 ## Basic Script
 
@@ -129,13 +120,12 @@ php -q query_interface_traffic.php <your target host> index
 4
 ```
 
-As you see, my `<target>` has 4 indices (interfaces).
+In this example the `<target>` has 4 indexes (interfaces).
 
 ### Discussion: function_reindex
 
-You may wonder why this function drops in. Well, let's have a look at
-`cacti_snmp_walk`. This function is part of Cacti itself and eases the use of
-SNMP. That's why I call it here. But unfortunately, its output looks like:
+The script calls `cacti_snmp_walk` for this reason. This function is part of
+Cacti itself and eases the use of SNMP. Its output looks like:
 
 ```text
 Array
@@ -174,7 +164,7 @@ The values of interest are stored in `$return_arr[$i] = $arr[$i][“value”];`.
 
 This given, the first step will be the XML file defining how to access index
 values only. So change to your `<path_cacti>/resource/script_queries` directory
-and create a file named **ifTraffic.xml**. You may of course choose your own
+and create a file named **ifTraffic.xml**. You can choose your own
 name.
 
 ```xml
@@ -211,7 +201,7 @@ Let's talk about the header elements:
 | input     | defines all fields that serve as a descriptive information to a specific table index. These values will not be graphed but may be printed in e.g. graph titles by means of `query\_<name>` |
 | output    | defines all fields that will yield a number that should be stored in some RRDfile                                                                                                         |
 
-Now save this file and let's turn to Cacti to implement this one. First, go to
+Now save this file and implement it in Cacti. First, go to
 **Data Queries** to see
 
 ![Script Data Query - Add 01](images/dq-add-01.preview.png)
@@ -221,18 +211,19 @@ and **Add** a new one:
 ![Script Data Query - Add 02](images/dq-add-02.preview.png)
 
 Fill in Short and Long Names at your wish. Enter the file name of the XML file
-and don't forget to choose **Get Script Data (indexed)**. **Create** to see
+and do not forget to choose **Get Script Data (Indexed)**. Select **Create** to
+see
 
 ![Script Data Query - Add 03](images/dq-add-03.preview.png)
 
 It has now **Successfully located XML file**. But this does not mean that there
-are no errors. So let's go on with that. Turn to the **Device** you want to query
-and add the new **Data Query** as shown:
+are no errors. Next, turn to the **Device** you want to
+query and add the new **Data Query** as shown:
 
 ![Script Data Query - Associate 01](images/dev-dq-01.preview.png)
 
-**Index Count Changed** was chosen on purpose to tell Cacti to re-index not only
-on reboot but each time the Index Count (e.g. number of interfaces) changed.
+The re-index method **Index Count** tells Cacti to re-index not only on reboot
+but each time the index count changes, for example the number of interfaces.
 When done, see the results as
 
 ![Script Data Query - Associate 02](images/dev-dq-02.preview.png)
@@ -243,8 +234,8 @@ To see your script at work, select **Verbose Query** to see:
 
 ## Completing the Script
 
-Now, let's improve our basic script. First, let's define all the variables (OIDs)
-this script should ask for.
+Now improve the basic script. First, define all the variables
+(OIDs) this script should ask for.
 
 ```php
 <?php
@@ -388,7 +379,7 @@ The last option is the **get** function
         $snmp_context, $snmp_port, $snmp_timeout, $snmp_retries, SNMP_POLLER));
 ```
 
-The rest of it is left unchanged. For the sake of completeness, I repeat it here
+The rest of it is left unchanged. For completeness, the rest is repeated here
 
 ```php
 # -------------------------------------------------------------------------
@@ -414,7 +405,7 @@ function reindex($arr) {
 ```
 
 You may want to copy all those fragments together and replace the basic script.
-Now, let's have a try using the command line. The “index” option was already
+Now try the command line. The “index” option was already
 shown, but is repeated here
 
 ```console
@@ -427,7 +418,7 @@ shown, but is repeated here
 
 ### The Complete XML File
 
-Of course, we now will have to complete the XML file given in the
+Next, complete the XML file given in the
 [XML File](#xml-file) section. Find it at
 `<path_cacti>/resource/script_queries/ifTraffic.xml`.
 
@@ -449,7 +440,7 @@ Let's discuss the changes
 
 | Field                         | Description                                                                                                                                                                                                                                                                                                                                       |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| arg_prepend                   | Some more parameters were added to provide all necessary values for the script. They are position-dependent. You may notice the strange tics I've added to e.g. host_snmp_username and host_snmp_password. If you're not using those SNMP V3 parameters, they must be quoted, else the script would fail because two parameters would be missing. |
+| arg_prepend                   | Cacti adds the parameters that the script needs. They are position-dependent. The SNMP version 3 parameters, for example `host_snmp_username` and `host_snmp_password`, are quoted. Without the quotes, the script would receive too few parameters when you do not use SNMP version 3. Cacti escapes every value that it puts on the command line. See the note below about credentials. |
 | arg_query                     | The string passed to the query to perform query requests is given here. So you may modify it to your liking (in this case, the script has to be modified accordingly).                                                                                                                                                                            |
 | arg_get                       | Same as above for get requests                                                                                                                                                                                                                                                                                                                    |
 | output_delimiter              | The delimiter used for query requests to separate index and value                                                                                                                                                                                                                                                                                 |
@@ -457,12 +448,20 @@ Let's discuss the changes
 | index_title_format (optional) | Specify the title format to use when representing an index to the user. Any input field name can be used as a variable if enclosed in pipes ( ). The variable `chosen_order_field` will be substituted with the field chosen by Cacti to index off of (see index_order above). Text constants are allowed as well                                 |
 | index_order_type (optional)   | For sorting purposes, specify whether the index is numeric or alphanumeric.                                                                                                                                                                                                                                                                       |
 
+> **WARNING**: This `arg_prepend` passes the SNMP community and the SNMP
+> version 3 credentials to the script as command-line arguments. Any user on the
+> Cacti server can read them in the process list while the script runs. Cacti
+> escapes each value, but escaping does not hide it. Pass only the values that
+> the script needs. For SNMP version 1 or 2c, drop the version 3 parameters.
+> Never build a shell command from these arguments in your script. Call the
+> Cacti SNMP functions, as the example does.
+
 | Type       | Description                                                                        |
 | ---------- | ---------------------------------------------------------------------------------- |
 | numeric    | The indexes in this script query are to be sorted numerically (ie. 1,2,3,10,20,31) |
 | alphabetic | The indexes in this script query are to be sorted alphabetically (1,10,2,20,3,31)  |
 
-Now let's turn to the fields section:
+Now the fields section:
 
 ```xml
     ....
@@ -530,12 +529,12 @@ Now let's turn to the fields section:
 </interface>
 ```
 
-These fields are related to the **OID** array of the script. **Attention**: The
-**query_name** strings must match the OID names **exactly!** Please notice that
-all but the last two fields use **direction input**. All variables representing
+These fields are related to the **OID** array of the script. The **query_name**
+strings must match the OID names **exactly**. All but the last two fields use
+**direction input**. All variables representing
 numeric values to be graphed must be defined as **direction output** instead.
 
-Now, let's test the “query” option. The keyword “query” must be given along with
+Now test the “query” option. The keyword “query” must be given along with
 the variable that should be queried. The script now will scan all indices and
 report the contents of the given variable as follows:
 
@@ -564,8 +563,9 @@ The output is not followed by a “newline”!
 
 ## See it at work
 
-Let's return to the **Device** and perform a **Verbose Query** again. The result
-is as follows
+Return to the **Device** and select **Verbose Query** again. The following
+output is abbreviated and comes from an older release. Current releases word
+some lines differently and add a time stamp to each line:
 
 ```console
 + Running data query [21].
@@ -618,16 +618,16 @@ is as follows
 + Found data query XML file at '/var/www/html/cacti/resource/script_queries/ifTraffic.xml'
 ```
 
-Of course, snmp_username and snmp_user_password and more may differ from your
-installation defaults. Read it carefully, and you'll notice that all XML
-**fields** were scanned and the output shown. All? No, not all. The **direction
-output** fields are missing! But this is on purpose as those won't make sense as
-header fields but will be written to RRDfiles.
+The SNMP user name, password, and other values may differ from your installation
+defaults. The output shows that Cacti scanned all XML **fields** with the
+**direction input**. The **direction output** fields are missing on purpose,
+because they do not make sense as header fields. Cacti writes them to RRD
+files.
 
 ## Create the Data Template
 
-As usual, the next step is to create the **Data Template**. Select that menu item
-and **Add**:
+As usual, the next step is to create the **Data Template**. Select that menu
+item and **Add**:
 
 ![Script Data Query - Data Template 01](images/dev-dt-01.preview.png)
 
@@ -639,34 +639,33 @@ Fill in **Data Template Name**, **Data Source Name**, and, most important,
 select **Data Input Method** to read **Get Script Data (Indexed)**, and **Data
 Source Profile**.
 
-When creating the **Data Template** and **Graph Template**, you SHOULD check the
-`Use Per Data Source Value` checkbox for name & title. When you first create
-graphs using the data query, it will use the `Suggested Values` to name the
-templates. But then if you ever edit the templates and leave the
-`Use Per Data Source Value` unchecked, then saving will overwrite all the data
-source and graph names.
+When you create the **Data Template** and **Graph Template**, select the
+override check box next to the name and title fields. When you first create
+graphs with the data query, Cacti uses the `Suggested Values` to name them. If
+you later edit the templates and leave the override check box cleared, saving
+overwrites all the data source and graph names.
 
-Now, before you press the `Create` button also please proceed to the lower half
-of the form and complete the first RRDfile Data Source. Enter the **Internal
-Data Source Name**. You may select this name freely, though note you are
-limited to only 19 characters and spaces are not allowed. There's no need to
+Before you select **Create**, go to the lower half of the form and complete the
+first RRD file Data Source. Enter the **Internal Data Source Name**. You can
+choose this name freely, but it is limited to 19 characters and spaces are not
+allowed. There's no need to
 match it to any of the XML field names. As the OID is a **COUNTER**, the **Data
 Source Type** must be selected appropriately. `Create`.
 
 ![Script Data Query - Data Template 04](images/dev-dt-04.preview.png)
 
-For the second data source item, please select **New**.
+For the second data source item, select **New**.
 
 ![Script Data Query - Data Template 05](images/dev-dt-05.png)
 
-Again, fill in the Data Source Name. Pay attention to set the maximum value to 0
-to avoid clipping it off during updating of the RRDfile. COUNTER has to be set
-as done above. **Important!** You have to select the marked Index fields! Now,
-save again and you're done.
+Again, fill in the Data Source Name. Set the maximum value to `U` (no limit) to
+avoid clipping the values when Cacti updates the RRD file. COUNTER has to be
+set as done above. **Important!** You have to select the marked Index fields!
+Now, save again and you're done.
 
 ## Create the Graph Template
 
-Now, it's time for the **Graph Template**. Select this menu item and **Add**.
+Next, create the **Graph Template**. Select this menu item and **Add**.
 
 ![Script Data Query - Graph Template 01](images/dev-gt-01.preview.png)
 
@@ -678,18 +677,17 @@ Now **Save**. Next, fill in the **Graph Items**
 
 ![Script Data Query - Graph Template 04](images/dev-gt-04-0.preview.png)
 
-Select the Data Source from our Data Template, take the color and select AREA,
+Select the Data Source from the Data Template, take the color and select AREA,
 enter some text
 
 ![Script Data Query - Graph Template 05](images/dev-gt-05.preview.png)
 
-Save and add the next graph item. Now, we're going to use the “LEGEND” time
-saver again:
+Save and add the next graph item. Use the “LEGEND” time saver again:
 
 ![Script Data Query - Graph Template 06](images/dev-gt-06.preview.png)
 
 For the next step, it's necessary to remove the newline added with the last
-action. Please select the 4th item as follows
+action. Select the 4th item as follows
 
 ![Script Data Query - Graph Template 07](images/dev-gt-07.png)
 
@@ -697,19 +695,19 @@ and remove the newline by deselecting the checkbox
 
 ![Script Data Query - Graph Template 08](images/dev-gt-08.png)
 
-Now let's add the same data source again, but as a LINE1, MAXimum with a slightly
-changed color. Newline is checked this time.
+Now add the same data source again, but as a LINE1, MAXimum with a
+slightly changed color. Newline is checked this time.
 
 ![Script Data Query - Graph Template 09](images/dev-gt-09.preview.png)
 
-Pooh. Now let's apply the same procedure for the **Outgoing Traffic**.
-Personally, I love those outgoing stuff to be presented on the negative y-axis.
-So we'll have to apply some CDEF magic to some items. Let's see
+Apply the same procedure for the **Outgoing Traffic**. This example shows the
+outgoing traffic on the negative y-axis, so you must apply a CDEF to some
+items:
 
 ![Script Data Query - Graph Template 10](images/dev-gt-10.preview.png)
 
-Please pay attention when adding the “LEGEND” stuff. No CDEF to be applied in
-this case (else, legends will show negative values)
+When you add the “LEGEND” items, do not apply a CDEF. Otherwise, the legend
+shows negative values.
 
 ![Script Data Query - Graph Template 11](images/dev-gt-11.preview.png)
 
@@ -726,22 +724,19 @@ newline
 
 ![Script Data Query - Graph Template 14](images/dev-gt-14.preview.png)
 
-Hoping you've got all those steps correct, finally **Save** your work. Take a
-cup of coffee to get your brains free again, kiss your wife, hug your children
-and/or pet your dog; sequence is arbitrary.
+Check all the steps, then **Save** your work.
 
 ## Associate Graph Template with Data Query
 
-Huh, that sounds complicated. Why would it be necessary to do so? Let me explain:
-You remember the **Data Template**, do you? The names of the data source items
-were chosen arbitrarily. The Graph Items were associated with those data source
-items, but those in turn were not related to anything in the XML file. Not
-related? Not yet! So, let's revisit the **Data Query**. Remember the lower part
-on **Associated Graph Templates**. Click **Add**
+The names of the data source items in the **Data Template** were chosen freely.
+The Graph Items were associated with those data source items, but those in turn
+were not related to anything in the XML file. Not related? Not yet. Revisit the
+**Data Query**. Remember the lower part on **Associated Graph
+Templates**. Click **Add**
 
 ![Script Data Query - Graph Template 15](images/dev-dq-20.preview.png)
 
-fill in a name of your choice and select the Graph Template that we have
+fill in a name of your choice and select the Graph Template that you have
 created in the last step.
 
 ![Script Data Query - Graph Template 16](images/dev-dq-21.preview.png)
@@ -750,14 +745,14 @@ created in the last step.
 
 ![Script Data Query - Graph Template 17](images/dev-dq-22.preview.png)
 
-First, let's have a look at the upper half of the screen. The red box to the
-left shows the **Internal Data Source Names** taken from the **Data
-Template** that is associated with the **Graph template** we've just added. The
-red box to the middle has a dropdown for each data source item. The dropdown
-list contains all **output** fields taken from the XML file. In our case, there
-are only two of them. The red box to the right must be checked on each line, to
-make the association valid. Now, let's turn to the lower half of the screen,
-denoted **Suggested Values**
+First, look at the upper half of the screen. The red box to the left shows the
+**Internal Data Source Names** taken from the **Data Template** that is
+associated with the **Graph template** that you just added. The red box to the
+middle has a dropdown for each data source item. The dropdown list contains all
+**output** fields taken from the XML file. In this case, there are only two of
+them. The red box to the right must be checked on each line, to make the
+association valid. Now look at the lower half of the screen, denoted
+**Suggested Values**
 
 ![Script Data Query - Suggested Value 01](images/dev-dq-23.png)
 
@@ -767,32 +762,30 @@ Click **Add**, one by one
 
 ![Script Data Query - Suggested Value 02](images/dev-dq-24.preview.png)
 
-Notice the second **title** I've added here. If more than one entry is present,
-they are applied from top to bottom, until a match is found. Match means that
-all variables present are filled. Of course, you may add more than one variable
-taken from the XML file. But pay attention that not all devices will fill all
-those variables. So my router does, sigh. You may use all **input** variables
-listed in the XML file. A `<variable>` may be listed as `|query_<variable>|`,
-e.g. for ifalias write `|query_ifalias|` and so forth.
+The example adds a second **title**. If more than one entry is present, Cacti
+applies them from top to bottom until one matches. A match means that Cacti can
+fill all variables of the entry. You can use more than one variable from the
+XML file, but not all devices return a value for every variable. You can use
+all **input** variables listed in the XML file. A `<variable>` may be listed as
+`|query_<variable>|`, e.g. for ifalias write `|query_ifalias|` and so forth.
 
 Click **Save**, and find the new Graph Template added to the list of
 **Associated Graph Templates**.
 
 ![Script Data Query - Suggested Value 03](images/dev-dq-25.preview.png)
 
-You may continue to add more **Graph Templates**, each of them may be related to
-another output field of the XML file. Find, as an example, lots of graph templates
-associated to the standard `Interface Statistics` Data Query to get an idea what
-I'm talking about.
+You may continue to add more **Graph Templates**, each of them may be related
+to another output field of the XML file. Find, as an example, lots of graph
+templates associated to the standard `Interface Statistics` Data Query.
 
 ![Script Data Query - Edit](images/dev-dq-26.preview.png)
 
-Don't worry about the first two entries; they are home-made.
+The first two entries in the image are custom associations.
 
 ## Creating the Images
 
-Now, let's return to the **Device** that we've already used for this Data
-Query. **Create Graphs for this Host**
+Return to the **Device** that you used for this Data Query and select **Create
+New Graphs**:
 
 ![Script Data Query - Devices 01](images/dev-dev-10.preview.png)
 
@@ -800,8 +793,8 @@ to see
 
 ![Script Data Query - Devices 02](images/dev-dev-11-0.preview.png)
 
-I've left the standard Interface Statistics in the screenshot. So you may
-compare both Queries. Our PHP Interface Traffic stuff has two more header items,
+The screenshot keeps the standard Interface Statistics so that you can compare
+both queries. The PHP Interface Traffic query has two more header items,
 Name and Alias. But all data seen equals the standard SNMP Data Query; not that
 bad, eh?
 
@@ -813,25 +806,24 @@ and **Create**
 
 ![Script Data Query - Devices 04](images/dev-dev-13.png)
 
-You'll have to wait a bit, at least two polling cycles. Then, you may notice
-some data in your new graph. The next image shows both our new graph (the first
-one) and a standard interface traffic graph. The latter one holds more data in
-this example, don't worry about that.
+Wait at least two polling cycles. Then the new graph shows some data. The next
+image shows the new graph (the first one) and a standard interface traffic
+graph. The standard graph holds more data in this example.
 
 ![Script Data Query - Devices 05](images/dev-dev-14.png)
 
-Having a closer view, you may notice a difference in magnitude (y-axis). But
-please compare the units used. The first graph uses **Bytes**, the latter one
-uses **Bits**. For comparison, it would be necessary to multiply the first one
-by 8. This may be done using a CDEF Turn Bytes into Bits, applied to all items
-of the **Graph Template**. This task is left to you.
+The y-axis of the two graphs differs in magnitude. Compare the units used. The
+first graph uses **Bytes**, the latter one uses **Bits**. For comparison, it
+would be necessary to multiply the first one by 8. This may be done using a
+CDEF Turn Bytes into Bits, applied to all items of the **Graph Template**. This
+task is left to you.
 
 The downloadable script below is the runnable example for the current SNMP
 API. It validates operations and fields, reads the configured retry count,
 and preserves interface indices when an agent returns sparse or reordered
 walk results. Earlier fragments on this page illustrate the query protocol.
 
-Please find the example resource, script, and Data Query below. Save
+The example resource, script, and Data Query follow. Save
 `ifTraffic.xml` into `./resource/script_queries`, and
 `query_interface_traffic.php` into the `./scripts` directory and import the Data
 Query `cacti_data_query_php_interface_traffic.xml`.

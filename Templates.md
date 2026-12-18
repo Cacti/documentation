@@ -65,10 +65,10 @@ better assist the user in interpreting the resulting **Graph**.
 
 In order to best follow the natural course of Template creation, the remainder
 of this chapter will explain Templating starting with **Data Templates**, then
-we will go from there to **Graph Templates**, and from there go to a
+the next sections cover **Graph Templates** and then a
 walk-through of creating both a **Data Template** and **Graph Template**.
 
-From there, we will explain how to create a **Graph** using that newly created
+Then the manual explains how to create a **Graph** using that newly created
 set of Templates.
 
 ## Data Templates
@@ -98,14 +98,14 @@ to do with the **Data Source** name, but is what you will use to identify the
 template throughout Cacti.
 
 Second, you will notice a list of **Data Source** / **Data Source Item** field
-names with Use Per-Data Source Value check-boxes next to each one. The nice
-thing about Templates in Cacti is that you can choose whether to template each
-field on a per-field basis. If you leave the check-box unchecked, every **Data
-Source** attached to the **Data Template** will inherit its value from the
-Template. If the check-box is checked, every **Data Source** attached to the
-**Data Template** will contain its own value for that particular field. When
-generating a real **Data Source**, you will be prompted to fill those
-non-templated fields.
+names with a check box next to each one. The check box has the tooltip "Check
+this checkbox if you wish to allow the user to override the value on the right
+during Data Source creation." You can choose whether to template each field.
+If you leave the check box cleared, every **Data Source** attached to the
+**Data Template** inherits its value from the Template. If you select the check
+box, every **Data Source** attached to the **Data Template** has its own value
+for that field. When you create a real **Data Source**, Cacti prompts you for
+the fields that are not templated.
 
 > **NOTE**: If you are using Cacti's **Automation** feature, there is presently
 > no way for you to override these values. So, plan accordingly when engineering
@@ -120,11 +120,10 @@ non-templated fields.
 | Data Source Profile | The **Data Source Profile** will define how often to collect data for the resulting **Data Source**, and how long to keep that data in the RRDfile.                                                                                                                                                                                             |
 | Data Source Active  | This is a quick and easy way to tell Cacti to stop gathering data for this **Data Template**. The resulting **Data Source** can still be used on **Graphs**, but no data will be fed to it until it is made active again.                                                                                                                           |
 
-> **NOTE:** For most **Data Templates**, you should not have to check
-> the Use Per-Data Source Value check-box for the name field. The Templating
-> should handle this just fine. However, the Generic SNMP OID **Data Template**
-> has this value checked to allow you to create Graphs and Data Sources on a
-> piecemeal basis.
+> **NOTE:** For most **Data Templates**, you should not have to select the
+> override check box for the name field. The Templating handles it. The Generic
+> SNMP OID **Data Template**, however, has this check box selected so that you
+> can create Graphs and Data Sources one at a time.
 
 When you are finished filling in values for the **Data Template**, click Create
 and you will be presented with a screen similar to the image below.
@@ -133,7 +132,7 @@ and you will be presented with a screen similar to the image below.
 
 #### Data Source Items
 
-Just like a **Graph**, a **Data Source** can have more than one item. This is
+Like a **Graph**, a **Data Source** can have more than one item. This is
 useful in situations where a script returns more than one piece of data at one
 time and both need to appear on the same **Graph**. This also applies to **Data
 Queries**, so you can have a single **Data Template** that contains both Inbound
@@ -159,7 +158,7 @@ the **Data Source** connects to the **Data Input Method** to provide all run
 time parameters.
 
 Each **Custom Data** field is per-field Templatable as all of the other **Data
-Source** fields are. Even if you select the Use Per-Data Source Value check-box,
+Source** fields are. Even if you select the override check box,
 it might be useful to specify a value that will be used as an "initial value"
 for any **Data Source** using the **Data template**.
 
@@ -177,7 +176,7 @@ Source** and click Save. Though this should be very rare in modern Cacti
 instances, it was fairly common before Cacti's Templating system matured.
 
 Once a Template is applied to a Data Source, you will notice that you can only
-change values for the fields that you checked Use Per-Data Source Value for.
+change values for the fields whose override check box you selected.
 
 > **NOTE:** Eligible template and item fields propagate to attached database
 > definitions unless configured per data source. This database propagation is
@@ -196,8 +195,8 @@ In Cacti, a **Graph Template** provides a skeleton for an actual **Graph**. If
 you have many **Graphs** that share most of their characteristics, using a
 **Graph Template** makes perfect sense. After a **Graph** is attached to a
 particular **Graph Template**, all changes made to the **Graph Template** will
-propagate out to all of its **Graphs**, unless Use Per-Graph Value has been
-checked.
+propagate out to all of its **Graphs**, unless the override check box of a
+field is selected.
 
 ### Creating a Graph Template
 
@@ -208,36 +207,33 @@ of the **Graph Template** interface.
 The first thing you must do is give the **Graph Template** a name. This name has
 nothing to do with the graph title, but is what you will use to identify the
 **Graph Template** throughout Cacti. Second, you will notice a list of graph
-field names with Use Per-Graph Value check-boxes next to each one. The nice
-thing about Templates in Cacti is that you can choose whether to template each
-field on a per-field basis. If you leave the check-box unchecked, every
-**Graph** owned by the **Graph Template** will inherit its value from the
-Template. If the check-box is checked, every **Graph** owned by **Graph
-Template** will have its own value for that particular field.
+field names with a check box next to each one. You can choose whether to
+template each field. If you leave the check box cleared, every **Graph** owned
+by the **Graph Template** inherits its value from the Template. If you select
+the check box, every **Graph** owned by the **Graph Template** has its own
+value for that field.
 
 ###### Table 13-3. Field Description: Graph Templates
 
 | Name                                     | Description                                                                                                                                                                                                                                                                                                       |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Title                                    | The title of the **Graph** within Cacti and the title that will be printed on the actual **Graph** itself. **NOTE**: You can use the keyword `host_description` enclosed by vertical bars in this field, which will be automatically substituted with the current host description.                               |
-| Image Format                             | Choose whether you would prefer to output your graph images in PNG or SVG.                                                                                                                                                                                                                                        |
-| Height                                   | The height of the Graph Canvas in pixels. This is not the height of the overall Graph, just the Graph Canvas.                                                                                                                                                                                                     |
-| Width                                    | The width of the Graph Canvas in pixels                                                                                                                                                                                                                                                                           |
-| Base Value                               | Should be set to 1024 for memory values and 1000 for traffic measurements.                                                                                                                                                                                                                                        |
-| Slope Mode                               | RRDtool graphs are composed of staircase curves by default. This is in line with the way RRDtool calculates its data. Some people favor a more "organic" look for their graphs.                                                                                                                                  |
+| Title (--title) | The title of the **Graph** within Cacti and the title that will be printed on the actual **Graph** itself. **NOTE**: You can use the keyword `host_description` enclosed by vertical bars in this field, which will be automatically substituted with the current host description.                               |
+| Image Format (--imgformat) | Choose whether you would prefer to output your graph images in PNG or SVG.                                                                                                                                                                                                                                        |
+| Height (--height) | The height of the Graph Canvas in pixels. This is not the height of the overall Graph, just the Graph Canvas.                                                                                                                                                                                                     |
+| Width (--width) | The width of the Graph Canvas in pixels                                                                                                                                                                                                                                                                           |
+| Slope Mode (--slope-mode) | RRDtool graphs are composed of staircase curves by default. This is in line with the way RRDtool calculates its data. Some people favor a more "organic" look for their graphs.                                                                                                                                  |
 | Auto Scale                               | Enable auto scale for the graph. This option must be checked to use the next two options. Upper/Lower limit values are ignored when using auto-scale since these boundaries are determined automatically.                                                                                                           |
-| Auto Scale Options                       | Choose whether you would like to use --alt-autoscale (ignoring given limits), --alt-autoscale-max (accepting a lower limit), --alt-autoscale-min (accepting an upper limit).                                                                                                                                      |
-| Logarithmic Scaling                      | Choose if you want logarithmic y-axis scaling.                                                                                                                                                                                                                                                                    |
-| Scientific Units for Logarithmic Scaling | For linear graphs, scientific units (in magnitudes of k=kilo, M=mega, ...) is default. But for logarithmic graphs, exponential notation is default. Choose if you want logarithmic y-axis scaling and scientific units.                                                                                           |
-| Rigid Boundaries Mode                    | From the RRDtool manual "Normally rrdgraph will automatically expand the lower and upper limit if the graph contains a value outside the valid range. With this option you can disable this behavior".                                                                                                            |
+| Auto Scale Options                       | Choose whether you would like to use --alt-autoscale (ignoring given limits), --alt-autoscale-max (accepting a lower limit), --alt-autoscale-min (accepting an upper limit), or --alt-autoscale (accepting both limits, the RRDtool default).                                                                                                                                      |
+| Logarithmic Scaling (--logarithmic) | Choose if you want logarithmic y-axis scaling.                                                                                                                                                                                                                                                                    |
+| SI Units for Logarithmic Scaling (--units=si) | For linear graphs, scientific units (in magnitudes of k=kilo, M=mega, ...) is default. But for logarithmic graphs, exponential notation is default. Choose if you want logarithmic y-axis scaling and scientific units.                                                                                           |
+| Rigid Boundaries Mode (--rigid) | From the RRDtool manual "Normally rrdgraph will automatically expand the lower and upper limit if the graph contains a value outside the valid range. With this option you can disable this behavior".                                                                                                            |
 | Auto Padding                             | If you have ever created RRDtool based graphs manually, you may have realized how annoying it can be to get text to line up properly. With this option Cacti will do its best to make the columns on your graph legend line up. This option works best when your graph legend has a consistent number of columns. |
-| Allow Graph Export                       | If you choose to use Cacti's static HTML/image export, you can choose whether you want each individual graph to be exported.                                                                                                                                                                                      |
-| Upper Limit                              | The maximum value that will be displayed on the y-axis. This value is ignored if auto-scaling is turned on.                                                                                                                                                                                                       |
-| Lower Limit                              | The minimum value that will be displayed on the y-axis. This value is ignored if auto-scaling is turned on.                                                                                                                                                                                                       |
-| Base Value                               | Whether you want to base the y-axis labels on 1000 or 1024. This field will typically be set to 1024 for memory and 1000 for traffic measurements.                                                                                                                                                                |
-| Unit Grid Value                          | Sets the unit value for the y-axis (--y-grid). You should probably keep the unit short as to keep it readable.                                                                                                                                                                                                    |
-| Unit Exponent Value                      | Sets the 10^e scaling of the y-axis. Valid values for this field are between -18 and 18. For example, you could use 3 to display everything in 'k' (kilo) or -6 to display everything in 'u' (micro).                                                                                                             |
-| Vertical Label                           | The text to print on the left edge of the graph. Usually is the units the data on the graph is measured in.                                                                                                                                                                                                       |
+| Upper Limit (--upper-limit) | The maximum value that will be displayed on the y-axis. This value is ignored if auto-scaling is turned on.                                                                                                                                                                                                       |
+| Lower Limit (--lower-limit) | The minimum value that will be displayed on the y-axis. This value is ignored if auto-scaling is turned on.                                                                                                                                                                                                       |
+| Base Value (--base) | Whether you want to base the y-axis labels on 1000 or 1024. This field will typically be set to 1024 for memory and 1000 for traffic measurements.                                                                                                                                                                |
+| Unit Grid Value (--unit/--y-grid) | Sets the unit value for the y-axis (--y-grid). You should probably keep the unit short as to keep it readable.                                                                                                                                                                                                    |
+| Unit Exponent Value (--units-exponent) | Sets the 10^e scaling of the y-axis. Valid values for this field are between -18 and 18. For example, you could use 3 to display everything in 'k' (kilo) or -6 to display everything in 'u' (micro).                                                                                                             |
+| Vertical Label (--vertical-label) | The text to print on the left edge of the graph. Usually is the units the data on the graph is measured in.                                                                                                                                                                                                       |
 
 ### Auto-scaling Options Explained
 
@@ -255,7 +251,7 @@ Relative to Auto-scale Options, the RRDtool graph manual says:
   scale is not satisfactory. Normally the scale is selected from a predefined
   set of ranges and this fails miserably when you need to graph something like
   "260 + 0.001 \* sin(x)". This option calculates the minimum and maximum y-axis
-  from the actual minimum and maximum data values. Our example would display
+  from the actual minimum and maximum data values. The example displays
   slightly less than "260-0.001" to slightly more than "260+0.001".
 
 - `[-J|--alt-autoscale-min]` Where "--alt-autoscale" will modify both the
@@ -305,7 +301,7 @@ common but are available in Cacti should you choose to use them.
 #### Graph Items
 
 The first thing you should do is create **Graph Items** for a **Graph
-Template**, just like for a standalone **Graph**. One difference you will
+Template**, as for a standalone **Graph**. One difference you will
 notice is that the **Data Sources** drop-down will contain a list of **Data
 Template** items rather than **Data Source Items**. It is important that Cacti
 can make this association here, so that Cacti doesn't have to make unnecessary
@@ -316,15 +312,20 @@ assumptions later.
 | Name                   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Data Source            | If this graph item is to represent some sort of data, you must select your data source here. Keep in mind that not all graph items have a data source. Graph item types such as COMMENT, VRULE, and HRULE typically do not.                                                                                                                                                                                                                                                                |
-| Color                  | Depending on the graph item type, you can select a color for the graph item. This field only applies to the graph item types AREA, STACK, LINE1, LINE2, and LINE3.                                                                                                                                                                                                                                                                                                                           |
-| Opacity/Alpha Channel  | For a colored graph item, you may optionally select an opacity (alpha channel). This option is not available with RRDtool-1.0.x.                                                                                                                                                                                                                                                                                                                                                             |
+| Primary Color          | Depending on the graph item type, you can select a color for the graph item. This field only applies to the graph item types AREA, STACK, LINE1, LINE2, and LINE3.                                                                                                                                                                                                                                                                                                                           |
+| Primary Opacity | For a colored graph item, you can select the opacity (alpha channel) of the primary color. |
+| Gradient Color | An optional second color for a gradient fill. |
+| Gradient Opacity | The opacity of the gradient color. |
+| Gradient Height | Sets the height of the gradient. A value above 0 gives a gradient of fixed height that starts at the line and goes down. A value below 0 starts the gradient at a fixed height above the x-axis and goes down to it. 0 runs the gradient from the top of the area fill to the x-axis. |
 | Graph Item Type        | This field is important because it defines what kind of graph item this is. Types such as AREA, STACK, LINE1, LINE2, and LINE3 are used to represent data on the graph, while COMMENT and GPRINT are used to put on the legend. The LEGEND type is specific to Cacti only and can be used if you want Cacti to automatically create a GPRINT-LAST/GPRINT-AVERAGE/GPRINT-MAXIMUM graph item for you. Note: You must always put an AREA item before using STACK or your graph will not render. |
 | Consolidation Function | This tells RRDtool which consolidation function to use when representing this data on the graph. You will typically use AVERAGE for most things on the graph area, and LAST/MAXIMUM as well for GPRINT items.                                                                                                                                                                                                                                                                                |
 | CDEF Function          | If you want to apply a CDEF function to the graph item, select one here. Check out the CDEF section of the manual for more information.                                                                                                                                                                                                                                                                                                                                                      |
+| VDEF Function | A VDEF function to apply to this item on the legend. See [VDEFs](VDEFs.md). |
 | Value                  | This field is only used with the HRULE/VRULE graph item types. Type any valid integer to draw the line at for HRULE or the time of the day HH:MM for VRULE.                                                                                                                                                                                                                                                                                                                                  |
+| Shift Data | Offsets the data on the time axis by the number of seconds in the **Value** field. |
 | GPRINT Type            | If this item is a GPRINT, you can choose how you want the number to be formatted. You can add your own in the GPRINT Presets section of Cacti.                                                                                                                                                                                                                                                                                                                                               |
 | Text Format            | You can enter text to be displayed on the legend here. This field is applicable for all graph item types except for the virtual LEGEND type.                                                                                                                                                                                                                                                                                                                                                 |
-| Hard Return            | Check this box to force graph items onto the next line.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Insert Hard Return     | Check this box to force graph items onto the next line.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 #### Graph Item Inputs
 
@@ -363,8 +364,8 @@ number of **Graph Items** varies from the **Graph** to the target
 will be changed, and not always for the better.
 
 Once the **Graph Template** is applied to the existing **Graph**, you will
-notice that you can only change values for the fields that you checked Use
-Per-Graph Value for. You will also notice a new box, called **Graph Item
+notice that you can only change values for the fields whose override check
+box you selected. You will also notice a new box, called **Graph Item
 Inputs**. This is where you can specify values for the **Graph Item Inputs**
 that you defined in the **Graph Template**. The values specified here will be
 applied to each **Graph Item** tied to the **Graph Item Input**.
@@ -388,80 +389,43 @@ right. Type a unique name for the **Device Template** and click the Create
 button. You will be redirected back to the edit page with the
 `Associated Graph Templates` and `Associated Data Queries` forms empty. These
 two forms allow you to associate **Graph Templates** and/or **Data Queries**
-with the **Device Template**. Simply select something from the drop-down menu
+with the **Device Template**. Select something from the drop-down menu
 and click Add to associate it with your **Device Template**.
 
-In the case below, we show the Net-SNMP **Device Template**. Note the variety of
-Graph Templates and Data Queries available for this Class of **Devices**.
+The image below shows the Net-SNMP **Device Template**. The list shows a
+variety of Graph Templates and Data Queries available for this Class of
+**Devices**.
 
 ![Adding a Host Template](images/device-template.png)
 
 ## Import Templates
 
-Assume you're searching for a specific set of templates to monitor a special
-type of device. Apart from designing templates from scratch, there's a good
-chance to find a solution in the [Scripts and Templates
-Forum](https://forums.cacti.net/forum-12.html). The set of templates is usually
-provided as a single XML file holding all required definitions for a data
-template and a graph template. Depending on the goal of the original author,
-he/she may have provided a **Device Template** as well as part of this XML
-file. Note that after you **Import Templates**, you may also have to copy a
-Resource XML file to the appropriate &lt;path_cacti&gt;/resource directory, and
-a script to the &lt;path_cacti&gt;/scripts directory. However, also note that
-in the current version of Cacti, **Packages** are now importable as well.
-Signed **Packages** can include those files, subject to the import selection
-and permissions. See [Import Packages](Import-Packages.md); plain template XML
-and signed `.xml.gz` packages use different import workflows.
+You can import templates from an XML file or from a signed package. Use
+**Import Templates** for a single template XML file and **Import Packages**
+for a signed package. A package can also carry the scripts and resource files
+that a template needs. After you import plain template XML, copy any script
+that the template needs to the `scripts` directory and any data query XML file
+to the `resource` directory of your Cacti installation.
+
+Review the preview before you import. Select **Remove Orphaned Graph Items**
+only when you want to delete items that the incoming template does not
+contain. See [Import Template](Import-Template.md) for the selections and
+overrides, [Import Packages](Import-Packages.md) for packages, and
+[Determine a Template Version](How-To-Determine-Template-Version.md) for
+compatibility errors. Do not change hash prefixes to force an import.
 
 ![Import Templates](images/import-template.png)
 
-If the XML file was downloaded, simply select that file from the Downloads
-location on your local system. Cacti no longer supports pasting the XML into the
-browser window.
-
-Please pay attention to the `Data Source Profile` field. By default, Cacti will
-attempt to use your default **Data Source Profile**. However, you can change
-that at import time to use an alternate **Data Source Profile** or even the one
-from the **Template** itself, if it includes one.
-
-Review the automatically generated preview before importing. Use **Remove
-Orphaned Graph Items** only when you intend to delete items absent from the
-incoming template, including those on attached graphs. It can remove local
-customizations; it is not a general requirement for every update. See [Template
-Import](Import-Template.md) for selection and override details.
-
-In the image below, you can see the output of a `Preview` of the Cisco Router
-**Device Template**. Preview shows proposed template changes. Import
-compatibility repair can still update system data-input metadata during
-preview; it is not a strictly read-only audit.
-
-![Import Template Preview](images/import-template-preview.png)
-
-As mentioned previously, for a single OID based template, **Importing** the
-**Template** is all that will be required. However, for a script based template,
-the author will provide the script that has to be downloaded to the Cacti
-`./scripts` directory and for a **Data Query** based **Template**, a second XML
-file holding the Data Query definitions will have to be downloaded to the
-appropriate directory under the `./resource` directory.
-
-Cacti checks the XML object's hash compatibility code against the installed
-version's mapping. Several releases can share a code, so it does not identify
-an exact exporter release. Unknown or newer codes can be rejected. See
-[Determine a Template Version](How-To-Determine-Template-Version.md) before
-troubleshooting compatibility; do not change hash prefixes to force an import.
-
 ## Export Templates
 
-Now that you know how to import, you may want to know in which way to export as
-well. Selecting the Export Templates gives you the following page.
+Open **Console > Import/Export > Export Templates**, choose a **Device
+Template**,
+**Graph Template**, **Data Template**, or **Data Query**, and select
+**Include Dependencies** to export the templates that it needs. Cacti can show
+the XML in the browser, show the raw XML, or save a file. See [Export
+Template](Export-Template.md).
 
 ![Export Templates](images/export-template.png)
-
-You may select to export a graph template, a data template, a **Device
-Template** or a **Data Query**. When selecting `Include Dependencies`, e.g. a
-**Device Template** will include all referred templates (**Graph Template**,
-**Data Template**, if defined, **Data Query**). Output may be written to the
-browser or to a file for uploading.
 
 ---
 

@@ -24,8 +24,8 @@ octets per second needs a gauge.
 | COUNTER | Converts differences between successive readings of a monotonically increasing integer counter into a per-second rate. A decrease is treated as a possible counter wrap. Choose a realistic maximum rate to help reject reset spikes. |
 | DERIVE | Converts the signed difference between successive readings into a per-second rate. For a counter that can reset, a minimum of zero rejects negative rates. |
 | ABSOLUTE | Divides each reading by the elapsed time. Use it when each reading counts events since the previous read and the device then resets the count. |
-| DCOUNTER | Computes a rate from a floating-point counter. RRDtool detects its increasing or decreasing direction. Cacti offers this type with RRDtool 1.5 or later. |
-| DDERIVE | Computes a signed rate of change from floating-point readings. Cacti offers this type with RRDtool 1.5 or later. |
+| DCOUNTER | Computes a rate from a floating-point counter. RRDtool detects its increasing or decreasing direction. Creating the RRD file requires RRDtool 1.5 or later. Cacti lists the type for every RRDtool version. |
+| DDERIVE | Computes a signed rate of change from floating-point readings. Creating the RRD file requires RRDtool 1.5 or later. Cacti lists the type for every RRDtool version. |
 | COMPUTE | Unsupported in Cacti's standard data-template creation workflow. RRDtool requires an expression such as `used,free,+`. Cacti's create command supplies heartbeat, minimum and maximum in that position. For a display calculation, use a CDEF. |
 
 A heartbeat sets the longest acceptable interval between readings. A gap longer
@@ -135,8 +135,9 @@ TZ=UTC LC_ALL=C rrdtool graph disk-use.png \
 ![Disk use ending at 70% after a 72% peak](images/rrd-disk-use-example.png)
 
 The legend should read **Last: 70%** and **Peak: 72%**. In Cacti, open the
-graph in **Console > Management > Graphs** and enable graph debug mode to
-inspect the DEFs, calculation and legend arguments for your own graph.
+graph in **Console > Management > Graphs** and select **Turn On Graph Debug
+Mode.** to inspect the DEFs, calculation and legend arguments for your own
+graph.
 
 ## Shade days, nights and weekends
 

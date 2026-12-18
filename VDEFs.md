@@ -2,59 +2,54 @@
 
 ## Background
 
-VDEFs in Cacti are a one-to-one analog to VDEFs in RRDtool.  Cacti
-simply provides an interface to create and manage them.  Once the
-VDEFs are created in Cacti they can be imported and exported globally.
+VDEFs in Cacti are a one-to-one analog to VDEFs in RRDtool. Cacti provides
+an interface to create and manage them. You can import and export them with
+templates. Open them at **Console > Presets > VDEFs**.
 
-VDEFs are mathematical formulas that, instead of operating on just
-one Data Point in the RRDfile, operate on the entire Data Set in the time
-range selected.  So, VDEFs become a useful tool to replace the
-Nth Percentile and Bandwidth functions in Cacti with the VDEF equivalents.
+A VDEF is a formula that works on the entire data set of the selected time
+range, not on a single data point of the RRD file. VDEFs can replace the
+Nth Percentile and Bandwidth functions in Cacti with their VDEF equivalents.
 
-They are referenced in Cacti graphs as VNAMES.  However, as mentioned before,
-Cacti automatically assigns VNAMES.  So, to perform complex operations,
-you will have to experiment to determine the VNAME of your VDEF as you
-build your **Graph Template**.  But in their simplest forms, they are
-quite easy to use.
+Graph items refer to a VDEF through a VNAME. Cacti assigns VNAMES
+automatically. To build a complex formula, create the formula in your
+**Graph Template** and check the VNAME that Cacti assigns. A simple VDEF is
+easy to use.
 
-The format of the mathematical formulas is called Reverse Polish Notation (RPN).
-RPN was and is an early form of how Engineers entered equations into early
-HP and other Calculators to solve Engineering problems.  The reason we still
-use it today is that it follows a simple Stack principle.  In other words,
-it's not broken.
+The formulas use Reverse Polish Notation (RPN), which RRDtool also uses. RPN
+puts the operands before the operator and evaluates them with a stack.
 
 ## VDEF Interface
 
-In the image below, you can see all the VDEFs that are included in Cacti by
-default.  They are included just to get you thinking about how you would use
-them.  You can see straight away the first and the last items are 95th Percentile
-and Bandwidth (or Total) VDEFs.  Other examples are pretty self-explanatory.
+The image below shows the VDEFs that Cacti includes by default: Maximum,
+Minimum, Average, Last (Current), First, Total: Current Data Source, and
+95th Percentage: Current Data Source. Use them as examples for your own VDEFs.
 
-You will also note that you can Delete or Duplicate the VDEFs, but as with
-CDEFs you cannot Delete a VDEF that is being used in a **Graph**.
+You can Delete or Duplicate a VDEF. As with CDEFs, you cannot delete a VDEF
+that a **Graph** uses.
 
 ![VDEFS](images/vdefs.png)
 
-In the image below, you can also see that their interface closely resembles
-the CDEF Interface.  Unlike the CDEFs, there is presently only one
-`Special Data Source` and that's the Current Data Source, which makes sense
-when you think about it.
+The VDEF edit page resembles the CDEF edit page. Unlike CDEFs, a VDEF has
+only one **Special Data Source**: **Current Graph Item Data Source**.
 
 ![VDEF Edit](images/vdefs-edit1.png)
 
-In the image below, you can see an example of a single completed VDEF for 95th
-Percentile of the Current Data Source.  Pretty straightforward.
+The image below shows a completed VDEF for the 95th percentile of the
+current data source.
 
 ![VDEF Item Edit](images/vdefs-edit2.png)
 
-In the next two images, you can see the VDEF Item Types and the complete
-list of VDEF functions.  Again, you can reference the
-[RRDtool Documentation](https://oss.oetiker.ch/rrdtool/doc/rrdgraph_rpn.en.html)
-for usage examples for more information.
+The next two images show the VDEF item types (**Function**, **Special Data
+Source**, and **Custom String**) and the list of VDEF functions: `MAXIMUM`,
+`MINIMUM`, `AVERAGE`, `STDEV`, `LAST`, `FIRST`, `TOTAL`, `PERCENT`,
+`PERCENTNAN`, `LSLSLOPE`, `LSLINT`, and `LSLCORREL`. See the
+[RRDtool documentation](https://oss.oetiker.ch/rrdtool/doc/rrdgraph_rpn.en.html)
+for examples.
 
 ![VDEF Item Edit](images/vdefs-edit3.png)
 
 ![VDEF Item Edit](images/vdefs-edit4.png)
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group
