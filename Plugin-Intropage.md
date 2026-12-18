@@ -7,9 +7,8 @@ a user has added. The dashboards appear below the console page or on a separate
 tab. Administrators who want an overview of the health of the monitoring system
 and users who want a personal start page both use it.
 
-This page follows the plugin's `develop` branch, which is unreleased and can
-change. In its `INFO` file that branch declares version 4.1.0 and compatibility
-with Cacti 1.2.29. Check the release you install for differences.
+Use this page to install the plugin, give users their panels, and find the cause
+when a panel is empty. It describes plugin version 5.1.
 
 ## Requirements
 
@@ -42,19 +41,34 @@ the plugin they need is installed and enabled:
 
 ## Installation
 
-Follow the generic steps in [Plugin Management](Plugins.md). The plugin
-directory must be named `intropage`. Plugin-specific points:
+1. Place the plugin in the `plugins` folder of Cacti, in a directory named
+   `intropage`. Replace the path if
+   Cacti is elsewhere:
 
-- Installing creates the plugin tables and registers the hooks and realms. The
-  plugin is not active until you enable it.
+   ```sh
+   cd /var/www/html/cacti/plugins
+   sudo git clone --branch v5.1 --depth 1 \
+     https://github.com/Cacti/plugin_intropage.git intropage
+   ```
+
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. The web server does not need
+   to write to them.
+
+2. Install and enable **Intropage** in **Console > Configuration > Plugins**.
+   Installing creates the plugin tables and registers the hooks and realms.
+3. Grant panels to users, as the points below describe.
+
+To verify the installation, sign in as a user who has panels. The dashboard
+shows them after the next polling cycle.
+
 - After installation, grant access to panels. Open **Console > Configuration >
   Users**, edit a user and select the **Intropage** tab. The same tab exists
   for user groups under **Console > Configuration > User Groups**. Each panel is
   a checkbox, grouped into **System Level Panels** and **User Level Panels**.
   A user can use a panel when the user or one of the user's groups has it.
 - Users who have not been given any panel see an empty dashboard.
-- Uninstalling the plugin drops its tables.
-- On upgrade the plugin compares the `INFO` version with the stored version and
+- On upgrade, the plugin compares the `INFO` version with the stored version and
   updates its tables. It also removes files that its `manifest.json` lists as
   obsolete and logs any unlisted top-level entry in the Cacti log without
   removing it.
@@ -66,9 +80,9 @@ Permissions** on the **Permissions** tab of a user or group.
 
 | Realm | Page | Allows |
 | --- | --- | --- |
-| Intropage Viewer | `intropage.php` | Opening the dashboard. Part of the Normal User role. |
-| Intropage Administration | `intropage_admin.php` | Reload Panel Definitions, and access to system level panels. Part of the System Administration role. |
-| Intropage Panel Library | `intropage_panels.php` | The Panel Library page. |
+| **Intropage Viewer** | `intropage.php` | Opening the dashboard. Part of the Normal User role. |
+| **Intropage Administration** | `intropage_admin.php` | Reload Panel Definitions, and access to system level panels. Part of the System Administration role. |
+| **Intropage Panel Library** | `intropage_panels.php` | The Panel Library page. |
 
 Panel permissions are separate from realms and are set on the **Intropage** tab
 of the user or group, as described above. A user created or copied later gets
@@ -104,6 +118,14 @@ The settings page also lists **How often analyze DB**, **How often check NTP**
 and **How often check DNS**. The update frequency of the corresponding panels
 is set per panel with the cog icon on the dashboard.
 
+### Network Command Panels and Overview Panels
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| Incident Source | Automatic | Where **Active Incidents** reads incidents: **Thresholds (Thold plugin)**, **Devices**, or **Automatic**, which uses thresholds when Thold is enabled. |
+| Site Map Area | world | The area that the **Site Map** panel shows. Sites outside the area are counted below the map. |
+| Ticker Data Sources | empty | The data sources that **Data Source Ticker** shows, as data source IDs, each optionally followed by a colon and a name, separated by commas. At most 12 show, and each user sees only those on devices and graphs the user may view. Empty shows the busiest interface traffic, CPU, and ping latency data sources. |
+
 ### Alarm Settings
 
 Each of these chooses the status color (Red Status, Yellow Status or Green
@@ -130,11 +152,15 @@ Red/Yellow Polling Time** (default 10s / 20s), **Alarm Red/Yellow Failed/All
 Ratio** (default 0.2 / 0.4), **Alarm Red/Yellow Ping** (default 10ms / 20ms)
 and **Alarm Red/Yellow Worst Availability** (default 99 / 95%).
 
-## Using Intropage
+<a id="using-intropage"></a>
+## Use Intropage
 
-A user can have up to nine dashboards. Dashboards are selected with the tabs
-above the panels. Where the dashboard appears depends on the user's login
-option:
+A user can have up to nine dashboards. A dropdown above the panels switches
+between them. Filters beside it limit the panels to a **Site** or a device. The
+plugin keeps a filter change for the session. **Save** keeps the filters for the
+dashboard, and **Default** makes it the dashboard that shows first after
+sign-in.
+Where the dashboard appears depends on the user's login option:
 
 - Below the console page, when the user has console access. This is the default
   placement and the page then shows a note about the Cacti setting **Hide Cacti
@@ -153,13 +179,17 @@ The toolbar above the panels has these controls:
 
 - **Panels** adds a panel. Panels the user is not allowed to use are disabled
   in the list.
-- The cog icon opens the page where dashboards are named and where the update
+- The cog icon opens a dialog where dashboards are named and where the update
   frequency of panels is changed.
 - The **Timespan** list sets the timespan of trend charts.
-- **Actions** holds dashboard-level choices: Add New Dashboard, Remove current
-  dashboard, Number of lines, Refresh Now and the automatic refresh options,
-  the Important period, Sort by Severity or Sort by User Preference, More or
-  Less panels on a line, and the login placement options. Users with the
+- **Actions** holds dashboard-level choices: **Add New Dashboard**, **Add
+  Network Command Dashboard**, **Remove current dashboard**, the number of
+  lines, **Refresh Now** and the automatic refresh options, the important
+  period, **Sort by Severity** or **Sort by User Preference**, **More panels
+  on a line** or **Less panels on a line**, **Standard layout for this
+  dashboard** or **Dense layout for this dashboard**, and the login placement
+  options. The dense layout puts 4 columns on a line, or 6 with more panels on
+  a line. Each dashboard keeps its own layout. Users with the
   Intropage Administration realm also see **Reload Panel Definitions**.
 - Panels can be dragged, resized, opened in a larger detail window, reloaded
   when the panel allows it, and disabled. A drag toggle turns dragging off so
@@ -168,7 +198,7 @@ The toolbar above the panels has these controls:
 ### Add a favorite graph
 
 1. Open any graph in the Cacti graph view.
-2. Click the eye icon next to the graph. The icon is shown to users who have
+2. Select the eye icon next to the graph. The icon is shown to users who have
    the **Favorite Graphs** panel.
 3. Open the dashboard. The graph is now a panel.
 
@@ -195,11 +225,14 @@ Library**. The page lists every panel with its **Panel Name**, **Source**,
 | --- | --- | --- |
 | Alerts | Host alerts | User |
 | Analysis | Analyze Logins, Analyze Logs, Database Checks, Analyze DS stats | System |
-| Analysis | Analyze Cacti Objects | User |
+| Analysis | Analyze Cacti Objects, Sites | User |
 | The busiest | Busiest CPU, Busiest ucd/net - Load, Busiest Hard Drive Space, Busiest uptime, Busiest Interface in/out traffic, Busiest Interface error, Busiest Interface utilization | User |
 | Graphical | Data Sources, Device Templates, Devices by Status | User |
 | Miscellaneous | NTP/DNS Status, Webseer Details, Servcheck plugin Details | System |
 | Miscellaneous | Maint Plugin Details | User |
+| Network Command | Network Availability, Average Latency, Active Incidents, Monitored Devices, Site Map, Degraded Devices | User |
+| Network Command | Data Collector Status | System |
+| Overview | Data Source Ticker (full width) | User |
 | Poller | Poller Information, Poller Statistics, Poller Output Items | System |
 | System | Information, Administrative Alerts, Boost Statistics, Boost History, CPU Utilization | System |
 | System | 24 Hour Extremes | User |
@@ -291,6 +324,12 @@ php poller_intropage.php --help
   the plugin directory.
 - If the poller script appears not to run, check the `INTROPAGE STATS:` lines in
   the Cacti log and that `path_php_binary` is correct.
+
+## Uninstall
+
+Select **Uninstall** in **Console > Configuration > Plugins**. The plugin drops
+its tables, which deletes the dashboards, panel results, and per-user panel
+permissions. Back up first if you want to keep them.
 
 ## More Information
 

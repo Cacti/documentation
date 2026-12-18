@@ -1,47 +1,64 @@
 # Webseer
 
-Webseer monitors web sites and web services from Cacti. An administrator adds
-a service check with a URL and, optionally, a string that a working response
-must contain. On every poller cycle Webseer requests the URL, records the HTTP
-code, the DNS, connect, redirect and total times, and sends email when a site
-goes down or recovers. It is for administrators who want availability and
-response-time checks for web sites next to their device monitoring.
+The Webseer plugin (`webseer`) monitors web sites and web services from Cacti.
+You add a service check with a URL and, optionally, a string that a working
+response must contain. On every polling cycle Webseer requests the URL, records
+the HTTP code and the DNS, connect, redirect, and total times, and sends email
+when the site goes down or recovers.
 
-This page follows the plugin's `develop` branch, which is unreleased and can
-change. The branch declares version 3.3 and Cacti compatibility 1.2.29 in its
-`INFO` file. Its display name in `INFO` is Service Monitor, and its menu entry
-is **Service Checks**. Do not treat this page as a description of a released
-version.
+**Webseer is deprecated.** The Service Check plugin replaces it. Plan your
+migration to [Servcheck](Plugin-Servcheck.md) before you start a new
+installation.
+
+Use this page to install the plugin, add a first service check, and find the
+cause when a check does not alert. It describes plugin version 4.0.1, whose
+display name is Service Monitor. Its menu entry is **Service Checks**.
 
 ## Requirements
 
-- Version 3.3 and Cacti 1.2.29 or later, as declared in `INFO`. No other
-  plugin is required.
-- The PHP cURL extension. The poller script prints "FATAL: You must install
-  php-curl to use this Plugin" when `curl_init` is missing.
-- The Maintenance (`maint`) plugin is optional. When it is enabled, Webseer
+- Cacti 1.2.29 or later, as `INFO` declares. No other plugin is required.
+- The PHP cURL extension. Without it, the poller script prints `FATAL: You must
+  install php-curl to use this Plugin`.
+- The PHP binary from **PHP Binary Path** under **Console > Configuration >
+  Settings > Paths**, which starts the check processes. If it is empty, `php`
+  is used.
+- Optional: the Maintenance (`maint`) plugin. When it is enabled, Webseer
   skips a check that has an active maintenance schedule.
-- The PHP binary path from Cacti's **Paths** settings, which the poller uses
-  to start the check processes. If it is empty, `php` is used.
 
 ## Installation
 
-Follow the generic steps in [Plugin Management](Plugins.md), installing the
-plugin in `plugins/webseer`. Grant the **Web Service Check Admin** realm to
-the users who create or edit service checks, servers and proxies. Then open
-**Console > Management > Service Checks**.
+1. Place the plugin in the `plugins` folder of Cacti, in a directory named
+   `webseer`. Replace the path if
+   Cacti is elsewhere:
 
-When you upgrade the plugin files, restart the Webseer background process:
-`poller_webseer.php` can keep running and holds the old code in memory. Stop
-the running `poller_webseer.php`, and Cacti's poller starts it again on the
-next cycle. On upgrade the plugin also removes its own development-only
-files, such as the `tests` directory.
+   ```sh
+   cd /var/www/html/cacti/plugins
+   sudo git clone --branch v4.0.1 --depth 1 \
+     https://github.com/Cacti/plugin_webseer.git webseer
+   ```
 
-On Cacti releases below 1.2.31, the Cancel buttons on forms need a click
-binding for the `cactiReturnTo` class in `include/layout.js`. The README has
-the snippet.
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. The web server does not need
+   to write to them.
 
-Uninstalling the plugin drops its tables, including all checks and history.
+2. Open **Console > Configuration > Plugins**, then install and enable
+   **Webseer**.
+3. Grant the **Web Service Check Admin** realm to the users who create or edit
+   service checks, servers, and proxies.
+4. On Cacti releases before 1.2.31, the **Cancel** buttons on forms need a
+   click binding in `include/layout.js`. Add the snippet from the plugin README
+   to the `applySkin()` function. Cacti 1.2.31 and later bind it themselves.
+
+To verify the installation, open **Console > Management > Service Checks**, add
+a check as described below, and wait one polling cycle. The row then shows an
+HTTP code and the timing columns.
+
+## Upgrading
+
+`poller_webseer.php` can keep running and hold the old code in memory. After
+you replace the plugin files, stop the running `poller_webseer.php`. The Cacti
+poller starts it again on the next cycle. On upgrade the plugin also removes
+its own development-only files, such as the `tests` directory.
 
 ## Permissions
 
@@ -49,15 +66,15 @@ The plugin registers one realm in `setup.php`.
 
 | Realm | Pages covered |
 | --- | --- |
-| Web Service Check Admin | `webseer.php`, `webseer_servers.php`, `webseer_proxies.php` |
+| **Web Service Check Admin** | `webseer.php`, `webseer_servers.php`, `webseer_proxies.php` |
 
 ## Settings
 
-Webseer adds no tab to **Console > Configuration > Settings**. Configuration
-is done per service check, per server and per proxy on the pages described
-below.
+Webseer adds no tab to **Console > Configuration > Settings**. You configure
+each service check, server, and proxy on the pages described below.
 
-## Using Webseer
+<a id="using-webseer"></a>
+## Use Webseer
 
 Open **Console > Management > Service Checks**. The page has three tabs:
 **Checks**, **Servers** and **Proxies**.
@@ -80,15 +97,19 @@ the history of one check can be purged. Bulk actions are **Delete**,
 
 1. On the **Checks** tab, add a check.
 2. Under **General Settings**, set **Service Check Name** and **Enable Service
-   Check** (default on), then enter the **URL** to monitor. **IP Address**
-   forces a connection to a given address instead of DNS resolution.
+   Check** (default on), then enter the **URL** to monitor. Webseer accepts
+   only `http` and `https` URLs and refuses others, such as `file://`. **IP
+   Address** forces a connection to a given address instead of DNS
+   resolution. Do not put credentials in the URL.
 3. Select a **Proxy Server** if the connection needs one, otherwise choose
    **None**. **Compression** sets the compression the server requires. The
    description notes that most servers do not need it.
-4. Under **Available Checks**, tick **Requires Authentication** if the site
-   normally returns a 401 error, and **Check Certificate** (default off in the
-   form) to validate the TLS certificate. The description says to leave
-   validation off for a site with a self-signed certificate.
+4. Under **Available Checks**, select **Requires Authentication** if the site
+   normally returns a 401 error. Keep **Check Certificate** selected, which is
+   the default. It validates the TLS certificate and the host name against the
+   CA bundle of the plugin. **Clear it only for a site that you trust and
+   that uses a self-signed certificate.** With it cleared, the check accepts
+   any certificate, so it cannot tell the real site from an impostor.
 5. Under **Notification Timing**, set **Trigger** (default 3) and **Time Out**
    (default 4). **Trigger** is how many minutes the URL must be down before an
    alert is sent. For a **Site Recovered** email, the URL must also be up for
@@ -99,8 +120,11 @@ the history of one check can be purged. Bulk actions are **Delete**,
    - Failed**. The maintenance string marks a response that shows the service
    is under maintenance. The failed string alerts only when it is found,
    ignoring time-outs and the other strings.
-7. Under **Notification Settings**, set **Notify Format** (html or plain),
-   **Notification List**, **Notify Accounts** and **Extra Alert Emails**.
+7. Under **Notification Settings**, set **Notify Format** (`html` or `plain`),
+   **Notification List**, **Notify Accounts**, and **Extra Alert Emails**.
+   Separate extra addresses with commas, semicolons, or spaces. Webseer drops
+   blank and duplicate addresses.
+8. Save the check.
 
 ### Servers
 
@@ -112,15 +136,22 @@ The **Servers** tab lists the servers that run checks. A server has a name,
 reported by a server.
 
 A registered server reports back to the main installation through
-`remote.php`, which accepts heartbeat and result requests only from the IP
-address of a registered server. The plugin replicates its server, proxy,
-contact and URL tables to remote pollers.
+`remote.php`. It accepts only POST requests from an enabled peer server, which
+it identifies by the connection address (`REMOTE_ADDR`). It ignores
+`X-Forwarded-For`, and it refuses requests from its own address and from
+loopback addresses. A reverse proxy on the same host therefore cannot reach it.
+The URL of a server must be empty or an `http` or `https` URL. `remote.php`
+trusts a peer by its IP address only. Using `https` does not authenticate the
+peer, so restrict who can reach the address with a firewall. The plugin
+replicates its server, proxy, contact, and URL tables to remote pollers.
 
 ### Proxies
 
 The **Proxies** tab holds web proxies. A proxy has a **Name**, **Hostname**,
 **HTTP Port** (default 80), **HTTPS Port** (default 443) and, if the proxy
-requires it, a **User Name** and **Password**. Select a proxy in a check.
+requires it, a **User Name** and **Password**. Leave **Password** blank to keep
+the stored one. Webseer does not print it in the form and masks it in the debug
+log. Select a proxy in a check.
 
 ## Background Processing
 
@@ -163,8 +194,9 @@ usage: webseer_process.php --id=N [--debug]
   install the PHP cURL extension.
 - A check never alerts: **Trigger** counts minutes of downtime. A site that
   recovers within the trigger time does not alert.
-- A site with a self-signed certificate shows as down: turn off **Check
-  Certificate** for that check.
+- A site with a self-signed certificate shows as down: the check rejects the
+  certificate. Prefer a certificate from a trusted authority. Clear **Check
+  Certificate** only as the last resort, and only for a site that you trust.
 - A check shows an error while the site is in a planned outage: set up a
   maintenance schedule with the Maintenance plugin, or use **Response Search
   String - Maintenance Page**.
@@ -172,13 +204,24 @@ usage: webseer_process.php --id=N [--debug]
   in the check no longer exists. Select another proxy or **None**.
 - The log shows "ERROR: No users to send WEBSEER Notification": the check has
   no notification list, accounts or extra emails that resolve to an address.
-- A remote server does not report: `remote.php` accepts requests only from
-  the IP address of a registered server, so the **IP Address** on the
-  **Servers** tab must match the address the server connects from.
+- A remote server does not report: `remote.php` accepts only POST requests from
+  an enabled registered server, matched by the address it connects from. The
+  **IP Address** on the **Servers** tab must match that address. A server
+  behind a reverse proxy on the same host, or on a loopback address, is
+  refused.
+- A check never alerts although the site was down (before 4.0): version 4.0
+  fixed a failure count that doubled, so upgrade to 4.0 or later.
+
+## Uninstall
+
+Select **Uninstall** in **Console > Configuration > Plugins**. The plugin drops
+all its tables, which deletes every check, server, proxy, and history row. Back
+up first if you need that data.
 
 ## More Information
 
 - [Webseer repository](https://github.com/Cacti/plugin_webseer)
+- [Servcheck, the replacement](Plugin-Servcheck.md)
 - [Webseer README][readme]
 - [Plugin Management](Plugins.md)
 - [Supported plugins](supported-plugins.md)

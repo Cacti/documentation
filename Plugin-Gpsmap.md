@@ -7,49 +7,89 @@ spread across real geography, such as wireless, campus and metro networks,
 where an operator needs to see where a fault is and not only which device is
 down.
 
-This page follows the plugin's development branch (`develop`), which is
-unreleased and can change. That branch declares version 2.2 and Cacti
-compatibility 1.2.29 in its `INFO` file.
+Use this page to install the plugin, show your first device on the map, and
+find the cause when the map is blank. It describes plugin version 3.0.
 
 ## Requirements
 
-- Plugin version 2.2 and Cacti compatibility 1.2.29, as declared in `INFO`.
-- No other plugins are required. When the **thold** plugin is enabled, the map
-  also uses its threshold state (see [Using GPSMap](#using-gpsmap)).
-- A Google Maps API key is recommended. The map page loads the Google Maps
-  JavaScript library from `maps.googleapis.com`, so the browser must be able
-  to reach it and Cacti's Content Security Policy settings must allow it.
-- The poller must be able to write to `plugins/gpsmap/XML`.
-- The poller runs the PHP binary configured in Cacti's **PHP Binary Path**
-  setting to refresh host name lookups in the background. If it is empty, the
-  plugin logs a warning and skips the refresh.
+- Cacti 1.2.29 or later, as `INFO` declares. No other plugin is required. When
+  the **thold** plugin is enabled, the map also uses its threshold state.
+- A Google Maps API key. The plugin README states that nothing renders without
+  a key, and Google requires a billing account for it. The setting itself
+  describes the key as highly recommended.
+- A browser that can reach `maps.googleapis.com`, and a Content Security Policy
+  that allows the Google Maps resources. See [Allow Google Maps in the Content
+  Security Policy](#allow-google-maps-in-the-content-security-policy).
+- Write access for the poller user to `plugins/gpsmap/XML`.
+- A valid **PHP Binary Path** under **Console > Configuration > Settings >
+  Paths**. The poller uses it to refresh host name lookups in the background.
+  If it is empty, the plugin logs a warning and skips the refresh.
 
 ## Installation
 
-Follow [Plugin Management](Plugins.md) for the generic steps. In addition:
+1. Place the plugin in the `plugins` folder of Cacti, in a directory named
+   `gpsmap`. Replace the path if
+   Cacti is elsewhere:
 
-1. Copy the plugin into `plugins/gpsmap`.
-2. Give the user that runs the poller write access to `plugins/gpsmap/XML`.
-   The directory name is uppercase, which matters on case sensitive file
-   systems.
-3. Install and enable the plugin.
-4. Grant the realms in the next section to your users.
+   ```sh
+   cd /var/www/html/cacti/plugins
+   sudo git clone --branch v3.0 --depth 1 \
+     https://github.com/Cacti/plugin_gpsmap.git gpsmap
+   ```
 
-Installation adds columns to the Cacti `host` table and creates the
-`gpsmap_templates` and `plugin_gpsmap_dns_cache` tables. The columns hold the
-coordinates and access point values described below. Uninstalling the plugin
-does not remove the tables or columns, so coordinates survive an accidental
-removal.
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. The web server does not need
+   to write to them.
+   The poller user also needs write access to `plugins/gpsmap/XML`, as
+   the next step describes.
+
+2. Make sure the poller user can write to `plugins/gpsmap/XML`. The directory
+   name is uppercase, which matters on case-sensitive file systems. Only the
+   poller writes there; the web server only reads the files. Under SELinux,
+   the directory needs a context that lets the poller user write and the web
+   server read. Give write access to this directory only.
+3. **Do not let the web server serve `plugins/gpsmap/XML` directly.** The files
+   list the name, address, and status of every mapped device. The plugin serves
+   them itself after it checks the viewer's permissions. Apache uses the shipped
+   `XML/.htaccess` when `AllowOverride` permits it. For nginx, add a rule such
+   as this one, with the path of your Cacti URL:
+
+   ```nginx
+   location ^~ /cacti/plugins/gpsmap/XML/ {
+       deny all;
+   }
+   ```
+
+4. Install and enable **Maps** in **Console > Configuration > Plugins**.
+5. Grant the realms in the next section to your users.
+
+Installation adds seven columns to the Cacti `host` table (`latitude`,
+`longitude`, `GPScoverage`, `start`, `stop`, `groupnum`, `rdistance`) and
+creates the `gpsmap_templates` and `plugin_gpsmap_dns_cache` tables.
+
+To verify the installation, follow [Show a Device on the
+Map](#show-a-device-on-the-map).
+
+## Upgrading
+
+Replace the plugin files. On the next page load the plugin re-registers its
+realms, keeps your user and group grants, and removes files that the new
+version no longer ships. If a realm was not stored, the upgrade leaves the
+version unrecorded and retries. Version 3.0 renames `print.php` to
+`gpsmap_print.php`, and it removes the **Geolocation URL** setting and its
+stored value. It also moves map downloads behind `gpsmap.php`, so add the nginx
+rule above if you use nginx.
 
 ## Permissions
 
 | Realm | Pages |
 | --- | --- |
 | **Configure Maps** | `gpstemplates.php`, `gpstemplates_add.php` |
-| **View Maps** | `gpsmap.php` |
+| **View Maps** | `gpsmap.php`, `gpsmap_print.php` |
 
-Users need **View Maps** to see the **Maps** tab and open the map. Users who
-manage Map Templates need **Configure Maps**.
+Users need **View Maps** to see the **Maps** tab, open the map, and use the
+**Print** button. Users who manage Map Templates need **Configure Maps**. A
+user sees only the devices that the user's device permissions allow.
 
 ## Settings
 
@@ -58,8 +98,7 @@ The first group, headed **Maps**, locates and centers the map.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| Google API Key | none | Google Maps API key. The setting is described as not required but highly recommended. |
-| Geolocation URL | `http://ipinfo.io/` | URL of an IP to geolocation lookup service. The device IP address is appended to the URL. |
+| Google API Key | none | Google Maps API key. |
 | Initial Latitude | `33.8734` | Centers the map. |
 | Initial Longitude | `-115.901` | Centers the map. |
 | Initial Elevation | `9` | Starting zoom of the map, from 0 to 12. |
@@ -79,7 +118,7 @@ Section **Overlay Settings**:
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| Tab Radius (Required) | `.0003` | Radius used to combine nearby points into one marker. |
+| Tab Radius (Required) | `.0003` | Radius, in degrees of latitude, within which nearby points combine into one marker. The default is about 33 meters. |
 | Fill Color | `005D57` | Fill color of the overlay circle. |
 | Ring Color | `005D57` | Color of the outer rim. |
 | Ring Width | `2` | Width of the outer ring. |
@@ -87,11 +126,34 @@ Section **Overlay Settings**:
 | Ring Opacity | `.8` | Ring opacity, between 0 and 1. |
 | Quality | `15` | Number of divisions in a circle. Preferably above 15; larger numbers can slow the browser. |
 
-## Using GPSMap
+### Allow Google Maps in the Content Security Policy
+
+Cacti's default policy permits scripts only from the Cacti web server. Until
+you allow the Google Maps resources, the **Maps** tab is blank, and the browser
+console shows `Refused to load the script`. Open **Console > Configuration >
+Settings > General** and add the Google Maps hosts to **Content-Security
+Alternate Sources**. The script hosts are `https://maps.googleapis.com` and
+`https://maps.gstatic.com`. Images, fonts, and API connections can need more
+directives, so check the [Google Maps CSP
+guide](https://developers.google.com/maps/documentation/javascript/content-security-policy).
+
+Add only the hosts that Google lists. Do not weaken the policy more than that.
+Version 3.0 adds the Cacti nonce to its inline scripts and to the Google Maps
+loader when the Cacti release has the nonce helper, so those releases do not
+need non-nonced inline JavaScript. A Cacti release without the helper leaves
+the nonce empty. It still needs the broader setting **Allow both unsafe-eval
+and Non-Nonced Inline JavaScript**, which weakens the policy, so upgrade Cacti
+where you can. If a reverse proxy
+adds its own `Content-Security-Policy` header, the browser enforces both
+policies, so allow the map resources in each of them.
+
+<a id="using-gpsmap"></a>
+## Use GPSMap
 
 Three things must be in place before a device appears on the map: a Map
 Template for its device template, coordinates on the device, and a completed
-poller cycle.
+poller cycle. A device with a latitude or longitude of `0.000` counts as
+unplaced and is skipped.
 
 ### Map Templates
 
@@ -134,6 +196,14 @@ Edit a device in **Console > Management > Devices**. The plugin adds a
 Starting Degree, Stopping Degree and Specify Radius appear only when the
 device's device template is marked as an access point.
 
+### Show a Device on the Map
+
+1. Create a Map Template for its device template under **Console > Templates
+   > Map**.
+2. Edit the device and enter **Latitude** and **Longitude** under **Map
+   Settings**, then save.
+3. Wait for the next poller cycle to finish, then open the **Maps** tab.
+
 ### Viewing the map
 
 Open the **Maps** tab. The map shows each device as a marker whose icon depends
@@ -141,15 +211,9 @@ on its state: up, recovering, down, disabled or undefined. When the thold
 plugin is enabled and an otherwise up device has an enabled threshold in an
 alert state, the marker is drawn in the alert state instead. The map page
 also lists drill-down links by subnet, each with links to the XML and KML files
-of that subnet, and has a **Print** button.
-
-To place a new device on the map:
-
-1. Create a Map Template for its device template under **Console > Templates
-   > Map**.
-2. Edit the device and enter **Latitude** and **Longitude** under **Map
-   Settings**, then save.
-3. Wait for the next poller cycle to finish, then open the **Maps** tab.
+of that subnet, and has a **Print** button. The downloads come through
+`gpsmap.php?action=artifact`. It requires **View Maps** and removes the devices
+that the viewer's permissions do not allow.
 
 ## Background Processing
 
@@ -193,9 +257,30 @@ Messages are written to the Cacti log with the `GPSMAP` tag.
 - The Maps page shows a configuration message instead of a map: set **Initial
   Latitude** and **Initial Longitude** under **Settings > Maps**.
 - The page is blank and the browser console reports a blocked script: the
-  Google Maps script was not allowed by the Content Security Policy.
+  Content Security Policy did not allow the Google Maps script. See [Allow
+  Google Maps in the Content Security
+  Policy](#allow-google-maps-in-the-content-security-policy).
+- A chosen icon does not appear: the map skips icon files whose base name is
+  not a plain identifier, such as `my-icon.png` or `2fast.png`. Rename the file
+  so that it starts with a letter or underscore and uses only letters, digits,
+  and underscores.
+- Markers overlap: raise **Tab Radius** so that nearby devices combine into one
+  marker.
+- A device is missing: it has no coordinates, its host name has no cached
+  address yet, its device template has no Map Template, it is disabled while
+  **Display Disabled Devices** is off, or the viewer's device permissions do
+  not include it.
 - An up device is drawn in the alert state: the thold plugin is enabled and the
   device has an enabled threshold in an alert state.
+
+## Uninstall
+
+Select **Uninstall** in **Console > Configuration > Plugins**. The uninstall
+does nothing to the database. The `gpsmap_templates` and
+`plugin_gpsmap_dns_cache` tables and the seven `host` columns stay, so
+coordinates survive an accidental removal. To remove them, drop the tables and
+columns yourself after you back up the database. Delete the generated files in
+`plugins/gpsmap/XML` when you remove the plugin directory.
 
 ## More Information
 
