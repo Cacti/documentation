@@ -7,10 +7,9 @@ General Settings in Cacti consist of the following categories:
 - **Internationalization (i18n)** - Settings around how Cacti handles languages
    other than English
 - **Other Settings** - Other non-object settings in Cacti
-- **Site Security** - Web Site Security settings such as
-   `Content-Security-Policy`,
-   use of external JavaScript APIs for plugins like Google Maps, forcing HTTPS,
-   etc.
+- **Site Security** - Web site security settings such as
+   `Content-Security-Policy`, use of external JavaScript APIs for plugins like
+   Google Maps, and forcing HTTPS
 - **Remote Agent** - Settings for communication between Data Collectors
 - **GitHub/GitLab API Settings** - Where Cacti looks up the latest Plugin
    versions
@@ -19,16 +18,14 @@ General Settings in Cacti consist of the following categories:
 - **Automation** - Miscellaneous settings around Cacti's Automation
 - **Graph Template Defaults** - Defaults for **Graph Templates**
 
-Each of these settings will be documented below.
+The sections below document each of these.
 
 ## Log Settings
 
-Cacti has the ability to log at various levels for various files.  It has the
-ability
-to log to both the standard cacti.log file, as well as sending some
-notifications
-to Syslog for forwarding to centralized logging servers.  The image below
-shows what this settings sub-tab section looks like:
+Cacti can log at various levels for various files. It can write to the
+standard `cacti.log` file and send some notifications to Syslog for
+forwarding to central logging servers. The image below shows this section of
+the settings tab:
 
 ![Log Settings](images/settings-general-log-settings.png)
 
@@ -38,32 +35,35 @@ Those settings include:
    Options include:
 
    - **Logfile Only** - Only send log data to the Cacti log file
-   - **Logfile and Syslog** - Send log data to both the Cacti log file and the
-      System log facility
-   - **Syslog Only** - Send select log data to just the System log facility
+   - **Logfile and Syslog/Eventlog** - Send log data to both the Cacti log
+      file and the System log facility
+   - **Syslog/Eventlog Only** - Send select log data to just the System log
+      facility
 
-   This setting is quite self-explanatory.  When it comes to what type of
-   messages
-   are sent to the System log facility, see the `Syslog/Eventlog Item Selection`
-   section below.
+   To choose which messages go to the System log facility, see
+   **Syslog/Eventlog Item Selection** below.
 
 - **Generic Log Level** - This is the level of logging that Cacti will use.
    Options include:
 
-   - **NONE** - Don't perform any logging, not recommended.
+   - **NONE - Syslog Only if Selected** - Write nothing to the Cacti log
+      file. Only the items that you select under **Syslog/Eventlog Item
+      Selection** are sent to the System log facility. Not recommended.
    - **LOW** - Statistics and Errors
    - **MEDIUM** - Statistics, Errors and Results
    - **HIGH** - Statistics, Errors, Results and Major I/O Events
    - **DEBUG** - Statistics, Errors, Results, I/O and Program Flow
-   - **DEVEL** - Developer level messages, mainly **SQL Queries**
+   - **DEVEL - Developer DEBUG Level** - Developer level messages, mainly
+      **SQL Queries**
 
-   Select the log level that works best for your logging needs.  Be advised that
-   **DEBUG** generates a large amount of log data.  **DEVEL** should only log
+   Select the log level that works best for your logging needs. **DEBUG**
+   generates a large amount of log data. **DEVEL** should only log
    **SQL Queries**.
 
-- **Log Actions** - Which log actions the Cacti Administrator is given: purge,
-   rotate, or both.  Base files can be both purged and rotated, and already
-   rotated files can only be purged if you grant that permission.
+- **Log Actions** - Which log actions the Cacti Administrator is given:
+   **Purge**, **Rotate**, or **Purge and Rotate**. Base files can be both
+   purged and rotated, and already rotated files can only be purged if you
+   grant that permission.
 
 - **Expand log details** - What level of expansion to use on the log file.
    Increased expansion can slow search results.
@@ -125,9 +125,8 @@ In the development source, the **Logging** tab has these defaults:
 
 ## Internationalization (i18n)
 
-The image below shows system level Internationalization settings for Cacti,
-commonly
-referred to as i18n.
+The image below shows the system-level Internationalization settings of Cacti,
+commonly called i18n.
 
 ![Internationalization Settings](images/settings-general-i18n.png)
 
@@ -157,11 +156,9 @@ Those settings include:
 
 ## Other Settings
 
-These are additional settings for Cacti that fall into various categories, but
-that
-don't have enough entries to justify a separate section.  The image below shows
-that
-sub-section.
+These are additional settings that fall into various categories but do not
+have enough entries for a section of their own. The image below shows this
+section.
 
 ![Other Settings](images/settings-general-other-settings.png)
 
@@ -174,9 +171,9 @@ Those settings include:
    a page that has the various **Has** options, if checked here, the default
    will be to check that setting.
 
-- **RRDtool Version** - Selecting the correct RRDtool Version will unlock
-   features
-   expected in modern graphing frameworks that leverage SVG (Canvas) rendering.
+- **RRDtool Version** - Selecting the correct RRDtool version unlocks
+   features that modern graphing frameworks expect and that use SVG (Canvas)
+   rendering.
 
 - **Enable Gradient Support** - Enables gradient support for `AREA` and `STACK`
    charts.
@@ -184,8 +181,9 @@ Those settings include:
 - **Graph Permission Method** - The development branch offers Permissive,
   Restrictive, Device Based, and Graph Template Based policies. These combine
   direct graph access with device and template policies in different ways.
-  See [Permission Model](Permission-Model.md#graph-permission-method) and verify the
-  affected user's effective permissions before changing the global method.
+  See [Permission Model](Permission-Model.md#graph-permission-method) and
+  verify the effective permissions of the affected user before you change the
+  global method.
 
 - **Graph/Data Source Creation Method** - If you wish to only create **Graphs**
    from **Graph Templates** choose the **Simple** method.  The **Advanced**
@@ -201,10 +199,9 @@ Those settings include:
    can host the documentation locally in HTML format in the `docs` location of
    your Cacti server, and check this option to use only that location.
 
-- **Delete Verification** - For simple object removal, things that can be
-   removed
-   by clicking an 'X' on the page, whether or not you wish to confirm those
-   deletes.
+- **Deletion Verification** - Whether Cacti asks for confirmation before it
+   removes a simple object, such as one that you remove with the `X` on the
+   page. The default is on.
 
 - **Data Source Preservation Preset** - Whether or not you wish to preserve
    **Data Sources** by default, or remove them when deleting **Graphs**. In
@@ -241,6 +238,11 @@ These settings control where Cacti looks up the latest Plugin versions.
 
 - **Enable Unsafe Plugin Installs** - Allows the installation of Plugins from
    their `develop` branch.
+
+- **Allow HTTP Plugin Repository** - The **Base API Repository URL** must use
+   HTTPS. Check this only for a lab mirror that cannot offer HTTPS. Cacti then
+   fetches plugin archives without transport encryption and does not send the
+   **Personal Access Token** to that mirror. Off by default.
 
 ## Package Creation and Import Defaults
 
@@ -319,7 +321,8 @@ between Data Collectors.
 
 - **Timeout** - The time, in seconds, that the Central Cacti web server waits
    for a response from the Remote Data Collector before abandoning the request.
-   The default is 5.
+   The default is 5. This is the same setting as **Remote Agent Timeout** on
+   the [Poller tab](Settings-Poller.md).
 
 - **Verify Remote Agent TLS Certificates** - Require a trusted certificate whose
    name matches the Remote Data Collector hostname.  Disable only while

@@ -2,13 +2,12 @@
 
 ## Overview
 
-Cacti's Visual settings page is where you can go to globally control the
-behavior of Cacti's GUI. Settings like the default Theme, the maximum allowed
-size of a Graph Title, auto-complete settings, as well as a myriad of other
-settings can be found here.
+The Visual tab controls the behavior of the Cacti interface for all users. It
+holds the default theme, the maximum length of a **Graph** title, the
+auto-complete settings, and many others.
 
-The Visual page is broken down into several sub-sections. We will cover them and
-the meaning of the various settings here.
+The tab has several sections. This page covers each section and the meaning
+of its settings.
 
 > **NOTE**: This is a popular page for Plugin developers to augment. Therefore,
 > if you have installed Plugins, your Settings page may look different than the
@@ -22,7 +21,8 @@ The image below shows the default layout for these sub-sections.
 
 Those settings include:
 
-- **Theme** - The default theme that users logging into Cacti receive
+- **Theme** - The default theme that users logging into Cacti receive. The
+  default is `modern`.
 
 - **Rows Per Page** - For all standard Cacti tables, the number of rows to show
   per page.
@@ -45,8 +45,43 @@ Those settings include:
 - **Maximum Tree Width** - The maximum width of the Tree panel in Cacti. Above
   this width, tree items will scroll into the panel.
 
-- **Strip Domains from Device Drop-downs** - Strip domain names from Device
+- **Strip Domains from Device Dropdowns** - Strip domain names from Device
   drop-downs to save horizontal filter space.
+
+## Unknown Data and Business Hours
+
+These two groups control how Cacti marks time on RRDtool **Graphs**. They are
+under the headings **Graping of Unknown Data** (the spelling is Cacti's) and
+**Business Hour Settings**.
+
+- **Show Unknown Data on Graphs** - Displays Unknown Data with the background
+  color that you select. Off by default.
+
+- **Unknown Data Area Fill Color** - The color that highlights Unknown Data.
+
+- **Unknown Data Area Fill Opacity** - How opaque the color is. A lower value
+  is more transparent. The default is `FF`.
+
+- **Show Business Hours on Graphs** - Displays business hours on RRDtool
+  **Graphs**. Off by default.
+
+- **Business Hours Color** - The color for business hours. The default is
+  `457`.
+
+- **Business Hours Color Opacity** - How opaque the business hours color is.
+  The default is `7F`.
+
+- **Start of Business Day** - The time that business hours start, in the format
+  `hh:mm`. The default is `08:00`.
+
+- **End of Business Day** - The time that business hours end, in the format
+  `hh:mm`. The default is `18:00`.
+
+- **Hide Weekends** - Shows business hours only on weekdays. Off by default.
+
+- **Maximum number of days to show Business Hours** - Cacti adds no business
+  hours to a **Graph** that spans more than this many days. The default and
+  recommended value is `62`.
 
 ## Graph, Data Source, Data Query, Log Settings
 
@@ -76,9 +111,11 @@ Those settings include:
 
 - **Log Tail Refresh** - The frequency that the log pages should auto-refresh.
 
-- **Exclusion Reg-ex** - This setting allows you to exclude certain log messages
+- **Exclusion Regex** - This setting allows you to exclude certain log messages
   by regular expression from normal users. Expressions that include login log
-  entries are common here to mask the login accounts of users.
+  entries are common here to mask the login accounts of users. For example,
+  `/(Admin|Login)/` excludes every log line that contains `Admin` or `Login`.
+  The value must be a complete PHP regular expression, with delimiters.
 
 ## Realtime and RRDtool Graph Options
 
@@ -108,13 +145,16 @@ are used.
 
 - **Custom Watermark** - A watermark that will appear on every Cacti **Graph**
 
+- **Custom Date Format** - The format that Cacti uses for `|date_time|` on a
+  **Graph**. The default is `D d M H:i:s T Y`.
+
 - **Disable RRDtool Watermark** - Every RRDtool Graph includes a vertical
   watermark. This option allows you to disable that.
 
 - **Font Selection Method** - This allows the system administrator to control,
   at a global level, how various text elements on RRDtool **Graphs** appear. The
-  settings include: Theme, or System. When choosing `System`, your settings page
-  will expand where you will then have additional control.
+  choices are `Theme` (the default) and `System`. When you choose `System`,
+  the page shows the font options below.
 
 > **NOTE**: The RRDtool Watermark control is supported by RRDtool 1.5, the
 > minimum release Cacti supports, and later. If you attempt to use this setting
@@ -127,11 +167,21 @@ Theme settings.
 
 ![Font Selection Options](images/settings-visual-4.png)
 
-The sizes are in pixels, and the Font Settings can either be a True Type Font
+The options appear only when **Font Selection Method** is `System`:
+
+- **Default Font** - The Pango font-config font name for all **Graphs**. Leave
+  it blank to set the font of each element separately.
+- **Title Font Size**, **Legend Font Size**, **Axis Font Size**, and
+  **Unit Font Size** - The sizes for those elements. The defaults are 10, 8, 7,
+  and 7.
+- **Title Font Setting**, **Legend Font Setting**, **Axis Font Setting**, and
+  **Unit Font Setting** - The font for each element.
+
+The sizes are in pixels, and each Font Setting can either be a True Type Font
 file path, or a valid Pango font-config value. For more information on Pango
-font-config values, see your operating system's documentation. However, you can
-normally see all the fonts installed on your Linux system by issuing the
-following command `fc-list`.
+font-config values, see your operating system's documentation. You can
+normally list all the fonts installed on your Linux system with the command
+`fc-list`.
 
 ---
 

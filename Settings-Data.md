@@ -5,15 +5,14 @@ about Cacti's **Data Sources** and about settings around how Cacti
 stores its **Round Robin Archives** Time Series Databases (TSDB),
 otherwise known as RRDfiles.
 
-The sections below cover statistics, file checks, and storage.  In the
-development source, this settings tab is labeled **Data/Statistics**.
+The sections below cover statistics, file checks, and storage. The tab is
+labeled **Data/Statistics**.
 
 ## Data Source Statistics
 
 Cacti has the ability to store peak and average data for all your
 **Data Sources**.  You can then use that data to easily build
-dashboards using third party plugins including plugins like
-Superlinks from Howard Jones.
+dashboards using third-party plugins.
 
 Below you will find an image of the default settings.
 
@@ -112,36 +111,38 @@ php -q poller_dsstats.php --force --debug
 output.  To remove all collected statistics, use **Purge Data Source
 Statistics** in [System Utilities](System-Utilities.md).
 
-## RRDfile Checker
+## RRDfile Checking and Repair
+
+<a id="rrdfile-checker"></a>
 
 ![RRD Checker](images/rrd_check.png)
 
-RRDfile checker scans RRDfiles and tries to find problems like stale values.
+The RRDfile check scans RRDfiles and tries to find problems such as stale
+values. The results are shown by the
+[RRDfile Checker](System-Utilities.md#rrdfile-checker).
 
 Those settings include:
 
-- **Enable RRDfile Checker** - This setting
-  will either enable or disable the RRD checker.
+- **Add Missing Data Sources** - When an RRDfile update fails because the
+  RRDfile lacks a **Data Source** that its **Data Template** defines, Cacti
+  adds the missing **Data Source** with `rrdtool tune` and retries the update.
+  Cacti logs each added **Data Source** as a `WARNING`. When this is off, the
+  failure is logged and the RRDfile stays unchanged. It needs RRDtool 1.5 or
+  later and is off by default.
 
-- **Number of RRDfile Checker Processes** - For very large Cacti installs
-  the **RRDfile Checker** can take quite a long time to complete.
-  More workers increase concurrency and database and storage load.
+- **Enable RRDfile Check** - Turns the RRDfile check on or off. It is off by
+  default.
 
-- **Check Frequency** - This setting determines how often
-  checks should be executed.  You can set
-  it to run hourly, up to 24 hours, or after Cacti's boost
-  process completes.
+- **Number of RRDfile Check Processes** - For very large installations the
+  check can take a long time. More processes increase concurrency and the load
+  on the database and storage. The default is 1 process.
 
-- **Result Retention** - How long RRDfile Check results are kept: 1 or 3
-  days, 1 or 2 weeks, or 30 days.  The default is 1 week.  Cacti's daily
-  maintenance removes older results.  This setting is part of the
-  development source.
+- **Check Frequency** - How often the check runs: **After Boost**, **1 Hour**,
+  **4 Hours**, or **24 Hours**. The default is 4 hours.
 
-In the development source, the first two settings are labeled
-**Enable RRDfile Check** and **Number of RRDfile Check Processes**, under the
-**RRDfile Check** heading.  The check is disabled by default, uses 1 process,
-and has a **Check Frequency** of 4 hours.  The results are shown by the
-[RRDfile Checker](System-Utilities.md#rrdfile-checker).
+- **Result Retention** - How long Cacti keeps the check results: 1 day, 3
+  days, 1 week, 2 weeks, or 30 days. The default is 1 week. Cacti's daily
+  maintenance removes older results.
 
 ## Data Storage Settings
 
@@ -155,7 +156,12 @@ The settings above include:
 - **Location** - Either Local or RRDtool Proxy Server.  The example
   above shows the local storage option.
 
-- **Structured RRD Paths** - In very large systems having a flat
+- **Additional RRDfile Folders** - Cacti creates and updates RRDfiles only in
+  its RRA folder. If some of your RRDfiles are stored elsewhere, for example
+  through a symbolic link to another disk, enter each of those folders as an
+  absolute path, one per line.
+
+- **Enable Structured Paths** - In very large systems having a flat
   directory structure has severe performance consequences.  However,
   with the Structured Paths option, Cacti will separate RRDfiles by
   Device ID and use the Data Source ID as the RRDfile name.
@@ -194,13 +200,15 @@ The settings above include:
   server.
 
 - **Proxy Port Number** - The port number to connect to in order to
-  communicate with the RRD Proxy.
+  communicate with the RRD Proxy.  The default is 40301.
 
 - **RSA Fingerprint** - The fingerprint of the current public RSA
   key the proxy is using.  This is required to establish a trusted
   connection to the RRD Proxy service.
 
-On the development branch, **Load Balancing** selects between the configured
+The **RRDtool Proxy Server - Backup** section holds the secondary endpoint.
+The secondary server applies only when the proxy runs in MSR mode. On the
+development branch, **Load Balancing** selects between the configured
 primary and backup endpoints and can try the other endpoint after a connection
 failure. Both must serve the intended data. Confirm compatibility and
 replication on the proxy side before enabling this option.
@@ -211,7 +219,7 @@ replication on the proxy side before enabling this option.
 - **Proxy Server** - The secondary Proxy server IP or DNS name.
 
 - **Proxy Port Number** - The port number on the secondary RRD Proxy
-  to talk to.
+  to talk to.  The default is 40301.
 
 - **RSA Fingerprint** - The fingerprint of the current public RSA
   key the proxy is using.  This is required to establish a trusted

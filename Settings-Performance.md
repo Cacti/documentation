@@ -3,8 +3,8 @@
 The Boost Settings sub-tab in Cacti contains settings that
 can help improve the life of your Cacti server and significantly
 lower the I/O wait of your Cacti system
-through caching of RRDfile disk writes.  In the development source, this
-settings tab is labeled **Boost**.
+through caching of RRDfile disk writes.  The settings tab is labeled
+**Boost**.
 
 It will also reduce the number of CPU cores required to render
 Cacti **Graphs** due to its image cache mechanism.
@@ -31,13 +31,18 @@ The settings include:
   on-demand updating and caching of unwritten updates.  If you
   disable it, the poller must first clear the cache before it
   can be fully disabled.  So, disabling is not immediate after
-  it has been activated for some time.
+  it has been activated for some time.  When you have Remote Data
+  Collectors, this setting is required.  Cacti turns it on each time the
+  Settings page loads while more than one Data Collector is enabled, and it
+  raises the `Boost Enabled Automatically for Multiple Data Collectors`
+  [Admin Notification](Admin-Notifications.md).
 
 - **How Often Should Boost Update All RRDs** - As it says, what
   is the desired frequency of performing updates.  The idea with
   boost is to reduce the amount of disk I/O, so if your poller
   frequency/interval is say 5 minutes, you may want to cache
-  a few hours of updates.
+  a few hours of updates.  The choices run from 30 minutes to 6 hours.  The
+  default is 1 hour.
 
 - **Number of Boost Processes** - For systems with shared disk
   where I/O performance is impacted by file system
@@ -50,28 +55,31 @@ The settings include:
   begin to be cleared.  This setting works together with the
   **How Often** setting.
 
-- **Maximum Data Sources Items Per Pass** - Cacti will count
+- **Maximum Data Source Items Per Pass** - Cacti will count
   the number of distinct data sources in your system, and then
   divide it by this amount, and then make X number of passes
   through the data.  If you have 1M **Data Sources** and 100M
   records in the cache, and set the setting to 100k, Cacti
   will make 10 passes through the **Data Sources** each pass
-  processing approximately 10M cache entries.
+  processing approximately 10M cache entries.  The choices run from 2,000 to
+  400,000 items.  The default is 50,000.
 
 - **Maximum Argument Length** - This is the longest RRDtool
   update command to use.  Most Linux systems allow for a very
   long command line.  It's advisable to use something less
   than 32k though as some versions of RRDtool have problems
-  with longer command lines.
+  with longer command lines.  The default is 2000.
 
 - **Memory Limit for Boost and Poller** - In a modern Cacti
   system, unless you have more than a million **Data Sources**
-  the default of 1GB is likely enough.
+  the default of 1 GB is likely enough.
 
 - **Maximum RRD Update Script Run Time** - This is the longest
   to allow the cache clearing script to run before notifying
-  the primary Cacti admin.  The process will be allowed to
-  continue to run, but will issue a WARNING.
+  the primary Cacti admin.  The default is 1200 seconds (20 minutes).  The
+  process will be allowed to continue to run, but will issue a WARNING.  Cacti
+  sends the email only if **Notify Primary Admin of Issues** is enabled.  See
+  [Admin Notifications](Admin-Notifications.md).
 
 - **Enable Boost Debugging** - If set, Boost will log debug
   information directly to the Boost log file.  Enabling it
@@ -88,10 +96,15 @@ image caches of your various Cacti **Graphs**.  These
 Cached images only live for a few minutes, but can
 be consumed by multiple users simultaneously.
 
-The image of the settings is shown below.  They are
-fairly self-explanatory.
+The image of the settings is shown below.
 
 ![Image Caching](images/settings-boost-image-cache.png)
+
+- **Enable Image Caching** - Turns image caching on.  It is off by default.
+
+- **Location for Image Files** - Where Boost places the cached images.  The
+  default is the `boost` directory under the Cacti cache path.  The poller
+  purges the files when they expire.
 
 ---
 Copyright (c) 2004-2026 The Cacti Group

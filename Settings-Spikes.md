@@ -23,24 +23,25 @@ image below, you can see the default Settings for Cacti's Spike Killer GUI.
 
 Those settings include:
 
-- **Removal Method** - The method used to find spikes.  The `Standard
-  Deviation` method removes any sample that is a given number of standard
-  deviations away from the average of the samples.  The Gap Fill, Float and
-  Absolute Max methods are chosen from the Spikekill menu next to a **Graph**.
-  See [Spikekill](Spikekill.md) for details.
+- **Removal Method** - The method used to find spikes.  The only choice in
+  this setting is `Standard Deviation`, which removes any sample that is a
+  given number of standard deviations away from the average of the samples.
+  The Gap Fill, Float and Absolute Max methods are chosen from the Spikekill
+  menu next to a **Graph**.  See [Spikekill](Spikekill.md) for details.
 
 - **Replacement Method** - When filling the Gap, what data point should be used.
   There is `Last Known Good`, which would be the last good known value,
   `Average`, which uses the Average value for the RRDfile data source, and
-  `NaN's` which will cause the **Graph** to gap, but the spikes will be removed.
+  `NaN's` which will cause the **Graph** to gap, but the spikes will be
+  removed.  The default is `Last Known Good`.
 
 - **Number of Standard Deviations** - This is the number of
   `Standard Deviations` above the Average that are required before the value is
   considered a spike. It only applies to the `Standard Deviation` spike removal
-  method.
+  method.  The default is 10.
 
 - **Max Kills Per RRA** - The maximum number of spikes to remove from a
-  **Graph** RRA.
+  **Graph** RRA.  The default is 5.
 
 - **Absolute Maximum Value** - The maximum raw value of any data point.  When
   using the `Absolute Max` method, data points above this value are removed.
@@ -56,18 +57,27 @@ Those settings include:
 
 ## Batch Spike Kill Settings
 
-Cacti also allows administrators to kill Cacti spikes on a periodic basis using
-a batch process. From this batch process, you select the time of day, the
-**Graph Templates** to perform Spike Kill operations on, and the backup
-retention for RRDfiles that have spikes removed from them. The image below shows
-those settings.
+Cacti can also remove spikes on a schedule with a batch process. The image
+below shows the settings.
 
 ![Settings Spike Kill Batch](images/settings-spikekill-batch.png)
 
-Of note is that first of all, the only **Graph Templates** that are shown are
-**Graph Templates** that include `COUNTER` type **Data Sources**. It is also
-worth noting that only **Data Query** type **Graph Templates** are supported as
-of the current Cacti version.
+- **Removal Schedule** - How often the batch process runs: `Disabled`, `Every 6
+  Hours`, `Every 12 Hours`, `Once a Day`, or `Every Other Day`.  The default is
+  `Disabled`.
+
+- **Base Time** - The time of day that the schedule starts from.  For example,
+  with `12:00am` and `Once a Day`, the batch removal begins at about midnight
+  every day.  The default is `12:00am`.
+
+- **Graph Templates to Spike Kill** - The **Graph Templates** that the batch
+  process works on.  Only **Graph Templates** whose data sources are of type
+  `COUNTER` or `DERIVE` are listed.  Only **Data Query** type **Graph
+  Templates** are supported as of the current Cacti version.
+
+- **Backup Retention** - Spike Kill backs up an RRDfile before it removes
+  spikes from it.  This is how long Cacti keeps those backups.  With `Never`,
+  Cacti does not purge the backups.  The default is about 3 months.
 
 ---
 
