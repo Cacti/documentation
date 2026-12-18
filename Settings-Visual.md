@@ -114,7 +114,8 @@ Those settings include:
 - **Exclusion Regex** - This setting allows you to exclude certain log messages
   by regular expression from normal users. Expressions that include login log
   entries are common here to mask the login accounts of users. For example,
-  `(Admin || Login)` excludes every log line that contains `Admin` or `Login`.
+  `/(Admin|Login)/` excludes every log line that contains `Admin` or `Login`.
+  The value must be a complete PHP regular expression, with delimiters.
 
 ## Realtime and RRDtool Graph Options
 

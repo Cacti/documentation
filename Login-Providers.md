@@ -11,8 +11,10 @@ Domains](Settings-Domains.md).
 The upgrade to 1.3 converts your User Domains, and a legacy single LDAP
 configuration, into Login Providers and keeps their IDs. The realm of an
 existing account, which is 1000 plus the ID, therefore still resolves to the
-same provider, and users keep their accounts. Review each converted provider
-and test it before you rely on it.
+same provider, and users keep their accounts. Accounts from the old single
+LDAP configuration, whose realm was 3, move to 1000 plus the ID of the provider
+created for it. Review each converted provider and test it before you rely on
+it.
 
 ## Create a provider
 
