@@ -1,189 +1,222 @@
 # Slowlog
 
 The Slowlog plugin (`slowlog`) imports a MySQL or MariaDB slow query log into
-the Cacti database and lets you look at it. You can see which statements are
+the Cacti database and lets you explore it. You can see which statements are
 slow, which kinds of statement and which tables they touch, and how query time
-and row counts are distributed. Database administrators who tune the Cacti
-database or another MySQL or MariaDB server need it.
+and row counts are distributed. Use it if you tune the Cacti database or
+another MySQL or MariaDB server.
 
-This page follows the plugin's `main` branch, which is unreleased and can
-change. That branch declares version 2.8 and Cacti compatibility 1.2.29 in its
-`INFO` file.
+This page describes plugin version 3.0.1, the latest release. It requires
+Cacti 1.2.29 or later and PHP 8.2 or later.
 
 ## Requirements
 
-- Plugin version 2.8 and Cacti 1.2.29 or later, as declared in `INFO`.
-- The `INFO` file lists no required plugins.
-- A MySQL or MariaDB Cacti database. On MariaDB the plugin creates its tables
-  with the Aria engine, and on MySQL it uses InnoDB.
-- The PHP binary configured in Cacti (the `path_php_binary` setting). A
-  browser upload is queued and imported by a background `php` process started
-  with that binary.
-- The main Cacti server only. The `INFO` file declares no remote data
-  collector support.
-- The log formats read are MariaDB and MySQL 5.7 or 8.0. The time of each
-  entry comes from its `SET timestamp=` line, so keep the PHP and database
-  time zones the same.
+- Cacti 1.2.29 or later, and PHP 8.2 or later.
+- No other plugins.
+- A MySQL or MariaDB Cacti database. On MariaDB, the three large per-query
+  tables use the Aria engine. On MySQL, they use InnoDB.
+- The PHP binary set in Cacti (`path_php_binary`, under **Console >
+  Configuration > Settings > Paths**). A browser upload is queued and imported
+  by a background `php` process started with that binary.
+- The main Cacti server only. The plugin does not support remote Data
+  Collectors.
+- A MariaDB log, or a MySQL 5.7 or 8.0 log. The time of each entry comes from
+  its `SET timestamp=` line, so keep the PHP and database time zones the same.
 
-## Installation
+<a id="installation"></a>
+<a id="settings"></a>
+## Install
 
-Install the plugin in `plugins/slowlog`, using the directory name `slowlog`
-rather than `plugin_slowlog`. Then follow the generic steps in
-[Plugin Management](Plugins.md) to install and enable it.
+1. Download the release into the plugins folder under the directory name
+   `slowlog`, not `plugin_slowlog`. Replace `<cacti-root>` with your Cacti
+   directory:
 
-Installation creates these tables and loads the SQL reserved word list from
-`docs/keywords.txt`:
+   ```bash
+   cd <cacti-root>/plugins
+   sudo git clone --branch v3.0.1 --depth 1 \
+     https://github.com/Cacti/plugin_slowlog.git slowlog
+   ```
+
+   Make the files readable by the web server and the poller user, as
+   [Plugin Management](Plugins.md) describes. Do not make them writable by the
+   web server.
+
+2. Open **Console > Configuration > Plugins**, then install and enable
+   **Slowlog**. See [Plugin Management](Plugins.md).
+3. Grant the realms under [Permissions](#permissions).
+
+Installation registers the two realms, adds a **SlowLog** tab, and creates
+these tables. It also loads the SQL reserved word list from
+`docs/keywords.txt`.
 
 | Table | Holds |
 | --- | --- |
-| `plugin_slowlog` | One row per imported log, with its status |
-| `plugin_slowlog_details` | One row per slow query |
-| `plugin_slowlog_details_methods` | The statement kinds found in each query |
-| `plugin_slowlog_details_tables` | The tables found in each query |
-| `plugin_slowlog_methods` | The statement kind dictionary |
-| `plugin_slowlog_table_names` | Every table name seen, and whether it is a Cacti table |
-| `plugin_slowlog_reserved_words` | SQL reserved words used by table detection |
-| `plugin_slowlog_stats` | Cached totals and distributions for the charts |
+| `plugin_slowlog` | One row per imported log, with its status. |
+| `plugin_slowlog_details` | One row per slow query. |
+| `plugin_slowlog_details_methods` | The statement kinds found in each query. |
+| `plugin_slowlog_details_tables` | The tables found in each query. |
+| `plugin_slowlog_methods` | The statement kind dictionary. |
+| `plugin_slowlog_table_names` | Every table name seen, and whether it is a Cacti table. |
+| `plugin_slowlog_reserved_words` | SQL reserved words used to detect tables. |
+| `plugin_slowlog_stats` | Cached totals and distributions for the charts. |
 
-Disable the plugin to keep its data. Uninstalling it drops all of these
-tables, together with every imported log.
+The plugin has no settings of its own.
 
-On upgrade to 2.8, users and groups that held the viewing realm receive the
-management realm once so they keep import and delete access. Administrators
-can narrow those grants afterward.
+## Upgrade
+
+1. Back up the Cacti database and the `plugins/slowlog` directory.
+2. Replace the files with the new release, keeping the directory name
+   `slowlog` and file permissions that the web server and poller can read.
+3. Open **Console > Configuration > Plugins** or the **SlowLog** tab. The
+   plugin updates its tables, records the new version, and removes files that
+   the new release no longer ships.
+
+When you upgrade from a release older than 3.0 (the published earlier release
+is 2.1), the plugin grants the management realm once to every user and group
+that holds the viewing realm, so nobody loses import and delete access. Narrow
+those grants afterward if you want. If the table update fails, the plugin
+keeps the old version recorded and tries again.
+
+Do not uninstall the plugin as an upgrade step. Uninstalling deletes every
+imported log.
 
 ## Permissions
 
-| Realm | Pages |
+| Realm | Allows |
 | --- | --- |
-| **Plugin -> MySQL Slow Log Viewer** | `slowlog.php` |
-| **Plugin -> MySQL Slow Log Management** | `slowlog_manage.php` |
+| **Plugin -> MySQL Slow Log Viewer** | Opens the **SlowLog** tab: the list, charts, details, and query pages. |
+| **Plugin -> MySQL Slow Log Management** | Importing, uploading, and deleting logs, in addition to the viewer realm. |
 
-The viewer realm gives read access. Importing, uploading, and deleting logs
-need the management realm in addition to the viewer realm. A user without it
-sees an error message when opening the import page.
+A user with only the viewer realm sees no **Import** link, no check boxes, and
+no actions menu, and an import or delete request is refused with `ERROR: You do
+not have permission to import or delete Slowlog files.`
 
-## Settings
+Slow logs contain the text of your queries, which can include data values.
+Grant the viewer realm only to people who may read them.
 
-The plugin has no settings of its own. It registers an empty **Misc** tab
-section that adds no fields.
+<a id="using-slowlog"></a>
+## Use Slowlog
 
-## Using Slowlog
+The **SlowLog** tab opens the list of imported logs, titled **MariaDB/MySQL
+SlowLog File Filters**. The plugin has these pages:
 
-The plugin adds a **SlowLog** tab at the top of the Cacti interface for users
-who hold the viewer realm. It opens the list of imported logs, titled
-**MariaDB/MySQL SlowLog File Filters**. The plugin pages are:
-
-- **Summary**: the imported logs with a **Search** box. Columns are
+- **Summary**: the imported logs, with a **Search** box. The columns are
   **Description**, **Import Status**, **Status String**, **ID**, **Imported**,
   **Lines**, **Duration**, **Start Date**, and **End Date**.
 - **By Method**: charts grouped by kind of statement.
 - **By Table**: charts grouped by table.
 - **Details**: every query of a log, with sorting, paging, and filters.
-- A query page showing the original query text and its timings.
+- A query page with the original query text and its timings.
 
-The following example shows the **By Method** page for an uploaded slow log:
-chart filters at the top, then bar charts of the number of queries and of query
-seconds per statement kind.
+The screenshot shows **By Method** for an uploaded log: the chart filters, then
+bar charts of the number of queries and of query seconds for each statement
+kind.
 
 ![By Method charts for a slow log](images/plugin-slowlog-methods.png)
 
 Each chart page has the filters **Select Method** (or **Select Table**),
-**Top**, and **Include Max**. The box-whisker charts show the 95th percentile
-at the top of the box unless **Include Max** is on. Percentiles may be
-estimated from bounded samples, while counts, totals, minima, and maxima use
-all entries.
+**Top**, and **Include Max**. The top of each box-whisker box is the 95th
+percentile unless **Include Max** is on. Percentiles can be estimated from
+bounded samples. Counts, totals, minima, and maxima use all entries.
 
 The **Details** page filters by **LogFile**, **Method**, **Tables**, **User**,
-**Host**, a date range (**From** and **To**), and search text. Rows per page
-are limited to 1000.
+**Host**, a date range (**From** and **To**), and search text. It shows up to
+1000 rows per page.
 
 ### Import a log from the browser
 
-1. Open the **SlowLog** tab and click the import link in the title bar of the
+You need the management realm.
+
+1. Open the **SlowLog** tab and select the import link in the title bar of the
    filter box. The page is **Import MariaDB/MySQL Slowlog**.
 2. Choose the log file and enter a **LogFile Description**.
-3. Choose **Max Query Length**: **All** or the first 1024, 2048, 4096, 8192, or
-   16384 characters of each query.
+3. Choose **Max Query Length**: **All**, or the first 1024, 2048, 4096, 8192,
+   or 16384 bytes of each query. The form labels them "Chars", but the
+   cut is made in bytes and never splits a multibyte character.
 4. Choose **Cacti Table Detection**:
    - **Detect all tables (no 'OTHER TABLES' grouping)** is the default.
-   - **Use this Cacti Database; group other tables as 'OTHER TABLES'** compares
-     tables with the Cacti database.
+   - **Use this Cacti Database; group other tables as 'OTHER TABLES'**
+     compares tables with the Cacti database.
    - **Detect all tables; group tables not in the list below as 'OTHER
-     TABLES'** uses the **Tables of Interest** list, separated by spaces. The
-     list is required for this mode.
-5. Submit the form.
+     TABLES'** uses the **Tables of Interest** list, separated by white space.
+     This mode requires the list.
+5. Submit the form. The message says that the log is queued for background
+   import.
 
-The form also shows the **Max Upload Filesize**, **Max Post Size**, **Max
-Execution Time**, and **Memory Limit** that apply. The file is staged in the
-system temporary directory and a row is added to the list. The list shows
-**Pre-Processing**, **Post-Processing**, **Complete**, or **Bad File Format**
-for each log.
+The form shows the **Max Upload Filesize**, **Max Post Size**, **Max Execution
+Time**, and **Memory Limit** that apply. If your log is larger than the upload
+or post limit, import it from the command line instead. Cacti stages the
+upload in the system temporary directory with a random name that only the web
+server user can read, and removes it after the import.
+
+The list shows **Pre-Processing**, **Post-Processing**, **Complete**, or **Bad
+File Format** for each log. A failed import is marked as failed with a status
+text, such as a row insert error or a read error.
 
 ### Delete a log
 
-On the log list, select one or more logs, choose the **Delete** action, and
-confirm. Deleting needs the management realm.
+You need the management realm.
 
-## Background Processing
+1. On the log list, select one or more logs.
+2. Choose the **Delete** action and select **Go**.
+3. Confirm with **Yes**. **No** returns without deleting.
 
-Browser uploads are imported by a background `php` process that runs
-`import_log.php` and then removes the staged file. The plugin has no poller
-hook and no recurring task. The plugin raises PHP execution time and memory
-limits for the import form, uploads, and deletion only.
+Deleting removes the log and all of its imported queries.
 
-The command-line importer reads input incrementally and writes records in
-batches of 1000. The `plugin_slowlog_details` table grows with every imported
-query, so delete logs you no longer need.
+<a id="background-processing"></a>
+<a id="command-line-tools"></a>
+## Import from the command line
 
-## Command-Line Tools
+Run `import_log.php` from the Cacti directory as the poller user. It also
+reprocesses logs that are already imported.
 
-`import_log.php` imports or reprocesses logs. Run it from the Cacti directory
-as the poller user.
-
-```console
-php plugins/slowlog/import_log.php --logfile=/var/log/mysql/slow.log --description="db1 May"
+```bash
+php plugins/slowlog/import_log.php --logfile=/var/log/mysql/slow.log \
+  --description="db1 May"
 ```
 
-Usage:
-
-```console
-usage: import_log.php [ --usecacti | --table-mode=cacti|reference|all ] --logid=N | --logfile=S | --reprocess=N|all
-```
-
-| Option | Meaning |
+| Option | What it does |
 | --- | --- |
-| `--logfile=S` | The log file to import as a new log |
-| `--description=S` | Description to save (default `Imported using import_log.php`) |
-| `--length=N` | Keep only the first N characters of each query, -1 for no limit (default -1) |
-| `--table-mode=cacti\|reference\|all` | How to tell Cacti tables from other tables; `all` is the default |
-| `--usecacti` | Same as `--table-mode=cacti` |
-| `--table-names="t1 t2"` | Space-separated reference table list; required with `--table-mode=reference` |
-| `--logid=N` | With `--logfile`, reuse an existing parent record; alone, finish processing that log |
-| `--reprocess=N\|all` | Re-run method, table, and timeout classification for one log or all logs, without the original file |
-| `--delete-after` | Delete the source file after successful processing |
-| `--version`, `--help` | Show the version or the usage |
+| `--logfile=S` | Imports the file as a new log. |
+| `--description=S` | Sets the description. The default is `Imported using import_log.php`. |
+| `--length=N` | Keeps the first N bytes of each query, without splitting a multibyte character. `-1` keeps all and is the default. |
+| `--table-mode=cacti\|reference\|all` | Chooses how to tell Cacti tables from other tables. `all` is the default. |
+| `--usecacti` | Same as `--table-mode=cacti`. |
+| `--table-names="t1 t2"` | The reference table list. It is required with `--table-mode=reference`. |
+| `--logid=N` | With `--logfile`, reuses an existing parent record. Alone, finishes processing that log. |
+| `--reprocess=N\|all` | Redoes the method, table, and timeout classification for one log or all logs. It does not need the original file. |
+| `--delete-after` | Deletes the source file after a successful import. |
+| `--version`, `--help` | Shows the version or the usage. |
+
+The `--help` text describes `--usecacti` with the wording of `--logid`. This
+is a mistake in the script. The importer reads input in steps and writes
+records in batches of 1000. Because `plugin_slowlog_details` grows with every
+query, delete logs you no longer need.
 
 ## Troubleshooting
 
-- A log that shows **Bad File Format** could not be parsed as a MariaDB or
-  MySQL slow log.
-- If an import never starts, confirm that the `path_php_binary` setting points
-  to a working PHP binary, because uploads are imported by a background
-  process.
-- For large logs, compare the upload and post size limits shown on the import
-  form with the file size, or use `import_log.php` from the command line.
-- The page `ERROR: You do not have permission to import or delete Slowlog
-  files.` means the user lacks the management realm.
-- Selecting the reference mode without a **Tables of Interest** list produces
-  an error, because the list is required in that mode.
+| Symptom | Cause | Action |
+| --- | --- | --- |
+| **Bad File Format** | The file is not a MariaDB or MySQL slow log. | Check the file and the server version. |
+| An import never starts. | The background process could not start. | Check that `path_php_binary` names a working PHP binary. |
+| A large upload fails. | The file exceeds the upload or post limit. | Compare the limits on the import form, or use `import_log.php`. |
+| `ERROR: You do not have permission to import or delete Slowlog files.` | The user lacks the management realm. | Grant **Plugin -> MySQL Slow Log Management**. |
+| `ERROR: 'Detect all tables; group ... as OTHER TABLES' requires a list of Tables of Interest.` | The reference mode has no list. | Enter the list. |
+| Entry times are shifted. | The PHP and database time zones differ. | Make them the same. |
 
-## More Information
+## Uninstall
 
-- [Plugin repository](https://github.com/Cacti/plugin_slowlog)
-- [README](https://github.com/Cacti/plugin_slowlog/blob/main/README.md)
+Disable the plugin to keep its data. Uninstalling drops all the tables above,
+together with every imported log. Export what you need first. Then delete the
+`plugins/slowlog` directory.
+
+<a id="more-information"></a>
+## Related pages
+
 - [Plugin Management](Plugins.md)
 - [Supported plugins](supported-plugins.md)
+- [Plugin repository](https://github.com/Cacti/plugin_slowlog) and its
+  [README](https://github.com/Cacti/plugin_slowlog/blob/main/README.md)
 
 ---
 
