@@ -65,7 +65,7 @@ to write more detail to the Cacti log.
 | **Server(s)** | Empty | A space-delimited list of DNS host names or IP addresses of LDAP servers. Cacti tries them from left to right. Do not list several servers for one-time passwords. See [One-Time Passwords](#one-time-passwords-otp--mfa). |
 | **Port Standard** | 389 | The TCP port for unencrypted and **LDAP + TLS** connections. |
 | **Port SSL** | 636 | The TCP port for **LDAPS** connections. |
-| **Protocol Version** | Version 3 | The LDAP protocol version that the server supports. **LDAP + TLS** needs version 3. |
+| **Protocol Version** | Version 2 | The LDAP protocol version that the server supports. A new provider shows Version 2, so select Version 3 for most servers. Cacti uses version 3 only when no value is saved. **LDAP + TLS** needs version 3. |
 | **Network Timeout** | 2 | The seconds to wait while connecting to the server. |
 | **Bind Timeout** | 2 | The seconds to wait while binding to the server. |
 | **Encryption** | None | **None**, **LDAPS**, or **LDAP + TLS**. See [Encryption](#encryption). |
@@ -414,7 +414,9 @@ above is the same, with these differences:
 
 When you upgrade to 1.3, Cacti converts the LDAP settings and the User
 Domains into Login Providers and keeps their IDs, so existing accounts keep
-working. Review each converted provider and test it after the upgrade.
+working. Accounts from the old single LDAP configuration, whose realm was 3,
+move to 1000 plus the ID of the provider created for it. Review each converted
+provider and test it after the upgrade.
 
 ---
 Copyright (c) 2004-2026 The Cacti Group

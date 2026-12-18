@@ -4,8 +4,10 @@ Use this reference to set the password rules, account locking, two-factor
 settings, and account emails for local Cacti accounts. These settings are on
 the **Authentication** tab under **Console > Configuration > Settings**. They
 apply to accounts whose realm is **Local**, which sign in with a password that
-Cacti checks itself. Select **Cacti Builtin Authentication** as the
-**Authentication Method** first. See [Authentication](Settings-Auth.md).
+Cacti checks itself. They appear when the **Authentication Method** is
+**Cacti Builtin Authentication** or **Login Providers**, and in both cases they
+apply to local accounts. They are hidden under **Web Basic Authentication**.
+See [Authentication](Settings-Auth.md).
 
 Cacti stores local accounts and password hashes in its database, not
 recoverable plain-text passwords. Protect database access and backups as part
@@ -94,9 +96,9 @@ In both message bodies you can use these replacement tags:
 - `<PWDRESETLINK>` is the link that lets the user set a password.
 
 Cacti never emails a password, so the reset link is the only way for a new
-user to set one. The `<PASSWORD>` tag is not replaced: if you put it in a
-message, the user receives the literal text `<PASSWORD>`. The help text beside
-these fields in the interface still lists `<PASSWORD>`. Do not use it.
+user to set one. Cacti does not replace the `<PASSWORD>` tag. It removes it,
+so the message shows nothing where the tag was. The help text beside these
+fields in the interface still lists `<PASSWORD>`. Do not use it.
 
 An account has only one valid reset link at a time. Requesting a new link, or
 an administrator sending one, replaces the earlier link. A link works once.
