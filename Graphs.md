@@ -15,12 +15,11 @@ template of the graph, amongst other things.
 
 ![Graph management click](images/graph-management-graph.png)
 
-### Modifying the graph template
+### Modifying a graph
 
-Cacti allows you to change many aspects of the graph template.  You can
-change parameters such as the title of the graph as well as the size of the
-graphs. These changes will be pushed to the graph template so other devices
-using the template will also be updated.
+Cacti allows you to change many aspects of an individual graph. You can change
+parameters such as the title of the graph as well as the size of the graph
+without modifying the underlying graph template.
 
 ![Graph template options](images/graph-template-options.png)
 

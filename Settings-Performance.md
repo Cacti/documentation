@@ -32,6 +32,9 @@ The settings include:
   can be fully disabled.  So, disabling is not immediate after
   it has been activated for some time.
 
+- **System Level RRD Updater** - Enable the system-level Boost RRD updater
+  service instead of relying solely on web/poller-triggered runs.
+
 - **How Often Should Boost Update All RRDs** - As it says, what
   is the desired frequency of performing updates.  The idea with
   boost is to reduce the amount of disk I/O, so if your poller
@@ -100,6 +103,10 @@ The image of the settings is shown below.  They are
 fairly self explanatory.
 
 ![Image Caching](images/settings-boost-image-cache.png)
+
+Those settings include **Enable Image Caching** (toggle caching of rendered
+graph images) and **Location for Image Files** (writable directory for cached
+PNG/SVG graph images).
 
 ---
 Copyright (c) 2004-2026 The Cacti Group

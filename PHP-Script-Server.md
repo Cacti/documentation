@@ -59,16 +59,11 @@ the steps below to complete the migration.
 
    ```php
    <?php
-   $no_http_headers = true;
-
-   /* display No errors */
-   error_reporting(E_ERROR);
-
    if (!isset($called_by_script_server)) {
+       include_once(dirname(__FILE__) . '/../include/cli_check.php');
        array_shift($_SERVER["argv"]);
        print call_user_func_array("ss_myfunction", $_SERVER["argv"]);
    }
-   ?>
    ```
 
 3. What was originally just mainline code must be replaced with a function
@@ -205,13 +200,13 @@ Script Server** command line to exit the script server.
    In the Windows environment, your example could be the following:
 
    ```sh
-   script server> c:\www\root\cacti\script\ss_myserver_file.php ss_myfunction argument1 argument2 ...
+   script server> c:\www\root\cacti\scripts\ss_myserver_file.php ss_myfunction argument1 argument2 ...
    ```
 
 3. If your script and function are operating properly, you should get a result.
 
    ```sh
-   script server> c:\www\root\cacti\script\ss_myserver_file.php ss_myfunction argument1 argument2 ...
+   script server> c:\www\root\cacti\scripts\ss_myserver_file.php ss_myfunction argument1 argument2 ...
    nameA:valueA nameB:valueB ...
    ```
 

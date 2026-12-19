@@ -228,7 +228,7 @@ will see no data on the graph.
 ---
 
 **Q:** A lot of my graphs contain long ifAlias names, but they are being
-truncated to 15 characters.
+truncated to 40 characters.
 
 **A:** Cacti does this by default to better control graph title formatting. You
 can change this limit by going to Cacti Settings on the Cacti menu, selecting
@@ -244,9 +244,8 @@ change between the new small counter value and the large previous value. One way
 to combat this issue is to specify realistic maximum values for your data
 sources. RRDtool will ignore any value that is larger than the maximum value.
 
-If you already have a spike on one or more of your graphs, there is a really
-[useful Perl script](http://cricket.sourceforge.net/contrib/files/killspike2)
-that will remove them for you.
+If you already have a spike on one or more of your graphs, use Cacti's built-in
+[Spikekill](Spikekill.md) feature to remove them.
 
 ---
 

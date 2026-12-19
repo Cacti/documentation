@@ -123,6 +123,9 @@ Those settings include:
   it to run hourly, up to 24 hours, or after Cacti's boost
   process completes.
 
+- **Add Missing Data Sources** - Automatically add missing Data Sources
+  detected during RRDfile checks.
+
 By default, **Enable RRDfile Check** is off, **Number of RRDfile Check
 Processes** is `1 Process` and **Check Frequency** is `4 Hours`. The problems
 that the checks find are shown on the RRDfile Checker page, see
