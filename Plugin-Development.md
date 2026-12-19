@@ -207,7 +207,7 @@ On the development branch, open **Configuration > Settings** in the console.
 On the **Logging** tab, select the plugin under **Selective Plugin Debug**.
 Use **Selective File Debug** for individual files or **Selective Device Debug**
 to trace polling for specific device IDs.
-See [Log Settings](Settings-General.md#log-settings).
+See [Logging Settings](Settings-Logging.md).
 
 ---
 Copyright (c) 2004-2026 The Cacti Group

@@ -164,7 +164,7 @@ background at the end of each polling cycle, and the check runs when the
 **Check Frequency** has elapsed.  When **Boost** on-demand RRD updates are
 enabled, the check runs when the Boost poller finishes instead.  The run is
 limited by the **RRDChecker Timeout** on the
-[Scheduler](Settings-Poller.md#scheduler-settings) tab.
+[Scheduler](Settings-Scheduler.md) tab.
 
 Each finding is listed with the **Host Description**, **Data Source**,
 **Local Data ID**, **Message** and **Date**.  The messages cover:

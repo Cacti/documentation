@@ -161,16 +161,15 @@ Those options include:
   fails counts only toward packet loss, and the minimum, average, maximum and
   deviation describe answered probes alone.  When unchecked, the default, a
   failed probe also adds its elapsed time to those values, as in earlier
-  releases.  This setting is part of the development source.
+  releases.
 
 ## Up / Down Settings
 
 The Up / Down Settings define how many polling cycles that a Device must not
-respond to be considered truly `Down`, and when a device is returning from
-`Down`, how many polling cycles to keep a device in `Recovering` state before
-returning it to `Up`. The image below shows the two settings for the **Device**.
-There is really no reason to explain these two settings in any additional
-detail.
+respond to be considered truly `Down` (**Failure Count**), and when a device is
+returning from `Down`, how many polling cycles to keep a device in `Recovering`
+state before returning it to `Up` (**Recovery Count**). The image below shows
+the two settings for the **Device**.
 
 ![SNMP Defaults](images/settings-device-defaults-updown.png)
 

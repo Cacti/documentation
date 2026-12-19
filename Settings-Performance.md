@@ -82,14 +82,11 @@ The settings include:
 
 ## Image Caching
 
-The Image Caching setting on the Boost sub-tab
-basically defines where to store time sensitive
-image caches of your various Cacti **Graphs**.  These
-Cached images only live for a few minutes, but can
-be consumed by multiple users simultaneously.
+Image Caching stores rendered graph images for a short interval so multiple
+users can view the same graph without re-invoking RRDtool.
 
-The image of the settings is shown below.  They are
-fairly self-explanatory.
+- **Enable Image Caching** - Enable caching of rendered PNG/SVG graph images.
+- **Location for Image Files** - Writable directory for cached graph images.
 
 ![Image Caching](images/settings-boost-image-cache.png)
 

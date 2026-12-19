@@ -1,9 +1,8 @@
 # General Settings
 
-General Settings in Cacti consist of the following categories:
+General Settings in Cacti consist of the following categories (logging settings
+are on the dedicated [Logging](Settings-Logging.md) tab):
 
-- **Log Settings** - This is where you set up Cacti's logging.  These settings,
-   including Log Rotation, are on the **Logging** tab
 - **Internationalization (i18n)** - Settings around how Cacti handles languages
    other than English
 - **Other Settings** - Other non-object settings in Cacti
@@ -20,108 +19,6 @@ General Settings in Cacti consist of the following categories:
 - **Graph Template Defaults** - Defaults for **Graph Templates**
 
 Each of these settings will be documented below.
-
-## Log Settings
-
-Cacti has the ability to log at various levels for various files.  It has the
-ability
-to log to both the standard cacti.log file, as well as sending some
-notifications
-to Syslog for forwarding to centralized logging servers.  The image below
-shows what this settings sub-tab section looks like:
-
-![Log Settings](images/settings-general-log-settings.png)
-
-Those settings include:
-
-- **Log Destination** - Where to place Cacti log output.
-   Options include:
-
-   - **Logfile Only** - Only send log data to the Cacti log file
-   - **Logfile and Syslog** - Send log data to both the Cacti log file and the
-      System log facility
-   - **Syslog Only** - Send select log data to just the System log facility
-
-   This setting is quite self-explanatory.  When it comes to what type of
-   messages
-   are sent to the System log facility, see the `Syslog/Eventlog Item Selection`
-   section below.
-
-- **Generic Log Level** - This is the level of logging that Cacti will use.
-   Options include:
-
-   - **NONE** - Don't perform any logging, not recommended.
-   - **LOW** - Statistics and Errors
-   - **MEDIUM** - Statistics, Errors and Results
-   - **HIGH** - Statistics, Errors, Results and Major I/O Events
-   - **DEBUG** - Statistics, Errors, Results, I/O and Program Flow
-   - **DEVEL** - Developer level messages, mainly **SQL Queries**
-
-   Select the log level that works best for your logging needs.  Be advised that
-   **DEBUG** generates a large amount of log data.  **DEVEL** should only log
-   **SQL Queries**.
-
-- **Log Actions** - Which log actions the Cacti Administrator is given: purge,
-   rotate, or both.  Base files can be both purged and rotated, and already
-   rotated files can only be purged if you grant that permission.
-
-- **Expand log details** - What level of expansion to use on the log file.
-   Increased expansion can slow search results.
-
-- **Log Input Validation Issues** - This is a Developer option to log the use of
-   request variables that have not been validated through Cacti's validation
-   functions.
-
-- **Data Source Tracing** - This is a debug option for logging of program
-   flow around the creation of **Data Sources**.
-
-- **Selective File Debug** - A Multi-select setting that allows you to place
-   any Cacti file into debug mode.  This prevents the cacti.log
-   file from being flooded with messages as is common in a general debug
-   context.
-
-- **Selective Plugin Debug** - For Plugins, the same level of debug that is
-   available for core Cacti files is available for Plugin files as well.
-
-- **Log Ignored General Errors** - Cacti masks certain errors that are often
-   considered fatal and that would otherwise disable plugins and confuse some
-   users.  Check this to see those errors instead.
-
-- **Selective Device Debug** - This is a comma delimited list of Cacti
-   `device_id` that debugging of **Data Collection** services will be enabled
-   for.
-
-- **Syslog/Eventlog Item Selection** - In order to not saturate the
-   System logging facility, Cacti will only forward some events as defined
-   by the various check-boxes.
-
-- **Log Rotation** - `Rotate the Cacti Log`, `Rotation Frequency` and
-   `Log Retention`.
-
-   - **Rotate the Cacti Log** - Rotates the Cacti Log periodically.
-   - **Rotation Frequency** - How often the logs are rotated: `Daily`,
-      `Weekly` or `Monthly`.
-   - **Log Retention** - How many log files to retain, from 0 to 365.  Use 0
-      to never remove any logs.
-
-In the development source, the **Logging** tab has these defaults:
-
-| Setting                        | Default                             |
-| ------------------------------ | ----------------------------------- |
-| Log Destination                | Logfile Only                        |
-| Log Actions                    | Purge                               |
-| Generic Log Level              | LOW - Statistics and Errors         |
-| Expand log details             | FULL - Display and search expansion |
-| Log Input Validation Issues    | NONE - No reporting                 |
-| Data Source Tracing            | Unchecked                           |
-| Log Ignored General Errors     | Unchecked                           |
-| Selective File Debug           | No files selected                   |
-| Selective Plugin Debug         | No plugins selected                 |
-| Selective Device Debug         | Empty                               |
-| Syslog/Eventlog Item Selection | Errors only                         |
-| Rotate the Cacti Log           | Checked                             |
-| Rotation Frequency             | Daily                               |
-| Log Retention                  | 7                                   |
 
 ## Internationalization (i18n)
 
