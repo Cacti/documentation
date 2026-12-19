@@ -63,11 +63,15 @@ Each of these items is described in this section of the manual.
 
 - **_Account Options_**
 
-   There are two account related options that can be set for each user.
+   There are three account related options that can be set for each user.
 
-   - **_User Must Change Password at Next Login_**
+   - **_Must Change Password at Next Login_**
 
       Force a password change immediately after the user logs in.
+
+   - **_Change Password_**
+
+      Allows the user to change their own password.
 
    - **_Maintain Custom Graph and User Settings_**
 
@@ -103,9 +107,8 @@ Each of these items is described in this section of the manual.
 
 - **_Authentication Realm_**
 
-   This setting allows you to specify a user for use with `Local`, `Web Basic`
-   or
-   `LDAP` Authentication.
+   This setting allows you to assign a user to `Local`, `Web Basic`, or a
+   configured [Login Provider](Login-Providers.md).
 
    **Note:** Template users must be Local.
 

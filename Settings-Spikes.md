@@ -64,6 +64,15 @@ those settings.
 
 ![Settings Spike Kill Batch](images/settings-spikekill-batch.png)
 
+Those settings include:
+
+- **Removal Schedule** - How often batch Spikekill runs.
+- **Base Time** - Time of day when the first batch Spikekill run starts.
+- **Graph Templates to Spike Kill** - Select the Graph Templates included in
+  batch Spikekill runs.
+- **Backup Retention** - How long Spikekill RRDfile backups are retained before
+  being purged.
+
 Of note is that first of all, the only **Graph Templates** that are shown are
 **Graph Templates** that include `COUNTER` type **Data Sources**. It is also
 worth noting that only **Data Query** type **Graph Templates** are supported as

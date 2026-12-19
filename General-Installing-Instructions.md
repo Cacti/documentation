@@ -438,7 +438,7 @@ Ubuntu, edit the copy and set:
 ```ini
 User=www-data
 Group=www-data
-ExecStart=/usr/bin/php /var/www/html/cacti/cactid.php
+ExecStart=/var/www/html/cacti/cactid.php
 ```
 
 Remove the cron entry, then start the service. The unit lists

@@ -58,6 +58,9 @@ The standard Settings sub-tabs include:
 - [Spikes](Settings-Spikes.md) - This is a built-in tool for killing
    spikes on graphs in a scheduled fashion.  It also holds system level
    spike killing defaults.
+- **Queue** - Asynchronous job queue settings (`Default Queue Transport`,
+   `Queue Transport Routes`, `Queue Visibility Lease`, `Maximum Message Size`,
+   `Completed Message Retention`, `Dead Message Retention`).
 - [Mail/Reporting/DNS/Proxy](Settings-Mail-Reporting-DNS.md) - This is where
    Cacti saves settings associated with these services, for example
    Simple Mail Transfer Protocol (SMTP) settings used for general

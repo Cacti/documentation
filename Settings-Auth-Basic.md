@@ -37,6 +37,10 @@ Those settings include:
   Cacti via Basic Authentication and how to resolve the issue.
 - **Basic Auth Mapfile** - If your basic users do not match OS users
   you can force a basic account to log in with an alternate account.
+- **Enable Basic Authentication Logout** - Allow users to log out of Web Basic
+  Authentication and redirect to a Single Logout (SLO) URL.
+- **Single Logout (SLO) URL** - Target URL to redirect to when Basic
+  Authentication logout is triggered.
 
 ## Basic Auth Mapfile
 

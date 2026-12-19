@@ -29,6 +29,8 @@ Those options include:
 - **Expire Inactive Accounts** - Disable inactive accounts after
   a certain number of days of inactivity.  The Admin account is excluded from
   this policy.  The default is 0.
+- **Warn Before Expiring Inactive Accounts** - Number of days before disabling
+  an inactive account to send a warning notice.
 - **Expire Password** - The maximum number of days before a password is set to
   expire.  The default is 0.
 - **Password History** - Maintain a list of previous passwords, and

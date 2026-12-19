@@ -39,10 +39,11 @@ The filters include:
   date they were rotated, using the pattern YYYY-MM-DD.
 - **Tail Lines** - The number of lines to view from the selected Cacti Log.
 - **Types** - The message types to view. These will be explained below.
-- **Display Order** - The order to display the Log lines, either *Newest First*
+- **Display** - The order to display the Log lines, either *Newest First*
   or *Oldest First*.
 - **Refresh** - How often to Auto-refresh the interface.
-- **Search** - A Perl compatible regular expression to search the log with.
+- **Search** - A Perl compatible regular expression to search the log with,
+  paired with the **Matches** / **Does Not Match** selector.
 
 The Cacti Log **Types** include the following:
 

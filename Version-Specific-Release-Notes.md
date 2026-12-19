@@ -32,7 +32,7 @@ them again against the revision that you deploy.
 | PHP | 8.2 or later (`composer.json`) | 8.3 or later in the PHP 8 series (`^8.3`) |
 | Recommended database | MariaDB 10.5 or MySQL 8.0 and later | MariaDB 10.11 or MySQL 8.4 and later |
 | RRDtool versions that you can select | 1.3 and later | 1.5 and later |
-| PHP dependencies | The release tree ships `include/vendor`. | `include/vendor` is not in the source tree. Run `composer install --no-dev` in the staging directory. |
+| PHP dependencies | The release tree ships `include/vendor`. | `include/vendor` ships only bundled files (`GoogleAuthenticator`, `parsedown`, `phpgettext`); Composer packages and `include/vendor/autoload.php` are absent until you run `composer install --no-dev` in the staging directory. |
 
 [Requirements](Requirements.md#php-extensions) lists the PHP extensions for
 1.3.

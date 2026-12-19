@@ -132,6 +132,9 @@ Those settings include:
   it to run hourly, up to 24 hours, or after Cacti's boost
   process completes.
 
+- **Add Missing Data Sources** - Automatically add missing Data Sources
+  detected during RRDfile checks.
+
 - **Result Retention** - How long RRDfile Check results are kept: 1 or 3
   days, 1 or 2 weeks, or 30 days.  The default is 1 week.  Cacti's daily
   maintenance removes older results.  This setting is part of the
@@ -155,7 +158,10 @@ The settings above include:
 - **Location** - Either Local or RRDtool Proxy Server.  The example
   above shows the local storage option.
 
-- **Structured RRD Paths** - In very large systems having a flat
+- **Additional RRDfile Folders** - Additional directories to search for
+  RRDfile storage paths.
+
+- **Enable Structured Paths** - In very large systems having a flat
   directory structure has severe performance consequences.  However,
   with the Structured Paths option, Cacti will separate RRDfiles by
   Device ID and use the Data Source ID as the RRDfile name.

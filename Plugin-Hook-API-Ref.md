@@ -1453,6 +1453,21 @@ apply.
 | ---------- | :--------- | :------ |
 | graphs.php | 1.0.0      |
 
+## health_checks
+
+Allows plugins to register custom collector health checks with
+`CactiHealth` (`lib/CactiHealth.php`).
+
+**Current source**
+[lib/CactiHealth.php][health_checks-source].
+
+[health_checks-source]:
+  <https://github.com/Cacti/cacti/blob/develop/lib/CactiHealth.php#L70>
+
+| file                | introduced  | retired |
+| ------------------- | :---------- | :------ |
+| lib/CactiHealth.php | 1.3.0 - Dev |
+
 ## help_page
 
 Allows you to add to or change the array that maps Cacti pages to their online

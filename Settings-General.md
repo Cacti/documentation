@@ -201,7 +201,7 @@ Those settings include:
    can host the documentation locally in HTML format in the `docs` location of
    your Cacti server, and check this option to use only that location.
 
-- **Delete Verification** - For simple object removal, things that can be
+- **Deletion Verification** - For simple object removal, things that can be
    removed
    by clicking an 'X' on the page, whether or not you wish to confirm those
    deletes.
@@ -241,6 +241,9 @@ These settings control where Cacti looks up the latest Plugin versions.
 
 - **Enable Unsafe Plugin Installs** - Allows the installation of Plugins from
    their `develop` branch.
+
+- **Allow HTTP Plugin Repository** - Allow connecting to plain HTTP plugin
+   repositories (disabled by default for security).
 
 ## Package Creation and Import Defaults
 

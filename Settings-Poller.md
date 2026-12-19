@@ -162,5 +162,17 @@ Those settings include:
   Email to be flooded with `Poller Output Not Empty` warnings, you can debounce
   the warning based upon this interval.
 
+- **Re-Index All Device Schedule** - Schedule for automatic full device
+  re-indexing.
+
+- **One Hour Count Warning Threshold** - Number of guarded poller warnings
+  within one hour before raising a warning.
+
+- **One Hour Guarded Poller Ratio average/max Runtime** - One-hour average/max
+  runtime ratio threshold for guarded poller warnings.
+
+- **24 Hour Guarded Poller Ratio average/max Runtime** - 24-hour average/max
+  runtime ratio threshold for guarded poller warnings.
+
 ---
 Copyright (c) 2004-2026 The Cacti Group

@@ -67,11 +67,11 @@ Those settings include:
 
 - **Auth User** - The default Authentication User to use (SNMP v3)
 
-- **Auth Password** - The default Authentication password to use (SNMP v3)
+- **Auth Passphrase (v3)** - The default Authentication Passphrase to use (SNMP v3)
 
 - **Privacy Protocol** - The default Privacy Protocol to use (SNMP v3)
 
-- **Privacy Pass-phrase** - The default Privacy Pass-phrase to use (SNMP v3)
+- **Privacy Passphrase (v3)** - The default Privacy Passphrase to use (SNMP v3)
 
 - **SNMP Context** - The default SNMP Context to use (SNMP v3)
 
@@ -114,6 +114,12 @@ Those settings include:
   increasing OID while walking the OID tree.  This is useful for **Data Query**
   `Re-index` activities on tables whose OIDs are not returned in increasing
   order.  Off by default.
+
+- **Downed Device SNMP Recovery Options Set** - SNMP options set applied when
+  attempting recovery on a downed device.
+
+- **Downed Device SNMP Recovery Options Retry Frequency** - Interval between
+  SNMP recovery option retries for downed devices.
 
 ## Availability / Reachability
 

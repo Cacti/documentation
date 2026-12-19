@@ -65,14 +65,18 @@ scripts by object, for example `device:remove`, `graph:add`, `tree:add`,
 | `audit_graph_template_inputs.php` | Report integrity problems with graph template inputs. |
 | `batchgapfix.php` | Fill gaps in RRD data over the selected time range. |
 | `float_rrdfiles.php` | Adjust a range of values in selected RRD files. |
+| `health.php` | Read or refresh collector health observations as JSON. |
 | `poller_data_sources_reapply_names.php` | Recalculate suggested names for selected data sources. |
 | `poller_replicate.php` | Synchronize data with remote data collectors. |
+| `queue_admin.php` | Inspect, enqueue, or manage asynchronous queue jobs. |
+| `queue_worker.php` | Run a worker loop that drains asynchronous queue jobs. |
 | `refresh_csrf.php` | Compatibility entry point. It performs no rotation. |
 | `removespikes.php` | Remove spikes from selected RRD files. |
 | `reorder_data_query.php` | Reorder data queries on selected devices. |
 | `rrdresize.php` | Resize RRD files to match data template settings. |
 | `show_perms.php` | Report the database privileges the utility finds. |
 | `update_heartbeat.php` | Update the heartbeat in RRD files and the Cacti database. |
+| `update_traffic_legends_max_peak.php` | Clarify Max/Peak legend labels on standard interface traffic templates and graphs. |
 
 ## Repair Scripts
 
@@ -506,6 +510,17 @@ php add_perms.php --user-id="$user_id" --item-type=graph --item-id="$graph_id"
 ```
 
 Check the account's object permissions and verify the result as that user.
+
+## Health, Queue, and Traffic Legend Utilities
+
+- `health.php` reads or refreshes (`--refresh`) the current collector's health
+  observations as JSON.
+- `queue_admin.php` inspects or manages queued jobs (`--queue=<name>`,
+  `--health`), and `queue_worker.php` processes queued jobs (`--queue=<name>`,
+  `--once`).
+- `update_traffic_legends_max_peak.php` previews (`--dry-run`) or updates
+  (`--apply`, `--batch-size=100`) Max/Peak legend labels on standard interface
+  traffic templates and graphs without modifying RRD files.
 
 [query-graphs]: Data-Queries.md#associated-graph-templates
 
