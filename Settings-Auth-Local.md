@@ -45,8 +45,12 @@ below show the two settings associated with this Cacti feature.
 
 ![Local Lockout Settings](images/settings-auth-local-locking.png)
 
-The settings are fairly self-explanatory, so additional detail is not
-provided here.
+Those options include:
+
+- **Lock Accounts** - Number of consecutive failed login attempts before locking
+  the account (`Disabled` or 1–6 attempts).
+- **Auto Unlock** - Duration after which a locked account is automatically
+  unlocked (default `1 Hour`, or `Disabled`).
 
 ---
 Copyright (c) 2004-2026 The Cacti Group

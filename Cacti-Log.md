@@ -25,10 +25,9 @@ An image of the Cacti Log file can be seen below.
 
 ## Cacti Log Filters
 
-What we like to see in the Cacti Log is a lot of Green, which means good. By default,
-WARNINGS are yellow, and ERRORS are red. But there are other types of messages
-that highlight differently. Generally, you can filter for these message types.
-The filters include:
+Cacti highlights log entries by severity: normal/statistics lines appear in
+green, `WARNING` lines in yellow, and `ERROR` lines in red. Use the filter bar
+to narrow the view:
 
 - **File** - The Cacti Log file to view. They are suffixed by a date when they were rotated
   using the following pattern: YYYY-MM-DD.
