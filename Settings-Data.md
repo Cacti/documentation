@@ -165,10 +165,8 @@ The settings above include:
 
 The RRD Proxy settings below are more involved.
 
-> **NOTE**: It should be noted that although the RRD Proxy is
-> in production at large commercial sites, it continues to not
-> support replication.  The author claims that it's 95%
-> complete, but to date, has not completed the last 5%.
+> **NOTE**: RRD Proxy does not support storage replication; configure and
+> verify proxy deployment and replication independently.
 
 ![Data Storage Proxy](images/settings-data-proxy.png)
 

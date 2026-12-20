@@ -1,5 +1,11 @@
 # Frequently Asked Questions
 
+Jump to: [Using Cacti](#using-cacti) | [General](#general) |
+[Monitoring](#monitoring) | [Graphs](#graphs) |
+[Windows Related](#windows-related) | [Common Problems](#common-problems). For
+step-by-step diagnostics, see [Debugging](Debugging.md) and
+[Data Debug](Data-Debug.md).
+
 ## Using Cacti
 
 **Q:** How do I create traffic graphs?
@@ -115,13 +121,6 @@ always advisable to have a backup of your Graph and Data Templates as well as
 any Script or XML files you used to create the Templates. Another good practice
 is to perform database backups daily just in case of either an unintended
 change, or a disaster.
-
----
-
-**Q:** I am using Redhat 8.0 and SNMP is not working.
-
-**A:** Redhat 8.0 comes with a broken php-snmp package. Updating your 'php-snmp'
-and 'net-snmp' packages to their latest versions should fix this problem.
 
 ---
 
