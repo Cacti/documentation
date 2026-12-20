@@ -117,6 +117,8 @@ Those options include:
   the **SSL** label does not mean that obsolete SSL protocols should be used.
 - **SMTP Timeout** - How long to wait before abandoning connection attempts to
   the SMTP Server.
+- **Sendmail Path** - Path to the local `sendmail` binary when **Mail Services**
+  is set to `Sendmail`.
 
 ### SMTP with OAuth2
 
@@ -149,6 +151,8 @@ Those options include:
   the **SSL** label does not mean that obsolete SSL protocols should be used.
 - **SMTP Timeout** - How long to wait before abandoning connection attempts to
   the SMTP Server.
+- **Sendmail Path** - Path to the local `sendmail` binary when **Mail Services**
+  is set to `Sendmail`.
 
 ## Reporting Presets
 
@@ -159,7 +163,14 @@ You can see the settings from the image below.
 
 ![Reporting Presets](images/settings-mrd-report-presets.png)
 
-Since these settings are straightforward, no further explanation is given here.
+Those settings include:
+
+- **Default Graph Image Format** - Image format used for report graphs (default
+  `PNG`).
+- **Maximum E-Mail Size** - Maximum attachment/email size before splitting
+  reports.
+- **Poller Logging Level for Cacti Reporting** - Logging verbosity for Cacti
+  reporting runs.
 
 ## DNS Options
 
@@ -168,7 +179,8 @@ Plugin DNS operations. Many plugins allow you to even use their own DNS Options.
 For plugins that require Alternate/Non-System DNS settings, see their
 documentation as to how DNS is set up and used.
 
-The image below shows the two settings.
+The settings are **Primary DNS IP Address**, **Secondary DNS IP Address**, and
+**DNS Timeout** (in milliseconds, default `500`).
 
 ![DNS Options](images/settings-mrd-dns-options.png)
 

@@ -75,8 +75,8 @@ by the **Remote Data Collectors**.
 When editing the **Remote Data Collector** in the images below, you can see that
 it shares many of the settings of the **Main Data Collector** with the addition
 of a `TimeZone` setting and MySQL/MariaDB credentials and a `Test Connection`
-button.  Generally, these settings are only used during the initial setup
-of Cacti, and afterwards for diagnostics only.
+button. These credentials are used for primary-to-remote synchronization as well
+as diagnostics.
 
 ![Data Collectors Edit Remote](images/data-collectors-edit-remote1.png)
 
