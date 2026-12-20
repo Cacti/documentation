@@ -101,7 +101,7 @@ calculated when the Boost poller finishes, instead of at the
 frequency to 1 hour.
 
 The run is limited by the **Data Source Statistics Timeout** on the
-[Scheduler](Settings-Poller.md#scheduler-settings) tab.  To start a run by
+[Scheduler](Settings-Scheduler.md) tab.  To start a run by
 hand, for example after enabling the feature, use:
 
 ```console
@@ -137,13 +137,10 @@ Those settings include:
 
 - **Result Retention** - How long RRDfile Check results are kept: 1 or 3
   days, 1 or 2 weeks, or 30 days.  The default is 1 week.  Cacti's daily
-  maintenance removes older results.  This setting is part of the
-  development source.
+  maintenance removes older results.
 
-In the development source, the first two settings are labeled
-**Enable RRDfile Check** and **Number of RRDfile Check Processes**, under the
-**RRDfile Check** heading.  The check is disabled by default, uses 1 process,
-and has a **Check Frequency** of 4 hours.  The results are shown by the
+The check is disabled by default, uses 1 process, and has a **Check Frequency**
+of 4 hours.  The results are shown by the
 [RRDfile Checker](System-Utilities.md#rrdfile-checker).
 
 ## Data Storage Settings
@@ -206,13 +203,10 @@ The settings above include:
   key the proxy is using.  This is required to establish a trusted
   connection to the RRD Proxy service.
 
-On the development branch, **Load Balancing** selects between the configured
-primary and backup endpoints and can try the other endpoint after a connection
-failure. Both must serve the intended data. Confirm compatibility and
-replication on the proxy side before enabling this option.
-
-- **Load Balancing** - Whether calls to the RRD Proxy should be
-  load balanced.
+- **Load Balancing** - Selects between the configured primary and backup
+  RRD Proxy endpoints and can try the other endpoint after a connection
+  failure. Confirm compatibility and replication on the proxy side before
+  enabling this option.
 
 - **Proxy Server** - The secondary Proxy server IP or DNS name.
 

@@ -54,8 +54,7 @@ below shows the two settings associated with this Cacti feature.
   day.  The account stays locked until then, even if the correct password is
   entered.  The default is 1 hour.
 
-In the development source, the
-[Sign-in Throttling](Settings-Auth.md#sign-in-throttling) settings also limit
+The [Sign-in Throttling](Settings-Auth.md#sign-in-throttling) settings also limit
 attempts per client address and per account, without locking the account.
 
 ## Pwned Checks

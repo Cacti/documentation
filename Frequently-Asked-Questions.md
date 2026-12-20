@@ -4,6 +4,12 @@ These answers follow Cacti's **develop** branch, the unreleased 1.3 series.
 Menu labels and available options can differ in released versions. For Cacti
 1.2, use the [1.2.x manual][manual-1.2] and your installed version's code.
 
+Jump to: [Using Cacti](#using-cacti) | [General](#general) |
+[Monitoring](#monitoring) | [Graphs](#graphs) |
+[Windows Related](#windows-related) | [Common Problems](#common-problems). For
+step-by-step diagnostics, see [Debugging](Debugging.md) and
+[Data Debug](Data-Debug.md).
+
 ## Using Cacti
 
 **Q:** How do I create traffic graphs?
