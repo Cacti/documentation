@@ -118,11 +118,10 @@ Those options include:
 ## Up / Down Settings
 
 The Up / Down Settings define how many polling cycles that a Device must not
-respond to be considered truly `Down`, and when a device is returning from
-`Down`, how many polling cycles to keep a device in `Recovering` state before
-returning it to `Up`. The image below shows the two settings for the **Device**.
-There is really no reason to explain these two settings in any additional
-detail.
+respond to be considered truly `Down` (**Failure Count**), and when a device is
+returning from `Down`, how many polling cycles to keep a device in `Recovering`
+state before returning it to `Up` (**Recovery Count**). The image below shows
+the two settings for the **Device**.
 
 ![SNMP Defaults](images/settings-device-defaults-updown.png)
 

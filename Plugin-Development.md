@@ -86,9 +86,10 @@ section.
   operations the plugin supports on a remote data collector.
 - `nosync` is a comma-separated list of files or directories to skip at the
   top level of the plugin directory. An entry such as `*.csv` skips files with
-  that extension at the top level. Throughout the directory tree, Cacti skips
-  files ending in `tar`, `gz`, `zip`, `tgz`, `ttf`, `z`, `exe`, `pack`,
-  `swp`, and `swo`.
+  that extension at the top level. Cacti always skips `.git`, `.github`,
+  `.gitattributes`, and `tests` at the top level, and throughout the directory
+  tree it skips files ending in `tar`, `gz`, `zip`, `tgz`, `ttf`, `z`, `exe`,
+  `pack`, `swp`, and `swo`.
 
 ### Example INFO Files
 

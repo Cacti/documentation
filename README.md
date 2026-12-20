@@ -6,7 +6,7 @@ Cacti collects measurements from network devices, servers, and applications
 and uses RRDtool to store time-series data and display graphs. Use this manual
 to install Cacti, configure monitoring, and keep your installation running.
 
-**Version:** The installation examples use released Cacti 1.2.31. For a
+**Version:** The installation examples use released Cacti 1.2.32. For a
 maintenance checkout, use the
 [1.2.x requirements](Requirements.md#software-requirements).
 For `develop`, use the [development manual][manual-dev].
@@ -540,8 +540,8 @@ This section contains template specific configuration requirements.
 
 3. [Graph Proxmox external storage usage](device-template-specific-proxmox.md)
 
-[manual-dev]:<https://github.com/Cacti/documentation/tree/develop>
-[release]: https://github.com/Cacti/cacti/releases/tag/release%2F1.2.31
+[manual-dev]: <https://github.com/Cacti/documentation/tree/develop>
+[release]: https://github.com/Cacti/cacti/releases/tag/release%2F1.2.32
 [videos]: https://www.youtube.com/channel/UC6ROmUGuuLa9BdHWzvGSY1w
 [template-docs]: README.md#template-specific-documentation
 

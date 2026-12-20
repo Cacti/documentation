@@ -43,6 +43,7 @@ graphs, queries, users, and tree nodes are separate.
 | `refresh_csrf.php` | Rotate the configured CSRF secret during a maintenance window. |
 | `remove_broken_graphs.php` | Find and remove broken graphs. |
 | `remove_graphs.php` | Remove graphs matching the supplied device and graph criteria. |
+| `update_traffic_legends_max_peak.php` | Clarify Max/Peak legend labels on standard interface traffic templates and graphs. |
 | `removespikes.php` | Remove spikes from selected RRD files. See [Spike Kill](Spikekill.md). |
 | `reorder_data_query.php` | Reorder data queries on selected devices. |
 | `update_heartbeat.php` | Update the heartbeat in RRD files and the Cacti database. |
@@ -437,6 +438,17 @@ php add_perms.php --user-id="$user_id" --item-type=graph --item-id="$graph_id"
 ```
 
 Check the account's object permissions and verify the result as that user.
+
+## Update Traffic Legends (`update_traffic_legends_max_peak.php`)
+
+Clarifies Max/Peak legend labels on stock interface traffic graph templates and
+existing graphs without modifying RRD files. Run with `--dry-run` (default
+preview) before `--apply`.
+
+```sh
+php update_traffic_legends_max_peak.php --dry-run
+php update_traffic_legends_max_peak.php --apply --batch-size=100
+```
 
 [query-graphs]: Data-Queries.md#associated-graph-templates
 

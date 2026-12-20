@@ -123,12 +123,12 @@ The next step would be to modify the structure of your `poller_output` and
 `poller_output_boost` tables. You would do this by doing the following:
 
 ```sql
-ALTER TABLE poller_output,
-    MODIFY column output varchar(50) NOT NULL default ""
+ALTER TABLE poller_output
+    MODIFY column output varchar(50) NOT NULL default "",
     ENGINE=memory;
 
-ALTER TABLE poller_output_boost,
-    MODIFY column output varchar(50) NOT NULL default ""
+ALTER TABLE poller_output_boost
+    MODIFY column output varchar(50) NOT NULL default "",
     ENGINE=memory;
 ```
 

@@ -84,7 +84,7 @@ accepts these tokens:
 | anything else, or omitted | Neutral grey | |
 
 The multi-line chart, and donut segments given no severity, use the
-series palette `--cc-series-1` to `--cc-series-6` in order. Its defaults
+series palette `--cc-series-1` to `--cc-series-16` in order. Its defaults
 are the Okabe-Ito colour-blind-safe colours. Set any of these properties
 on a grid, a card or the theme to retint the charts.
 

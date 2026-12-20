@@ -17,7 +17,7 @@ cd tests/e2e
 npm ci --ignore-scripts
 node node_modules/@playwright/test/cli.js install chromium
 node node_modules/@playwright/test/cli.js test --config=playwright.config.js \
-  theme-style-regressions.spec.js theme-css.spec.js --workers=1
+  theme-style-regressions.spec.js theme-css.spec.js bulk-status-dialog.spec.js --workers=1
 ```
 
 These tests check theme styles in a browser. For changes to plugin behavior,
