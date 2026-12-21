@@ -71,7 +71,7 @@ done
 YEAR=$(date +"%Y")
 EXT="sh sql php js md conf"
 ERRORS_ONLY=1
-while [ -n "$1" ]; do
+while [[ -n "$1" ]]; do
 	case $1 in
 	"--help")
 		echo "NOTE: Checks all Cacti pages for this years copyright"
@@ -99,7 +99,7 @@ done
 SCRIPT_INCLUSION=
 SCRIPT_SEPARATOR=
 for ext in $EXT; do
-	if [ -n "$SCRIPT_INCLUSION" ]; then
+	if [[ -n "$SCRIPT_INCLUSION" ]]; then
 		SCRIPT_SEPARATOR="-o "
 	fi
 	SCRIPT_INCLUSION="$SCRIPT_INCLUSION $SCRIPT_SEPARATOR-name \*.$ext"
