@@ -1,15 +1,14 @@
 # General Settings
 
-General Settings in Cacti consist of the following categories (logging settings
-are on the dedicated [Logging](Settings-Logging.md) tab):
+Use the [Logging tab](Settings-Logging.md) for log levels, debugging and
+log rotation. The General tab covers the following settings.
 
 - **Internationalization (i18n)** - Settings around how Cacti handles languages
    other than English
 - **Other Settings** - Other non-object settings in Cacti
-- **Site Security** - Web Site Security settings such as
-   `Content-Security-Policy`,
-   use of external JavaScript APIs for plugins like Google Maps, forcing HTTPS,
-   etc.
+- **Site Security** - Web site security settings such as
+   `Content-Security-Policy`, use of external JavaScript APIs for plugins like
+   Google Maps, and forcing HTTPS
 - **Remote Agent** - Settings for communication between Data Collectors
 - **GitHub/GitLab API Settings** - Where Cacti looks up the latest Plugin
    versions
@@ -18,13 +17,12 @@ are on the dedicated [Logging](Settings-Logging.md) tab):
 - **Automation** - Miscellaneous settings around Cacti's Automation
 - **Graph Template Defaults** - Defaults for **Graph Templates**
 
-Each of these settings will be documented below.
+The sections below document each of these.
 
 ## Internationalization (i18n)
 
-The image below shows system level Internationalization settings for Cacti,
-commonly
-referred to as i18n.
+The image below shows the system-level Internationalization settings of Cacti,
+commonly called i18n.
 
 ![Internationalization Settings](images/settings-general-i18n.png)
 
@@ -54,11 +52,9 @@ Those settings include:
 
 ## Other Settings
 
-These are additional settings for Cacti that fall into various categories, but
-that
-don't have enough entries to justify a separate section.  The image below shows
-that
-sub-section.
+These are additional settings that fall into various categories but do not
+have enough entries for a section of their own. The image below shows this
+section.
 
 ![Other Settings](images/settings-general-other-settings.png)
 
@@ -71,9 +67,9 @@ Those settings include:
    a page that has the various **Has** options, if checked here, the default
    will be to check that setting.
 
-- **RRDtool Version** - Selecting the correct RRDtool Version will unlock
-   features
-   expected in modern graphing frameworks that leverage SVG (Canvas) rendering.
+- **RRDtool Version** - Selecting the correct RRDtool version unlocks
+   features that modern graphing frameworks expect and that use SVG (Canvas)
+   rendering.
 
 - **Enable Gradient Support** - Enables gradient support for `AREA` and `STACK`
    charts.
@@ -81,8 +77,9 @@ Those settings include:
 - **Graph Permission Method** - The development branch offers Permissive,
   Restrictive, Device Based, and Graph Template Based policies. These combine
   direct graph access with device and template policies in different ways.
-  See [Permission Model](Permission-Model.md#graph-permission-method) and verify the
-  affected user's effective permissions before changing the global method.
+  See [Permission Model](Permission-Model.md#graph-permission-method) and
+  verify the effective permissions of the affected user before you change the
+  global method.
 
 - **Graph/Data Source Creation Method** - If you wish to only create **Graphs**
    from **Graph Templates** choose the **Simple** method.  The **Advanced**
@@ -98,10 +95,9 @@ Those settings include:
    can host the documentation locally in HTML format in the `docs` location of
    your Cacti server, and check this option to use only that location.
 
-- **Deletion Verification** - For simple object removal, things that can be
-   removed
-   by clicking an 'X' on the page, whether or not you wish to confirm those
-   deletes.
+- **Deletion Verification** - Whether Cacti asks for confirmation before it
+   removes a simple object, such as one that you remove with the `X` on the
+   page. The default is on.
 
 - **Data Source Preservation Preset** - Whether or not you wish to preserve
    **Data Sources** by default, or remove them when deleting **Graphs**. In
@@ -139,8 +135,10 @@ These settings control where Cacti looks up the latest Plugin versions.
 - **Enable Unsafe Plugin Installs** - Allows the installation of Plugins from
    their `develop` branch.
 
-- **Allow HTTP Plugin Repository** - Allow connecting to plain HTTP plugin
-   repositories (disabled by default for security).
+- **Allow HTTP Plugin Repository** - The **Base API Repository URL** must use
+   HTTPS. Check this only for a lab mirror that cannot offer HTTPS. Cacti then
+   fetches plugin archives without transport encryption and does not send the
+   **Personal Access Token** to that mirror. Off by default.
 
 ## Package Creation and Import Defaults
 
@@ -219,7 +217,8 @@ between Data Collectors.
 
 - **Timeout** - The time, in seconds, that the Central Cacti web server waits
    for a response from the Remote Data Collector before abandoning the request.
-   The default is 5.
+   The default is 5. This is the same setting as **Remote Agent Timeout** on
+   the [Poller tab](Settings-Poller.md).
 
 - **Verify Remote Agent TLS Certificates** - Require a trusted certificate whose
    name matches the Remote Data Collector hostname.  Disable only while
