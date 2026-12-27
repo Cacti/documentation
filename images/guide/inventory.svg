@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="180" viewBox="0 0 960 180" role="img" aria-labelledby="title desc">
+  <!-- Copyright (C) 2004-2026 The Cacti Group. GPL-2.0-or-later. -->
+  <title id="title">Read a device row</title>
+  <desc id="desc">Core Linux → 6 graphs and 7 data sources</desc>
+  <rect width="960" height="180" fill="#ffffff"/>
+  <g font-family="Arial, sans-serif" font-size="20" font-weight="600" text-anchor="middle">
+  <rect x="42" y="58" width="338" height="64" rx="9" fill="#155545" stroke="#155545" stroke-width="2"/>
+  <text x="211" y="97" fill="#ffffff">Core Linux</text>
+  <rect x="565" y="16" width="352" height="64" rx="9" fill="#e9f4ef" stroke="#93beab" stroke-width="2"/>
+  <text x="741" y="55" fill="#143d34">6 graphs</text>
+  <rect x="565" y="100" width="352" height="64" rx="9" fill="#f1f5fb" stroke="#abc2dc" stroke-width="2"/>
+  <text x="741" y="139" fill="#183e61">7 data sources</text>
+  <path d="M380 90H474V48H553" fill="none" stroke="#43746a" stroke-width="3"/>
+  <path d="M564 48l-12 -7v14z" fill="#43746a"/>
+  <path d="M474 90V132H553" fill="none" stroke="#43746a" stroke-width="3"/>
+  <path d="M564 132l-12 -7v14z" fill="#43746a"/>
+  </g>
+</svg>

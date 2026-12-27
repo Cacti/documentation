@@ -1,38 +1,22 @@
 # User Management
 
-In addition to giving you the tools to create sophisticated **Graphs**, Cacti
-enables you to manage **User** and **User Group** access to those **Graphs** as
-well as various other areas of Cacti. Each **User** has a variety of settings
-and permissions. Some of these settings can be controlled by the individual
-**User** via editing their Profile, or controlled by the Cacti Administrator. A
-**User's** Cacti permissions are only modifiable by authorized Cacti
-Administrators.
+Use **Console > Configuration > Users** to manage individual accounts.
+For shared access, assign a [user group](User-Group-Management.md).
+An account's sign-in method and its [permissions](Permission-Model.md)
+are separate decisions.
 
-Note: for users to see new settings, they will have to log off and back in
-again to view.
+![User accounts and their status](images/users-list.png)
 
-![User Management](images/users-list.png)
-
-Out of the box, there are two users that come with every Cacti installation. The
-"admin" user - the main user that by default has access to see and change
-everything in Cacti. This is the user that you first log in with in Cacti, and
-it is probably a good idea to keep around unless you know otherwise. The second
-user is the "guest" user, which controls which areas/graphs are allowed for
-unauthenticated users.
-
-By default, this user only has rights to view, but not change graphs. This
-enables any unauthenticated user to visit 'graph_view.php' and view your graphs.
-This behavior can be changed by either changing the realm permissions for the
-"guest" user, or disabling the guest user altogether under Cacti Settings. By
-default in 0.8.7 and later, the "guest" user is not enabled, effectively
-disabling "guest" (Unauthenticated) access to Cacti.
+Keep a working administrator account available while testing changes.
+The presence of a guest account alone does not enable anonymous viewing.
+Check **Guest User** under [Authentication](Settings-Auth.md) and test
+access in a signed-out browser.
 
 ## Editing an existing User
 
-To edit an existing user, select the Users item under the Configuration
-heading on the Cacti menu. Once at the user management screen, click the
-username of the user you wish to edit. You will see a screen that looks similar
-to the image below.
+Select the username and review its group memberships before changing
+individual permissions. After saving, start a fresh session as the affected
+user and check both an allowed graph and one outside the intended scope.
 
 ![Editing a User](images/users-edit.png)
 

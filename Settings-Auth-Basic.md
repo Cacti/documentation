@@ -2,34 +2,29 @@
 
 ## Overview
 
-Basic Auth settings leverage both Apache's and NGINX Authentication modules
-to grant a user access to the Cacti Website.  The various configuration steps
-for these modules will not be covered in the Cacti documentation.  Therefore,
-if you wish to use this authentication method, it is recommended that
-you test your configuration on a development server before putting this
-method into production.
+The web server verifies the user's identity before Cacti receives the
+request. Configure authentication on every route that reaches Cacti.
+Use a test installation to check the handoff before changing production.
 
-> **NOTE**: Before enabling the **Basic Authentication Method**, you must
-> always verify that you are prompted for a password before getting the
-> normal Cacti login prompt, and that you have set up a new user account
-> with Admin privileges that matches your login account.  Otherwise,
-> when you enable Basic Authentication, you can lock yourself out of the
-> Cacti Website.
+1. Confirm in a new browser session that the web server challenges a
+   signed-out visitor before Cacti displays its sign-in page.
+2. Create a Cacti administrator account matching the identity that the web
+   server supplies. Check any [account mapping](#basic-auth-mapfile).
+3. Keep a recovery session available, enable **Web Basic Authentication**
+   and sign in from a separate browser. Verify access with both an
+   administrator and an ordinary account before ending the recovery session.
 
 ## Special Users
 
-The image below shows the settings for **Web Basic Authentication** which
-includes the `Special Users` sub-section.
-
 ![Basic Auth Settings](images/settings-auth-basic.png)
 
-Those settings include:
+- **Primary Admin** designates the administrative account. For issue
+  email, set its address, configure mail delivery and enable
+  [Notify Primary Admin of Issues](Admin-Notifications.md).
 
-- **Primary Admin** - This is the Cacti primary administrative account.
-  This account will receive Cacti notifications and cannot be deleted.
 - **Guest User** - This is a special account that allows users to
   access certain pages without being prompted for a login and password.
-  Setting to `None` disables this feature.
+  Choose **No User** to disable guest access.
 - **User Template** - All new users who log in for the first time will
   have their initial settings based upon this **User Template**.
 - **Basic Auth Login Failure Message** - This textbox can be customized

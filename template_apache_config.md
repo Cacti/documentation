@@ -65,6 +65,9 @@ Apache service or access controls for you.
 
 [mod-status]: <https://httpd.apache.org/docs/2.4/mod/mod_status.html>
 
+Verify [a data source](Data-Debug.md) on one device before
+applying the template to other servers.
+
 ---
 
 Copyright (c) 2004-2026 The Cacti Group

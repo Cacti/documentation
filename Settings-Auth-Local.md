@@ -2,16 +2,15 @@
 
 ## Overview
 
-Cacti's Built-in Authentication is sufficient for most small work-group Cacti
-installs.  All users and their passwords are stored on the local Cacti
-database, and are stored in a method where they are not easily compromised.
+With [built-in authentication](Settings-Auth.md), Cacti verifies the
+user's password against a hash stored in its database. Review the policy
+before creating accounts. Directory and web server accounts use their
+own authentication services.
 
 ## Local Account Complexity Requirements
 
-Additionally, Cacti has the ability to remember password history, force
-complexity rules, minimum lengths, force change frequency, etc. on new
-passwords.  These settings are configurable as well.  The image below
-shows the local complexity settings available in Cacti.
+Use these settings to control password length, complexity, history and
+change frequency. Verify the policy with a test account.
 
 ![Local Complexity Settings](images/settings-auth-local-complexity.png)
 
@@ -36,12 +35,10 @@ Those options include:
 
 ## Account Locking
 
-If a user attempts to use an incorrect password more than a certain
-number of times without a successful login, Cacti can automatically
-lock out the user from that account for a certain amount of time.
-This technique prevents hackers from continually attempting to
-break a user's password from the Cacti interface.  The images
-below show the two settings associated with this Cacti feature.
+Repeated failed sign-ins can lock an account. Check **Auto Unlock**
+before enabling a threshold and keep a separate administrator account
+available for recovery. Review the [login history](System-Utilities.md#view-user-login-history)
+when investigating unexpected lockouts.
 
 ![Local Lockout Settings](images/settings-auth-local-locking.png)
 

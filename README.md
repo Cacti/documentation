@@ -6,12 +6,15 @@ Cacti collects measurements from network devices, servers, and applications
 and uses RRDtool to store time-series data and display graphs. Use this manual
 to install Cacti, configure monitoring, and keep your installation running.
 
-**Version:** The installation examples use released Cacti 1.2.32. For a
-maintenance checkout, use the
-[1.2.x requirements](Requirements.md#software-requirements).
-For `develop`, use the [development manual][manual-dev].
+**Version:** This manual follows the 1.2.x maintenance branch, which
+identifies itself as 1.2.32. Check the
+[requirements for your version](Requirements.md#software-requirements)
+before installing. For Cacti 1.3, see the [development manual][manual-dev].
 
 ## Getting Started
+
+[Browse the illustrated guides](Visual-Guide.md) to follow a device from
+setup to its first graph, compare measurements and check access.
 
 Follow this sequence for a new installation:
 
@@ -144,6 +147,19 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
 
     This section contains configuration requirements for particular
     templates.
+
+### Illustrated guides
+
+1. [Choose a device and collector](Visual-Devices.md)
+2. [Create graphs and publish a tree](Visual-Graphs.md)
+3. [Read and compare measurements](Visual-Viewing.md)
+4. [Trace data sources and retention](Visual-Storage.md)
+5. [Map inputs to graph values](Visual-Inputs.md)
+6. [Trace a template change](Visual-Templates.md)
+7. [Check calculations and legends](Visual-Presets.md)
+8. [Plan discovery and check results](Visual-Automation.md)
+9. [Check access and reporting](Visual-Access.md)
+10. [Check system settings](Visual-Settings.md)
 
 ### Deployment guides
 
@@ -340,17 +356,17 @@ the maintained Enterprise Linux instructions.
 
 14. Reporting
 
-    14.1. [Reports Administrative Interface](Reports-Admin.md)
+    14.1. [Manage reports and ownership](Reports-Admin.md)
 
-    14.2. [Reports User Interface](Reports-User.md)
+    14.2. [Create and send a report](Reports-User.md)
 
     14.3. [Report Items Page](Reports-Items.md)
 
     14.4. [Report Preview Page](Reports-Preview.md)
 
-    14.5. [Report Events Page](Reports-Events.md)
+    14.5. [Check upcoming report dates](Reports-Events.md)
 
-    14.6. [Other Options for Adding Report Items](Reports-Other-Options.md)
+    14.6. [Add graphs or devices to a report](Reports-Other-Options.md)
 
 15. [The Cacti Log](Cacti-Log.md)
 
@@ -541,7 +557,7 @@ This section contains template specific configuration requirements.
 3. [Graph Proxmox external storage usage](device-template-specific-proxmox.md)
 
 [manual-dev]: <https://github.com/Cacti/documentation/tree/develop>
-[release]: https://github.com/Cacti/cacti/releases/tag/release%2F1.2.32
+[release]: https://github.com/Cacti/cacti/releases/tag/release%2F1.2.31
 [videos]: https://www.youtube.com/channel/UC6ROmUGuuLa9BdHWzvGSY1w
 [template-docs]: README.md#template-specific-documentation
 

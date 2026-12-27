@@ -2,8 +2,8 @@
 
 An **Aggregate Graph** combines series from existing graphs into one graph.
 Member graphs must have a compatible graph template so that corresponding items
-can be combined consistently. An aggregate uses their data sources; creating it
-does not start a separate collection cycle for those measurements.
+can be combined consistently. An aggregate reuses the member graphs' data
+sources. The collector continues polling each source on its original schedule.
 
 ## Create an aggregate from a template
 
@@ -19,13 +19,13 @@ does not start a separate collection cycle for those measurements.
 ## Maintain members and propagation
 
 Manage the aggregate through **Console > Management > Aggregates**. Review its
-member graphs when adding or removing measurements; membership determines the
-series contributing to the display and totals.
+member graphs when adding or removing measurements. Check that the series
+contributing to the display and totals match the selected members.
 
 **Propagation Enabled** keeps the aggregate attached to its template's managed
 settings. Template saves update attached aggregates with propagation enabled.
 Disabling propagation allows independent settings and detaches template
-management; subsequent template edits no longer update that aggregate. Review
+management. Later template edits leave that aggregate unchanged. Review
 this setting when an aggregate does not follow a template change.
 
 [Color Templates](Color-Templates.md) rotate colors across member graphs for

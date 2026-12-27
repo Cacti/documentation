@@ -1,110 +1,112 @@
-# How To Setup SSH Tunnels to graph a remote Unix server
+# How To Set Up SSH Tunnels to Graph a Remote Unix Server
 
-Howto created by `fmangeant` at [Cacti
-Forum](https://forums.cacti.net/viewtopic.php?t=24960)
+<a id="how-to-setup-ssh-tunnels-to-graph-a-remote-unix-server"></a>
 
-This HowTo will explain how to use SSH tunnels to graph a Unix server that
-isn't directly reachable by your Cacti server:
+Use SSH local forwarding when the assigned collector can reach an SSH
+gateway and that gateway can reach a Unix host running SNMP over **TCP**.
+SSH local forwarding cannot carry ordinary UDP SNMP traffic. For UDP-only
+devices, use a [remote collector](How-To-Setup-Remote-Pollers.md) or a VPN.
 
-![Overview](images/device-templates-ssh-tunnel.png)
+![Collector, gateway and monitored host](images/device-templates-ssh-tunnel.png)
 
-In this example, the Cacti server can reach the Gateway, which can reach the
-target server.
+This example adapts [fmangeant's original instructions](https://forums.cacti.net/viewtopic.php?t=24960).
+The listener runs on the collector's loopback address. The gateway opens
+the connection to the target. SSH protects the first leg of the route.
+Use SNMPv3 with privacy to protect traffic beyond the gateway.
 
 ## Configuring the SSH tunnel
 
-On the Gateway, create a "cactiuser" user:
+On the collector, use a dedicated account with SSH access to the gateway.
+Verify the gateway host key and restrict forwarding on the gateway to the
+required destination. Replace `gateway.example.org` and `192.168.1.2` with
+your gateway and target. Run the command in the foreground for the first
+test.
 
-```console
-# useradd -d /home/cactiuser -m cactiuser
+```sh
+ssh -N -o ExitOnForwardFailure=yes \
+  -L 127.0.0.1:10000:192.168.1.2:161 cactiuser@gateway.example.org
 ```
 
-Then you have to generate SSH keys (without passphrase):
+Leave this session open while testing from a second terminal. A successful
+SSH connection confirms the local listener can start. The SNMP test below
+checks the remaining route.
 
-```console
-# su - cactiuser
-$ ssh-keygen -t rsa
-Generating public/private rsa key pair.
-Enter file in which to save the key (/home/cactiuser/.ssh/id_rsa):
-Enter passphrase (empty for no passphrase):
-Enter same passphrase again:
-Your identification has been saved in /home/cactiuser/.ssh/id_rsa.
-Your public key has been saved in /home/cactiuser/.ssh/id_rsa.pub.
-The key fingerprint is:
-40:f6:91:a1:2d:d1:46:d4:76:e3:d8:c6:3f:c2:cf:f2 cactiuser@gateway
-```
+### Making the tunnel persistent (systemd)
 
-The public key of the "cactiuser" user has then to be authorized as an input
-key:
-
-```console
-$ cd $HOME/.ssh
-$ cp -p id_rsa.pub authorized_keys
-```
-
-Finally, create the SSH tunnel:
-
-```console
-# su - cactiuser -c "ssh -f -N -g -L 192.168.0.2:10000:192.168.1.2:161 cactiuser@localhost"
-```
-
-This SSH tunnel will forward all packets sent to 192.168.0.2 on TCP port 10000,
-to 192.168.1.2 on TCP port 161.
-
-The options that are used are the following:
-
-```shell
--f : requests SSH to go to background just before command execution
--N : do not execute a remote command
--g : allows remote hosts to connect to local forwarded ports
--L : specifies that the given port on the local (client) host is to be forwarded to the given host and port on the remote side.
-```
-
-You can add this command to `/etc/rc.local`, so it will be executed at boot time.
-
-## Configuring Net-SNMP
-
-By default, the Net-SNMP agent listens on UDP port 161; we'll modify its
-configuration to listen on TCP port 161.
-
-To do so, use that in `snmpd.conf` on the target server:
+After testing, stop the foreground session. Confirm the service account can
+connect without an interactive prompt. On a systemd host, create
+`/etc/systemd/system/cacti-ssh-tunnel.service` with your own account and
+addresses.
 
 ```ini
-agentaddress tcp:161
-rocommunity mycommunity
+[Unit]
+Description=SSH tunnel for Cacti SNMP polling
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=cactiuser
+ExecStart=/usr/bin/ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 127.0.0.1:10000:192.168.1.2:161 cactiuser@gateway.example.org
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
 ```
 
-For a more detailed configuration of snmpd.conf, follow the [Net-SNMP guide in
-the
-manual](https://docs.cacti.net/manual:087:1_installation.1_install_unix.4_configure_snmp).
+As an administrator, reload the unit files, start the service and check
+its status.
 
-### Testing the SNMP connectivity
-
-From the Gateway host, run this command:
-
-```console
-$ snmpwalk -v 1 -c mycommunity tcp:192.168.1.2 sysname
-SNMPv2-MIB::sysName.0 = STRING: target_server
+```sh
+systemctl daemon-reload
+systemctl enable --now cacti-ssh-tunnel
+systemctl status cacti-ssh-tunnel
 ```
 
-From the Cacti server, run this command:
+<a id="configuring-net-snmp"></a>
 
-```console
-$ snmpwalk -v 1 -c mycommunity tcp:192.168.0.2:10000 sysname
-SNMPv2-MIB::sysName.0 = STRING: target_server
+## Configuring Net-SNMP on the target server
+
+Configure `snmpd` to accept TCP connections on the target interface. Preserve
+existing listeners that other clients need. For example, the TCP endpoint
+for the target above is `tcp:192.168.1.2:161`. Restrict access to the gateway
+and apply the agent's configuration changes. See the
+[Net-SNMP configuration reference](https://www.net-snmp.org/docs/man/snmpd.conf.html).
+
+<a id="testing-the-snmp-connectivity"></a>
+
+### Testing SNMP connectivity
+
+Use the Net-SNMP client configuration for the authorized SNMP account.
+Read `sysName.0` directly from the gateway first.
+
+```sh
+snmpget tcp:192.168.1.2:161 .1.3.6.1.2.1.1.5.0
 ```
 
-If everything works fine, your host is then ready to be added to Cacti.
+Repeat the request through the listener on the collector.
 
-If not, review your network configuration (firewall rules, especially).
+```sh
+snmpget tcp:127.0.0.1:10000 .1.3.6.1.2.1.1.5.0
+```
+
+Both commands should return the same target name. If only the second fails,
+check the SSH session, forwarding permissions and local port.
 
 ## Adding the device to Cacti
 
-In Cacti, create a new device like that:
+Assign the device to the collector running the tunnel. Enter
+`tcp:127.0.0.1` as **Hostname** and `10000` as **SNMP Port**. Use the
+target's SNMP settings and an SNMP availability check. A ping to loopback
+tests the collector itself. The older screenshot shows different addresses.
 
-![Add device](images/device-templates-ssh-add-device.png)
+![Device address and SNMP settings](images/device-templates-ssh-add-device.png)
 
-Voila! Your target server is graphed by Cacti :)
+Cacti's [PHP SNMP code](https://github.com/Cacti/cacti/blob/3233f58bdfe3b0f128c12e1cacb58c6bc0ca56f5/lib/snmp.php)
+uses external Net-SNMP tools for TCP targets. Check their configured paths.
+Verify the device information, then confirm that the configured poller
+collects fresh values for a test graph.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

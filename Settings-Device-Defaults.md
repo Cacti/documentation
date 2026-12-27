@@ -1,19 +1,11 @@
 # Device Default Settings
 
-Cacti has multiple ways to create **Devices**. Those methods include:
-
-- **Manual** - Create Devices one at a time through the User Interface
-- **CLI** - Through Cacti's Command Line Interfaces (CLIs)
-- **Automation** - Through Cacti's Network Discovery
-
-When using any of these methods, Cacti needs a way to apply a default for a new
-**Device** if the user does not specify one, be it any of the three methods
-above. That is what this settings sub-tab is for.
+Open **Console > Configuration > Settings > Device Defaults** to review
+the starting values for new devices. Web forms, command-line tools and
+discovery can supply their own values. Check the saved device when
+troubleshooting a difference.
 
 ## General Defaults
-
-In the image below, you can see the **General Defaults**. These settings cover a
-number of **Device** attributes.
 
 ![General Defaults](images/settings-device-defaults-general.png)
 
@@ -124,6 +116,9 @@ state before returning it to `Up` (**Recovery Count**). The image below shows
 the two settings for the **Device**.
 
 ![SNMP Defaults](images/settings-device-defaults-updown.png)
+
+[Create a test device](Devices.md) to check the defaults. Inspect existing
+devices separately before changing their settings.
 
 ---
 

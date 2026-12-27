@@ -215,5 +215,7 @@ Script Server** command line to exit the script server.
    > **Note**: If there are errors in your script, you must restart the script
    > server before you retest your code.
 
+For a complete example, follow the [script data query walkthrough](How-To-Script-Data-Queries.md).
+
 ---
 Copyright (c) 2004-2026 The Cacti Group

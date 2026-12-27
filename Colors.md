@@ -1,34 +1,27 @@
 # Colors
 
-Colors in Cacti come in two types and are used to maintain a list of colors that
-can be used in Cacti for **Graph Templates** and **Graphs**.
+Open **Console > Presets > Colors** to find a color for a graph or graph
+template. Use the name filter to locate a color and check whether any
+graphs or templates use it before changing it.
 
-The first type are the legacy Cacti colors imported from earlier versions of
-Cacti. Starting with Cacti 1.0, Cacti started to support the concept of *Named
-Colors* which come from a well known dictionary of well defined colors.  *Named
-Colors* are read only in Cacti, while the legacy Cacti colors can be named as
-the Cacti administrator desires.
+![Color list and usage filters](images/colors.png)
 
-The image below shows a list of Cacti *Named Colors*.  You can see that there is
-a search bar and check boxes for showing just *Named Colors* or all colors, and
-another check box for showing Colors that are used in **Graph Templates** and
-*Graphs*.  You can not remove either the *Named Colors* or Colors that are in
-use by either a **Graph Template** or **Graph**.
+Named colors are read-only. You can inspect their values or add a custom
+color if you need a different shade. You can edit the names and hexadecimal
+values of custom and legacy colors. Cacti prevents removal of named colors
+and colors in use.
 
-![Colors](images/colors.png)
+![Color name and hexadecimal value](images/colors-edit1.png)
 
-The image below is the Color edit screen.  If the color is read only, you can
-open this page, but not change any of the details.  For legacy Cacti colors, or
-for Colors added by the Cacti Administrator, you can change the name and the
-Color hex value.
+Use the picker or enter a hexadecimal value. Save the color and check the
+graph against its background. Give each series a clear legend label so
+readers can identify it even when colors look similar.
 
-![Colors Edit](images/colors-edit1.png)
+![Choose a color visually](images/colors-edit2.png)
 
-Below, you can see the color picker that allows you to visually find the
-appealing color.  You can also use hex values that were previously supported in
-earlier Cacti versions.
-
-![Colors Color Edit](images/colors-edit2.png)
+For a rotation across members of an aggregate graph, create a
+[color template](Color-Templates.md).
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

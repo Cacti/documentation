@@ -2,24 +2,20 @@
 
 ## Summary
 
-The Cacti Log is where all Cacti statistics, warnings, errors and other log messages
-are sent to. Cacti can optionally log some information to your syslog or event log
-depending on your OS type.
+Use the Cacti log to connect an error to a device, collector and polling
+cycle. Record the affected device ID and the time the graph stopped
+updating. Start with a narrow time range, then include the previous
+successful run for comparison.
 
-The Cacti Log is by default ordered from newest event to oldest event, and
-the Cacti Log is rotated by Cacti itself, by default once a day. The rotation
-frequency is set by **Rotation Frequency** in the Paths settings.
+The [Paths settings](Settings-Paths.md) identify the log file. Review
+rotation and retention under Paths. A package
+may also configure rotation through the operating system.
 
-If you have the User Level permission, you can view any available Cacti Standard
-Output or Standard Error log. If you have the Administrative level access,
-you may additionally purge information from the logs.
-
-As a Cacti Administrator, you have the ability to filter out some message types
-from users, for example, one message type that people like to filter out is
-"AUTH" messages that tell you who is logging into the Cacti Web Site.
-You can edit these removal rules from the Cacti Settings page.
-
-An image of the Cacti Log file can be seen below.
+The viewer can hide selected message types from ordinary users. If an
+expected record is missing, ask an administrator to check the raw log in
+[Log Administration](System-Utilities.md) before changing the log level.
+Save the relevant entries before any purge and remove private details
+before sharing them.
 
 ![Cacti Log File](images/cacti-log.png)
 

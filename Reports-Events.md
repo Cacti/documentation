@@ -1,14 +1,16 @@
 # Report Events
 
-On this page, you can simply see on what dates and approximate times that the
-**Reports** scheduler will send future reports.  You can see from the image
-below that the report will be sent every day at approximately 09:18:30.  The
-poller frequency or Data Collector interval is 30 seconds on this system.
+Open **Events** on a saved report to check future send times. Compare
+the first entry with **Next Run** in the report list. The poller must run
+before it can process a due report, so the actual send time can be later.
 
-![Report Events](images/reports-events.png)
+![Upcoming report dates and approximate times](images/reports-events.png)
 
-Currently Cacti does not record past events in a Database table or store the published
-report in either PDF or other document format in a Database for historical reference.
+If the dates are wrong, review **Report Interval**, **Interval Frequency**
+and the next timestamp on [Details](Reports-User.md#report-editing).
+For a missed delivery, check the [Cacti log](Cacti-Log.md) and mail
+delivery records. Events shows a forecast, not a delivery history.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

@@ -58,10 +58,11 @@ system.  So, one Cacti system can be monitoring objects at a
 10 second granularity, a 30 second granularity, 1 minute all the
 way to once per several hours.
 
-In the image below, you can see the general flow of data from
-the device to the Cacti database.
+The database holds configuration, permissions and polling state. Cacti
+writes time-series measurements to RRD files. RRDtool reads those files
+when it draws a graph.
 
-![Principles of Operation](images/principles-of-operation.png)
+![How a measurement reaches a graph](images/principles-of-operation.svg)
 
 In enterprise installations, you're dealing with potentially
 thousands of devices of different type, e.g. Servers, Network

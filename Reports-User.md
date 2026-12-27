@@ -1,101 +1,47 @@
-# Reports User
+# Create and send a report
 
-This section will describe the user view to Cacti's **Reports** feature.
-
-The **Reports User** interface allows you to see and manage your own reports.
-This is unlike the **Reports Administration** interface that allows you to
-manage others' reports in addition to your own.
+Send a recurring set of graphs to a team. Start with one graph and a test
+mailbox so you can check the time range and layout before adding recipients.
 
 ## The Web Interface
 
-The user of any **Report** begins on the main Reports tab in Cacti. A screen
-shot of the Reports tab is shown below.
+Open the user Reports page (`reports_user.php`) to see your reports.
+[Reports Administration](Reports-Admin.md) is a separate page for managing
+reports across accounts.
 
-![Reports User Tab](images/reports-admin-tab.png)
-
-When viewing any **Reports** from this interface, you will see the following
-columns:
-
-- **Report Title** - The name of the Report.
-- **Frequency** - How often the Report is to be sent to the distribution.
-- **Last Run** - The last time that the Report was sent to the distribution.
-- **Next Run** - The approximate next time that the report is to be sent. This
-  is not an exact number. It does depend on the poller first running. So,
-  depending on how long your poller runs for, this time could be off by a few
-  minutes.
-- **From** - The From Name portion of the From Email address
-- **To** - The list of Emails that the report is to be sent to.
-- **Type** - The Image format and the type of embedding done in the Email.
-- **Enabled** - Is the Report able to be sent on the Schedule.
-
-The actions that you can take on an existing Report as an Administrator include:
-
-- **Send Now** - Force send one or more **Reports** now
-- **Duplicate** - Duplicate one or more **Reports**
-- **Enable** - Enable one or more **Reports**
-- **Disable** - Disable one or more **Reports**
-- **Delete** - Delete one or more **Reports**
+For an existing report, select its name. For a new one, choose **Add**.
+Check [outgoing mail settings](Settings-Mail-Reporting-DNS.md) before
+testing delivery.
 
 ## Report Editing
 
-When you click the Add button on the right side of the **Reports** page, or
-click on the Report Name of an existing Report, you will be presented with the
-interface below.
+1. On **Details**, enter a descriptive **Report Name**, such as
+   *Weekly uplink traffic*. Leave **Enable Report** clear while editing.
+2. Choose the graph dimensions and number of columns. Start with one
+   column if the legend is wide. Use **Graph Linked** if recipients
+   should be able to open the graphs in Cacti. They still need access.
+3. Under **Email Frequency**, set the next timestamp, **Report Interval**
+   and **Interval Frequency**. For example, **Days** with a frequency of
+   **2** schedules a report every other day. Check [Events](Reports-Events.md)
+   after saving.
+4. Set the subject, sender name, sender address and test recipient.
+   Check all additional destinations before sending. Save the report.
 
-![Reports User Edit](images/reports-edit-1.png)
+![Report details and formatting options](images/guide/report.png)
 
-This section includes:
+5. Open [Items](Reports-Items.md) and add an uplink graph. Choose a
+   one-week graph timespan for a weekly summary. The delivery schedule
+   and the period displayed in a graph are independent.
+6. Check [Preview](Reports-Preview.md). Use **Send Report** for an
+   actual test delivery and inspect the message in the recipient's mail
+   client.
+7. Replace the test address with the intended recipients, enable the report
+   and save. Check **Next Run** on the report list. After the first scheduled
+   run, verify receipt and the date range on the graph.
 
-- **Report Name** - The Name of the **Report**
-- **Enable Report** - Is the **Report** Enabled
-- **Use Custom Format HTML** - This is an indication that you wish to use a
-  custom html/css document that you can use to customize the layout of your
-  reports and add corporate branding for example.
-- **Format File to Use** - The specific html/css file to use.
-- **Graph Linked** - Provide the recipient of the report a link back to the
-  actual graph in Cacti.
-- **Graph Columns** - The number of Graph columns to use per row.
-- **Graph Width** - The width of each Graph
-- **Graph Height** - The height of each Graph
-- **Thumbnails** - Should the Graphs be rendered in Thumbnail mode
-- **Next Timestamp for Sending Mail Report** - The approximate next time to send
-  out the **Report**.
-- **Report Interval** - The frequency to send the report. Options are every X
-  Minute, Hours, Days, Weeks, Months on a Day of the Month, Months on the Day of
-  the Week, and Years.
-- **Interval Frequency** - How often to send, for example if you select Days,
-  and the Interval is one, it means every day; if you select 2, it means every
-  other day.
-
-The **Email Frequency** section does not use the same layout as does our
-**Automation Networks**. Correcting that is a future project for the team.
-
-The last section of the **Report Details** is the **Email Sender/Receiver Details**
-section as shown below.
-
-![Reports User Edit](images/reports-edit-2.png)
-
-From here you can set the following columns.
-
-- **Subject** - The Email subject.
-- **From Name** - The From Name on the Email. For example **Cacti
-  Administrator**
-- **From Email Address** - The From Email address. For example
-  `noreply@mydomain.com`
-- **To Email Address(es)** - A comma delimited list of Email addresses that
-  should receive the Report.
-- **BCC Address(es)** - A comma delimited list of blind carbon copy recipients
-- **Image attach type** - This defines how the Cacti Graph images get attached
-  to the Email. Many are for legacy purposes. Most users will use Inline PNG or
-  Inline JPG.
-
-Once you save a new **Report**, additional Tabs will show up. Those tabs are:
-
-- **Items** - The Graphs, Trees, Text, Horizontal Rules, and Devices to place
-  on the Report.
-- **Preview** - See a Preview of your Report
-- **Events** - Approximate Future Event Days for your Report to be sent. This
-  helps interpret the idiosyncrasies of the scheduler design.
+If the graph is blank in Cacti too, [trace its data source](Debugging.md).
+If the preview looks right but the message never arrives, check the
+[Cacti log](Cacti-Log.md) and the mail server's delivery record.
 
 ---
 

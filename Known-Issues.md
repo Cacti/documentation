@@ -21,5 +21,8 @@ first as you will likely find answers to your questions there.  Generally,
 and other popular search engines regularly scan the Cacti Forums, so using
 those services will help.
 
+For a graph problem, [collect diagnostic evidence](Data-Debug.md) before
+filing a report.
+
 ---
 Copyright (c) 2004-2026 The Cacti Group

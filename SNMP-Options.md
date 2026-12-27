@@ -1,35 +1,30 @@
 # Automation SNMP Options
 
-The **SNMP Options** page manages named credential sets for Cacti's built-in
-network discovery. It is not the SNMP configuration page for an individual
-device.
+Open **Console > Presets > SNMP** to define a named set of credentials
+for network discovery. To change how Cacti polls an existing device, edit
+[that device](Devices.md) separately.
 
-Create a named set and add entries for the SNMP credentials discovery should
-try. Entries can use SNMPv1, SNMPv2c or SNMPv3 and include the corresponding
-community or user/security settings, port, timeout and retries. Review their
-sequence in the set.
+![Named SNMP option sets](images/automation-snmp-options.png)
 
-Select the intended set in the **SNMP Options** field of the
-[discovery network](Automation-Networks.md). Creating a credential set alone
-does not assign it to every network or configure the target devices' agents.
+1. Create a set for devices that share a discovery policy. Give it a name
+   that identifies the site or group without revealing credentials.
+2. Add an entry for each permitted configuration. Review the order, port,
+   timeout and retry count.
 
-For a device already managed by Cacti, configure its polling credentials in
-[device settings](Devices.md). An automation credential-set change is not a
-bulk credential update for existing devices. Keep the device's SNMP settings
-consistent with its agent and the collector that polls it.
+![Entries in an SNMP option set](images/automation-snmp-options-edit1.png)
 
-![SNMP Options](images/automation-snmp-options.png)
+For SNMPv1 or v2c, choose the version and supply the matching community.
+For SNMPv3, match the user, security level and protocols to the agent.
 
-![SNMP Options Edit](images/automation-snmp-options-edit1.png)
+![Version and community fields](images/automation-snmp-options-edit2.png)
 
-![SNMP Options Item Edit SNMPv1/2](images/automation-snmp-options-edit2.png)
+![SNMPv3 user and security settings](images/automation-snmp-options-edit3.png)
 
-![SNMP Options Item Edit SNMPv3](images/automation-snmp-options-edit3.png)
-
-Before starting a scan, confirm that the selected set contains the intended
-credentials and that the collector can reach the target agents. A successful
-SNMP response establishes access to the permitted objects, not support for
-every query in a device template.
+3. Save the set and select it under **SNMP Options** on the
+   [discovery network](Automation-Networks.md).
+4. Review [discovery results](Discovered-Devices.md) for a known device.
+   If the agent responds but a graph is missing, check whether that user
+   can read the objects required by the [data query](Data-Queries.md).
 
 ---
 

@@ -1,24 +1,16 @@
 # Poller Settings
 
-The Poller sub-tab of the Cacti settings is where you go to control
-many aspects of **Data Collection** in Cacti.  You control various base
-collection frequencies, communication timeouts, and other settings that
-impact how Cacti's **Data Collection** works.
+Open **Console > Configuration > Settings > Poller** to set collection
+intervals and timeouts. Record the current settings and the schedule on
+each collector before making changes.
 
 ## General Settings
 
-The **General Settings** are a broad collection of settings into
-multiple categories.  The image below shows Cacti's **General Settings**
-sub-section.
+![Collection switch, poller type and intervals](images/settings-poller-general.png)
 
-![Settings Poller General](images/settings-poller-general.png)
-
-Those settings include:
-
-- **Data Collection Enabled** - This is a setting that essentially will
-  override and disable all Cacti **Data Collection** from all of Cacti's
-  **Data Collectors**.  It's really intended to allow you to put Cacti
-  in maintenance mode with a single click.
+- **Data Collection Enabled** controls whether a poller continues past its
+  collection check. Clearing it does not stop every writer or cancel work
+  already running. For a backup, [stop all writers](Upgrading-Cacti.md#stop-writers-before-backing-up).
 
 - **Poller Type** - This is where you define either Cacti's built-in poller
   `cmd.php`, or use the more robust poller `spine`.  You will not see the
@@ -34,17 +26,16 @@ Those settings include:
   otherwise impact the behavior of a **Remote Data Collector** when it
   was offline.
 
-- **Poller Interval** - This setting must align with the highest frequency
-  **Data Source Profile** polling interval.
+- **Poller Interval** must match the shortest interval among the data
+  source profiles in use. For example, choose one minute if some sources
+  need one-minute samples and others need five-minute samples.
+- **Cron/Daemon Interval** must match how often cron, Task Scheduler or
+  `cactid.php` launches the poller on each collector.
 
-> **NOTE**: This only applies to the **Data Source Profiles** that are in
-> use.  If you only plan on polling every minute and therefore only using
-> the `1 Minute` **Data Source Profile**, then your **Poller Interval**
-> should be `1 Minute` as well.
-
-- **Cron/Daemon Interval** - This is the frequency at which either the Cacti
-  daemon (cactid.php), or the system's crontab/task-manager should relaunch
-  every **Data Collector's** Poller process.
+After changing **Poller Interval**, [rebuild the poller cache](System-Utilities.md#rebuild-poller-cache)
+to avoid losing samples. Verify the next update on a data source for each
+active profile. A schedule change leaves the step of existing RRD files
+unchanged.
 
 - **Balance Process Load** - This setting will sort the devices such that
   each concurrent Cacti process is polling the same number of **Data Sources**.

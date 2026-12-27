@@ -2,60 +2,49 @@
 
 ## Background
 
-VDEFs in Cacti are a one to one analog to VDEFs in RRDtool.  Cacti
-simply provides an interface to create and manage them.  Once the
-VDEFs are created in Cacti they can be imported and exported globally.
+Use a VDEF to summarize one series over the graph's selected time range.
+For example, the maximum of 2, 4 and 6 is 6, and the average is 4. If you
+need to transform every point before computing a summary, use a
+[CDEF](CDEFs.md) for the transformation.
 
-VDEFs are mathematical formulas that instead of operating on just
-one Data Point in the RRDfile, operate on the entire Data Set in the time
-range selected.  So, VDEFs become an excellent tool to replace
-Nth Percentile and Bandwidth function in Cacti with the VDEF equivalents.
+Open **Console > Presets > VDEFs**. Choose a preset and check its source
+and function. Apply it to a graph item, then change the time range to
+check that the summary follows the displayed data. See the
+[worked examples](Visual-Presets.md).
 
-They are referenced in Cacti graphs as VNAMES.  However, as mentioned before
-Cacti automatically assigns VNAMES.  So, to perform complex operations,
-you will have to experiment to determine the VNAME of your VDEF as you
-build your **Graph Template**.  But in their simplest forms, they are
-quite easy to use.
-
-The format of the mathematical formulas is called Reverse Polish Notation (RPN).
-RPN was and is an early form of how Engineers entered equations into early
-HP and other Calculators to solve Engineering problems.  The reason we still
-use it today, is that it follows a simple Stack principle.  In other words,
-it's not broken.
+Cacti assigns variable names (VNAMEs) to graph items. Check these names
+in the graph definition when one formula refers to another. RRDtool uses
+reverse Polish notation, so the source comes before the function.
 
 ## VDEF Interface
 
-In the image below, you can see all the VDEFs that are included in Cacti by
-default.  They are included just to get you thinking about how you would use
-them.  You can see straight away the first and the last items are 95th
-Percentile and Bandwidth (or Total) VDEFs.  Other examples are pretty self
-explanatory.
+Use the built-in maximum, minimum, average, first, last, total and
+95th percentile presets as starting points. Duplicate a preset before
+experimenting. You cannot delete one while a graph uses it.
 
-You will also note that you can Delete or Duplicate the VDEFs, but as with
-CDEFs, you cannot Delete a VDEF that is being used in a **Graph**.
+![VDEF presets](images/vdefs.png)
 
-![VDEFS](images/vdefs.png)
-
-In the image below, you can also see that their interface very closely resembles
-the CDEF Interface.  Unlike the CDEFs, there is presently only one
-`Special Data Source` and that's the Current Data Source, which makes sense
-when you think about it.
+The VDEF edit page resembles the CDEF edit page. Unlike CDEFs, a VDEF has
+only one **Special Data Source**: **Current Graph Item Data Source**.
 
 ![VDEF Edit](images/vdefs-edit1.png)
 
-In the image below, you can see an example of a Single completed VDEF for 95th
-Percentile of the Current Data Source.  Pretty straightforward.
+The image below shows a completed VDEF for the 95th percentile of the
+current data source.
 
 ![VDEF Item Edit](images/vdefs-edit2.png)
 
-In the next two images, you can see the VDEF Item Types and the comprehensive
-list of VDEF functions.  Again, you can reference the
-[RRDtool Documentation](https://oss.oetiker.ch/rrdtool/doc/rrdgraph_rpn.en.html)
-for usage examples for more information.
+The next two images show the VDEF item types (**Function**, **Special Data
+Source**, and **Custom String**) and the list of VDEF functions: `MAXIMUM`,
+`MINIMUM`, `AVERAGE`, `STDEV`, `LAST`, `FIRST`, `TOTAL`, `PERCENT`,
+`PERCENTNAN`, `LSLSLOPE`, `LSLINT`, and `LSLCORREL`. See the
+[RRDtool documentation](https://oss.oetiker.ch/rrdtool/doc/rrdgraph_rpn.en.html)
+for examples.
 
 ![VDEF Item Edit](images/vdefs-edit3.png)
 
 ![VDEF Item Edit](images/vdefs-edit4.png)
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

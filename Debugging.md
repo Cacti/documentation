@@ -253,5 +253,8 @@ therefore recommended to provide `/full/path/to/external/command`
 User "criggie" reported an issue with running smartctl. It was complaining "you
 are not root," so a quick `chmod +s` on the script fixed that problem.
 
+For a single affected data source, [run the built-in checks](Data-Debug.md)
+and compare the results with a working source.
+
 ---
 Copyright (c) 2004-2026 The Cacti Group

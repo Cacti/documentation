@@ -1,25 +1,24 @@
-# Other Report Management Options
+# Add graphs or devices to a report
 
-Not only can you add and remove **Report Items** from the **Reports** interface,
-but you can also add **Graphs**, **Devices**, and **Trees** to a **Report** from
-the Cacti Console under **Graphs**, **Devices** and **Trees** pages.
+Use the management pages to add a selection to a [saved report](Reports-User.md)
+without searching for each item again.
 
-For each Management section, you will find a drop-down that looks similar to the
-Drop down below.  Note that from this interface, you will not be able to add any
-object type more than once.  If you need to add a **Device** more than once to
-more precisely choose filtering attributes, you will have to perform that from
-the Reports interface itself.
+1. In **Console > Management**, open **Devices** or **Graphs**.
+2. Select the rows to include. Choose **Place Device on Report** or
+   **Place Graphs on Report**, then select **Go**.
 
-We have future plans to add an icon to the right of the Graph on the Graph Tree and
-Preview pages.
+![Device action for adding a report item](images/reports-other-options-device-page.png)
 
-![Report Other Options Device Page](images/reports-other-options-device-page.png)
+3. Choose the destination report, graph timespan and alignment. Confirm
+   the selection.
 
-Regardless of the page type, when you select this option, upon clicking the *Go* button you will be presented with the following page.
+![Destination report, timespan and alignment](images/reports-other-options-device-add.png)
 
-![Report Other Options Add Menu](images/reports-other-options-device-add.png)
-
-From there, select your destination Report, Timespan, and Alignment.
+4. Open [Items](Reports-Items.md) to check the result. To show different
+   subsets of the same device, add device items in the report editor and
+   set a different title filter on each.
+5. [Preview the report](Reports-Preview.md) before the next scheduled send.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

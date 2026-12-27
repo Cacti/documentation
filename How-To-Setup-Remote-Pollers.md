@@ -1,183 +1,109 @@
 # Remote Poller Setup
 
-Remote Pollers add complexity to your Cacti setup while also massively extending
-the scalability of it.  Remote Pollers allow system admins to distribute
-the load of polling between different servers as well as provide another source
-of polling close to a device.
-
-For example, you may have a device in Toronto but if your pollers are in New York
-the network latency may cause issues with your metrics.  Having a remote poller
-in Toronto in this case will help with that issue.
+Put a collector near the devices it polls when latency or network boundaries
+make polling from the primary server unreliable. Start with one remote device.
+Verify that the primary receives its samples before moving other devices.
 
 ## Setup Instructions
 
-The process of remote poller installation is similar to Cacti installation.
-In the wizard, select **New Remote Poller**. Use the same version of Cacti
-as the primary installation.
+Install the same Cacti version on the primary and remote servers. Follow
+[Installing Cacti](General-Installing-Instructions.md) to prepare each host.
+Complete the database setup below before running the remote installer.
 
-With this setup the following layout is assumed
-
-- Main server IP is 192.168.1.5
-
-- Remote poller 1 server IP is 192.168.1.10
-
-- Remote poller 2 server's IP is 192.168.1.20
+This example uses a primary server at `192.168.1.5` and two remote collectors
+at `192.168.1.10` and `192.168.1.20`. Substitute your own addresses.
 
 ## Database Configuration
 
-Each server needs its own local Cacti database, initialized as described in
-[Installing Cacti](General-Installing-Instructions.md). The examples below
-assume that each database is named `cacti`. Remote pollers connect to the
-primary database, and
-the primary connects to each remote database for synchronization. These are
-two separate connection directions with separate credentials.
+Each server needs its own local database. Remote collectors also connect to
+the primary database, and the primary connects to each remote database for
+synchronization. Configure both directions and test them separately.
 
-Run the following SQL as a database administrator on the specified server.
-Replace every example password with a unique secret before running it. The
-host portion of each account must match the source address seen by that
-database server, which may differ from the addresses below when using NAT.
-Use separate `CREATE USER` and `GRANT` statements; do not rely on `GRANT` to
-create an account. If an account already exists, review its authentication
-and grants instead of recreating it.
+| Database server | Client address | Example account | Purpose |
+| --- | --- | --- | --- |
+| Primary | `192.168.1.10` | `cacti_remote1` | Collector 1 reports to the primary |
+| Primary | `192.168.1.20` | `cacti_remote2` | Collector 2 reports to the primary |
+| Collector 1 | `192.168.1.5` | `cacti_sync` | Primary synchronizes collector 1 |
+| Collector 2 | `192.168.1.5` | `cacti_sync` | Primary synchronizes collector 2 |
 
-On the primary database server (`192.168.1.5`), create accounts for connections
-from the two remote pollers:
+Create each account on the indicated database server. Restrict the account
+to the client address that server sees after any address translation. Use
+a separate secret for each account. Grant the required privileges on the
+local Cacti database only. For example, after creating the first account,
+run this statement on the primary if the database is named `cacti`.
 
 ```sql
-CREATE USER 'cacti_remote1'@'192.168.1.10' IDENTIFIED BY 'replace-with-remote1-secret';
 GRANT ALL PRIVILEGES ON cacti.* TO 'cacti_remote1'@'192.168.1.10';
-CREATE USER 'cacti_remote2'@'192.168.1.20' IDENTIFIED BY 'replace-with-remote2-secret';
-GRANT ALL PRIVILEGES ON cacti.* TO 'cacti_remote2'@'192.168.1.20';
 ```
 
-On remote poller 1's database server (`192.168.1.10`), create an account for
-connections from the primary:
-
-```sql
-CREATE USER 'cacti_sync'@'192.168.1.5' IDENTIFIED BY 'replace-with-sync1-secret';
-GRANT ALL PRIVILEGES ON cacti.* TO 'cacti_sync'@'192.168.1.5';
-```
-
-On remote poller 2's database server (`192.168.1.20`):
-
-```sql
-CREATE USER 'cacti_sync'@'192.168.1.5' IDENTIFIED BY 'replace-with-sync2-secret';
-GRANT ALL PRIVILEGES ON cacti.* TO 'cacti_sync'@'192.168.1.5';
-```
-
-These network accounts do not replace the local database account configured
-in each server's `$database_*` settings. Keep the local account's grants and
-credentials consistent with the local installation instructions.
-
-Database listeners and firewalls must permit these connections only between
-the required servers. Use database TLS or a protected network connection;
-do not expose the database port publicly. Configure matching TLS options in
-Cacti and Spine when using database TLS.
+Repeat for the remaining rows with the corresponding account and address.
+Keep the local database accounts in place. Restrict access to the database
+port to the required hosts. Configure matching TLS settings in Cacti and
+Spine if you use database TLS.
 
 ## Spine configuration
 
-If a remote poller uses Spine, configure its `spine.conf` with both database
-connections. `DB_*` points to that poller's local database and must match its
-`$database_*` settings. `RDB_*` points to the primary database and must match
-its `$rdatabase_*` settings. Use a Spine release compatible with Cacti 1.2.
-Protect this file because it contains database credentials.
+If the remote collector uses Spine, configure both connections in its
+`spine.conf`. Match `DB_*` to the local database and `RDB_*` to the primary.
+For collector 1, set `RDB_Host` to `192.168.1.5`, `RDB_Database` to `cacti`,
+`RDB_User` to `cacti_remote1` and `RDB_Port` to the primary's database port.
+Set `RDB_Pass` to that account's secret. Use collector 2's own account on
+the second host. Restrict access to both configuration files.
 
-For remote poller 1, uncomment and set the following primary-connection
-entries. Replace the password with the same secret used in its primary
-server account. Remote poller 2 uses `cacti_remote2` and its own secret.
-
-```console
-RDB_Host 192.168.1.5
-RDB_Database cacti
-RDB_User cacti_remote1
-RDB_Pass replace-with-remote1-secret
-RDB_Port 3306
-#RDB_UseSSL 0
-#RDB_SSL_Key
-#RDB_SSL_Cert
-#RDB_SSL_CA
-```
+For TLS, check `RDB_UseSSL`, `RDB_SSL_Key`, `RDB_SSL_Cert` and `RDB_SSL_CA`
+in the configuration example for your Spine release.
 
 ## Spine poller and max connections
 
-Since Spine is highly recommended in a multi-poller setup, you will need
-to use the following calculation:
+Estimate the connections needed by each Spine instance. Allow additional
+capacity for the web interface, synchronization and other database clients.
 
-```console
-connections = spine-processes x ( 1 + threads-per-process  + PHP servers )
+```text
+connections = processes × (1 + threads per process + PHP servers per process)
 ```
+
+Check peak usage during a full polling cycle before adjusting the database
+connection limit.
 
 ## Remote poller config.php setup
 
-On each remote poller, copy `include/config.php.dist` to `include/config.php`
-if the configuration file does not already exist. Do not overwrite an
-existing configuration. Keep `$database_*` pointing to that poller's local
-database with its local database credentials.
-
-Uncomment the `$rdatabase_*` settings and point them to the primary database.
-For remote poller 1, use the account created on the primary for
-`192.168.1.10`:
-
-```php
-$rdatabase_type = 'mysql';
-$rdatabase_default = 'cacti';
-$rdatabase_hostname = '192.168.1.5';
-$rdatabase_username = 'cacti_remote1';
-$rdatabase_password = 'replace-with-remote1-secret';
-$rdatabase_port = '3306';
-$rdatabase_retries = 5;
-$rdatabase_ssl = false;
-$rdatabase_ssl_key = '';
-$rdatabase_ssl_cert = '';
-$rdatabase_ssl_ca = '';
-```
-
-For remote poller 2, use `cacti_remote2` and its corresponding password. The
-TLS options shown are disabled; enable and configure them when using database
-TLS. Leave `$rdatabase_*` commented out on the primary server.
-
-Restrict access to the installer and use HTTPS or a protected local connection
-before entering credentials. Select **New Remote Poller** in the web installer
-and use **Test Connection** to check the primary database connection. Cacti
-1.2.31 requires `include/config.php` to be writable by the web server during
-remote installation so it can save the assigned `$poller_id`. Afterwards,
-remove web-server write access while retaining read access. Do not assign
-poller IDs from the example numbering above: the primary uses ID `1`, and the
-installer obtains the remote poller's ID from the primary database.
-
-After installation, edit each remote Data Collector on the primary server.
-Under **Remote Database Connection**, set its reachable database hostname,
-database name, port and synchronization credentials. For remote poller 1,
-use hostname `192.168.1.10`, database `cacti`, user `cacti_sync` and the
-`replace-with-sync1-secret` value you replaced earlier. For remote poller 2,
-use `192.168.1.20` and its own synchronization password. Do not use `localhost`
-here: the primary must connect to the remote database. Use **Test Connection**
-to verify this reverse connection as well.
+1. On each remote collector, copy `include/config.php.dist` to
+   `include/config.php` only if the file does not exist. Keep `$database_*`
+   pointed at its local database.
+2. Enable the `$rdatabase_*` settings for the primary connection. For the
+   first collector, set `$rdatabase_hostname` to `192.168.1.5`,
+   `$rdatabase_default` to `cacti` and `$rdatabase_username` to
+   `cacti_remote1`. Set the matching password, port and TLS options.
+   Leave the remote settings disabled on the primary.
+3. Give the web server write access to the remote configuration file during
+   installation. Open the installer over a protected connection, select
+   **New Remote Poller** and choose **Test Connection**. Resolve any error
+   before continuing. The installer writes the assigned `$poller_id`.
+   Restore read-only access for the web server after installation.
+4. On the primary, edit each remote data collector. Under **Remote Database
+   Connection**, enter the collector's reachable address, database name,
+   port and synchronization credentials. For collector 1, use
+   `192.168.1.10`, `cacti` and the `cacti_sync` account on that host.
+   Select **Test Connection** to check the reverse connection.
 
 ## Scheduled polling
 
-Complete installation and both connection checks before starting scheduled
-polling on a remote poller. Configure one scheduler per server, either cron
-or `cactid.service`, using that server's installation path and poller account.
-Do not run both. Match the **Cron/Daemon Interval** in Settings > Poller;
-this is separate from the data-source polling interval, which can be shorter.
-See the scheduler examples in the
-[Ubuntu/Debian guide](Installing-Under-Ubuntu-Debian.md#schedule-polling)
-or the relevant platform installation guide.
+Run one scheduler per collector. Match **Cron/Daemon Interval** under
+**Console > Configuration > Settings > Poller** to the scheduler. Check the
+[installation guide](General-Installing-Instructions.md) for the appropriate
+command and account.
+
+Assign one device to the remote collector. Check the poller log on that host
+and confirm that a graph on the primary shows new samples. If the collector
+can reach the device but the graph stays empty, repeat both database tests
+and check the collector ID before changing the graph template.
 
 ## References
 
-- [Cacti 1.2.31 configuration example][cacti-config]
-- [Cacti 1.2.31 remote installation checks][cacti-installer]
-- [Spine 1.2.31 database configuration example][spine-config]
-- [MySQL CREATE USER][mysql-create-user]
-- [MariaDB CREATE USER][mariadb-create-user]
-
-[cacti-config]:<https://github.com/Cacti/cacti/blob/release/1.2.31/include/config.php.dist>
-[cacti-installer]:<https://github.com/Cacti/cacti/blob/release/1.2.31/lib/installer.php#L2173-L2207>
-[spine-config]:<https://github.com/Cacti/spine/blob/release/1.2.31/spine.conf.dist>
-[mysql-create-user]:<https://dev.mysql.com/doc/refman/8.0/en/create-user.html>
-[mariadb-create-user]:<https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/create-user>
+- [Cacti configuration example](https://github.com/Cacti/cacti/blob/3233f58bdfe3b0f128c12e1cacb58c6bc0ca56f5/include/config.php.dist)
+- [Remote installation checks](https://github.com/Cacti/cacti/blob/3233f58bdfe3b0f128c12e1cacb58c6bc0ca56f5/lib/installer.php)
+- [MySQL CREATE USER](https://dev.mysql.com/doc/refman/8.0/en/create-user.html)
+- [MariaDB CREATE USER](https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/create-user)
 
 ---
 

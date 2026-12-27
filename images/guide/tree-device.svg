@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="180" viewBox="0 0 960 180" role="img" aria-labelledby="title desc">
+  <!-- Copyright (C) 2004-2026 The Cacti Group. GPL-2.0-or-later. -->
+  <title id="title">Check what readers see</title>
+  <desc id="desc">Missing graph? In Preview → Check tree placement, Absent there too → Check filters and access</desc>
+  <rect width="960" height="180" fill="#ffffff"/>
+  <g font-family="Arial, sans-serif" font-size="20" font-weight="600" text-anchor="middle">
+  <rect x="12" y="58" width="251" height="64" rx="9" fill="#fff4dc" stroke="#d5b378" stroke-width="2"/>
+  <text x="137" y="97" fill="#5b4016">Missing graph</text>
+  <path d="M263 90H294V48H315" fill="none" stroke="#43746a" stroke-width="3"/>
+  <path d="M326 48l-12 -7v14z" fill="#43746a"/>
+  <path d="M294 90V132H315" fill="none" stroke="#43746a" stroke-width="3"/>
+  <path d="M326 132l-12 -7v14z" fill="#43746a"/>
+  <rect x="327" y="16" width="228" height="64" rx="9" fill="#e9f4ef" stroke="#93beab" stroke-width="2"/>
+  <text x="441" y="55" fill="#143d34">In Preview</text>
+  <rect x="608" y="16" width="340" height="64" rx="9" fill="#e9f4ef" stroke="#93beab" stroke-width="2"/>
+  <text x="778" y="55" fill="#143d34">Check tree placement</text>
+  <path d="M555 48H595" fill="none" stroke="#43746a" stroke-width="3"/>
+  <path d="M607 48l-12 -7v14z" fill="#43746a"/>
+  <rect x="327" y="100" width="228" height="64" rx="9" fill="#f1f5fb" stroke="#abc2dc" stroke-width="2"/>
+  <text x="441" y="139" fill="#183e61">Absent there too</text>
+  <rect x="608" y="100" width="340" height="64" rx="9" fill="#f1f5fb" stroke="#abc2dc" stroke-width="2"/>
+  <text x="778" y="139" fill="#183e61">Check filters and access</text>
+  <path d="M555 132H595" fill="none" stroke="#43746a" stroke-width="3"/>
+  <path d="M607 132l-12 -7v14z" fill="#43746a"/>
+  </g>
+</svg>
