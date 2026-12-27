@@ -1,40 +1,27 @@
 # Data Queries
 
-This page explains what a data query is, how to add one to Cacti, and which
-settings the XML file of a data query accepts. It is for administrators who
-create or change data queries. You need a device that Cacti can reach, a
-Graph Template that uses a Data Template with the input method **Get SNMP
-Data (Indexed)**, **Get Script Data (Indexed)**, or **Get Script Server Data
-(Indexed)**, and permission to edit templates. The page describes Cacti 1.3.
-
 <a id="overview"></a>
 
 ## How a Data Query Works
 
-A data query lists the objects of one kind on a device, for example the
-network interfaces, disk partitions, or processors, so that you can choose
-which ones to graph. A data query does not create graphs. It returns a table
-of rows. Cacti stores that table for each device and uses it when you create
-graphs from the **New Graphs** page.
+Use a data query to list the interfaces, disks or other objects on a device.
+Each row needs a unique index. Cacti caches the rows for that device and
+displays them under **New Graphs**. Selecting a row tells Cacti which object
+to monitor. The associated graph template determines what to plot.
 
-Every row needs a unique value, the index, that Cacti can use like a primary
-key in SQL. Examples are `ifIndex` for SNMP network interfaces and the device
-name for disk partitions.
+For example, an interface query uses `ifIndex` to identify a port and
+`ifDescr` to label it. The traffic graph uses counters from the same row.
+Compare the index and description with a known port before adding graphs.
 
-Cacti knows three types of data query. They return the same kind of table
-and differ in how they collect it.
+Choose the indexed input method that matches the query XML.
 
-| Type | How it collects the table |
-| ---- | ------------------------- |
-| SNMP query | Cacti sends SNMP requests to the device. |
-| Script query | Cacti runs an external command for every request. |
-| Script server query | Cacti sends the request to a PHP script that stays loaded. See [PHP Script Server](PHP-Script-Server.md). |
+- **Get SNMP Data (Indexed)** reads an SNMP table.
+- **Get Script Data (Indexed)** calls an external script.
+- **Get Script Server Data (Indexed)** calls a PHP script server function.
 
-A data query has two parts:
-
-- An XML file that defines where each value is and how to get it.
-- A definition in Cacti that points to the XML file and connects the query to
-  one or more Graph Templates.
+Use the same method in the data template behind the graph. See
+[Choose an SNMP index](How-To-Data-Queries.md) and
+[Build a script query](How-To-Script-Data-Queries.md) for examples.
 
 <a id="user-interface"></a>
 

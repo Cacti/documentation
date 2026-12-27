@@ -1,39 +1,29 @@
 # Script Data Query Walkthrough
 
-This walkthrough shows how to write a **Script Query**: the script, the XML
-file, and all needed templates. Use a script query when your target has indexed
-readings that are **not** available through SNMP but through another method,
-for example HTTP, SSH, or NRPE. A script query works much like an SNMP data
-query. You need basic PHP skills and the knowledge of [Data
-Queries](Data-Queries.md).
+Use a script query when a device exposes a list of objects through a command
+or API. The example uses network interfaces so you can compare the results
+with a standard [SNMP query](How-To-Existing-SNMP-Data-Queries.md). For
+routine interface polling, use the bundled SNMP query.
 
-The example gathers interface traffic data. Interface traffic is available
-through SNMP and an SNMP query is faster, so use the example to learn the
-principles and not for production. The script is written in PHP because you
-can reuse Cacti functions and existing PHP scripts. The same principles apply
-to other languages.
+Test each operation from the collector before registering the XML file.
 
-This walkthrough does not cover a **Script Server Data Query**. See [PHP Script
-Server](PHP-Script-Server.md) for it and for the XML tags that it needs.
+| Operation | Expected output |
+| --- | --- |
+| `index` | One unique interface index per line |
+| `query` | An index and the requested field value for each interface |
+| `get` | One value for the chosen field and index |
 
-A script query has a drawback. Cacti starts a PHP instance each time it
-fetches a value from the target device, so it is slower than SNMP. Spine does
-not change that, because Spine also has to start PHP. The **Script Server Data
-Query** avoids this overhead.
-
-The inline code fragments on this page illustrate the query protocol and are
-not complete scripts. The downloadable script at the end of the page is the
-runnable example.
+A regular PHP script starts an interpreter for each invocation. See
+[PHP Script Server](PHP-Script-Server.md) for the alternative that reuses a
+running interpreter. The fragments below illustrate the protocol. See the
+download at the end of the page for the complete example.
 
 ## Basic Script
 
-The starting point will be some very basic PHP script. Put it into
-`<path_cacti>/scripts/query_interface_traffic.php`. It will show interface
-indices only for the given target host. The script takes two parameters as
-input, the **hostname** of the target and the string **index**. You have to
-implement the **index method**, as OO programmers would say. In this case,
-there's an “if” clause to process index requests. Output is a list of indices,
-each one on a separate line.
+Start with the `index` operation in
+`<path_cacti>/scripts/query_interface_traffic.php`. Pass the device address
+and the word `index` as arguments. Check that the returned indexes match
+the interfaces on the device.
 
 ```php
 <?php
@@ -53,8 +43,11 @@ $xml_delimiter  =  '!';
 $hostname        = $_SERVER['argv'][1];        # hostname/IP@
 $cmd             = $_SERVER['argv'][2];        # one of: index/query/get
 
-# put your own community string here
-$snmp_community  = 'public';            # community string
+# Read the test community from the collector's environment.
+$snmp_community  = getenv('SNMP_COMMUNITY');
+if ($snmp_community === false || $snmp_community === '') {
+    exit(1);
+}
 $snmp_version    = 1;                # snmp version
 $snmp_port       = 161;              # snmp port
 $snmp_timeout    = 500;              # snmp timeout
@@ -110,10 +103,11 @@ function reindex($arr) {
 }
 ```
 
-It will be called like this:
+For this first test, supply `SNMP_COMMUNITY` through your test environment.
+Run the query against your test device. Each line identifies one interface.
 
 ```shell
-php -q query_interface_traffic.php <your target host> index
+php -q query_interface_traffic.php router.example.org index
 1
 2
 3

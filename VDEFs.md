@@ -2,32 +2,27 @@
 
 ## Background
 
-VDEFs in Cacti are a one-to-one analog to VDEFs in RRDtool. Cacti provides
-an interface to create and manage them. You can import and export them with
-templates. Open them at **Console > Presets > VDEFs**.
+Use a VDEF to summarize one series over the graph's selected time range.
+For example, the maximum of 2, 4 and 6 is 6, and the average is 4. If you
+need to transform every point before computing a summary, use a
+[CDEF](CDEFs.md) for the transformation.
 
-A VDEF is a formula that works on the entire data set of the selected time
-range, not on a single data point of the RRD file. VDEFs can replace the
-Nth Percentile and Bandwidth functions in Cacti with their VDEF equivalents.
+Open **Console > Presets > VDEFs**. Choose a preset and check its source
+and function. Apply it to a graph item, then change the time range to
+check that the summary follows the displayed data. See the
+[worked examples](Visual-Presets.md).
 
-Graph items refer to a VDEF through a VNAME. Cacti assigns VNAMES
-automatically. To build a complex formula, create the formula in your
-**Graph Template** and check the VNAME that Cacti assigns. A simple VDEF is
-easy to use.
-
-The formulas use Reverse Polish Notation (RPN), which RRDtool also uses. RPN
-puts the operands before the operator and evaluates them with a stack.
+Cacti assigns variable names (VNAMEs) to graph items. Check these names
+in the graph definition when one formula refers to another. RRDtool uses
+reverse Polish notation, so the source comes before the function.
 
 ## VDEF Interface
 
-The image below shows the VDEFs that Cacti includes by default: Maximum,
-Minimum, Average, Last (Current), First, Total: Current Data Source, and
-95th Percentage: Current Data Source. Use them as examples for your own VDEFs.
+Use the built-in maximum, minimum, average, first, last, total and
+95th percentile presets as starting points. Duplicate a preset before
+experimenting. You cannot delete one while a graph uses it.
 
-You can Delete or Duplicate a VDEF. As with CDEFs, you cannot delete a VDEF
-that a **Graph** uses.
-
-![VDEFS](images/vdefs.png)
+![VDEF presets](images/vdefs.png)
 
 The VDEF edit page resembles the CDEF edit page. Unlike CDEFs, a VDEF has
 only one **Special Data Source**: **Current Graph Item Data Source**.

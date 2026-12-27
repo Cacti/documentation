@@ -18,8 +18,8 @@ retention before assigning it to new templates or data sources.
 Archive settings are read-only when existing local sources use that profile.
 Duplicate the profile and edit the copy for new sources instead of deleting all
 graphs to unlock the editor. More rows, series, archives and consolidation
-functions require more disk space; the profile's displayed estimate is more
-useful than a fixed size table copied from a different configuration.
+functions require more disk space. Use the profile's estimate to compare
+configurations before you create the files.
 
 ![Data Source Profiles RRA Edit](images/data-source-profiles-edit2.png)
 
@@ -36,9 +36,8 @@ rows = desired_retention_seconds / row_seconds
 
 For three days (259,200 seconds) of one-minute rows, use 4,320 rows. For the
 same retention at five-minute aggregation, use 864 rows. Round up when the
-division is not exact. The GUI presents aggregation durations; the stored
-`steps` value is their multiplier of the base step, not a count of rows per
-hour.
+division is not exact. The editor displays the duration of each row. The stored
+`steps` value gives the number of base sampling intervals in that row.
 
 Each archive maintains its own data and retention. Older data does not move
 from one archive into another when the graph timespan changes. Inspect the
@@ -75,7 +74,8 @@ performs removal, and eligible data sources are removed by default unless
 shortcut.
 
 For RRDtool operations, see [tune][tune], [resize][resize], and [info][info].
-Changing the collector's cron interval is separate from converting its data.
+See [Change the poller interval](How-To-Poller-5-to-1-min.md) for a worked
+example and checks to perform before resuming collection.
 
 [tune]: https://oss.oetiker.ch/rrdtool/doc/rrdtune.en.html
 [resize]: https://oss.oetiker.ch/rrdtool/doc/rrdresize.en.html

@@ -2,67 +2,48 @@
 
 ## Background
 
-CDEFs in Cacti are a one to one analog to CDEFs in RRDtool.  Cacti
-simply provides an interface to create and manage them.  Once the
-CDEFs are created in Cacti they can be imported and exported globally.
-
-CDEFs are mathematical formulas that either modify the numeric data from
-one to many data sources or VNAMES that you have in your **Graph Template**.
-
-The format of the mathematical formulas is called Reverse Polish Notation (RPN).
-RPN was and is an early form of how Engineers entered equations into early
-HP and other Calculators to solve Engineering problems.  The reason we still
-use it today is that it follows a simple Stack principle.  In other words,
-it's not broken.
-
-CDEFs can get very complex as there are several mathematical functions
-available in the RRDtool command set.
+Use a CDEF to calculate a new series from the values in a graph. For
+example, convert bytes per second to bits per second by multiplying every
+sample by eight. The RRD file retains the original units. Use a
+[VDEF](VDEFs.md) for a single result over the graph's time range.
 
 ## CDEF Interface
 
-In the image below, you can see all the CDEFs that are included in Cacti by
-default.  There are quite a few of them.  Many of the formulas in use are quite
-simple.  If you want to view Tutorials on how to work with CDEFs you should
-go to the [RRDtool Tutorial](https://oss.oetiker.ch/rrdtool/tut/cdeftutorial.en.html).
-There is also documentation at the [RRDtool Website](https://oss.oetiker.ch/rrdtool/doc/rrdgraph_data.en.html#CDEF).
+Open **Console > Presets > CDEFs**. Inspect **Turn Bytes into Bits** or
+duplicate an existing formula to experiment. You cannot delete a CDEF
+while a graph or template uses it.
 
-In this image you can see that you have the ability to Delete or Duplicate a CDEF,
-but note you will not be able to Delete any CDEF that is associated with a Cacti
-**Graph** or **Graph Template**.
+![CDEF list and actions](images/cdefs.png)
 
-![CDEFs](images/cdefs.png)
+Cacti evaluates items in order using RRDtool's reverse Polish notation
+(RPN). Put the operands before the operator. For the byte conversion, use
+the following three items in order.
 
-When you click on the CDEF's name, you will enter into an Edit screen.  From there
-you will see an ordered list of your Stack.  It normally will begin with something
-like the CURRENT_DATA_SOURCE which means that when you Add a **Graph Item** to
-either a **Graph Template** or **Graph**, you can select a CDEF.  The
-**Data Source** associated with that **Graph Item** is the CURRENT_DATA_SOURCE.
+1. Choose **Special Data Source** and **Current Graph Item Data Source**.
+2. Add **Custom String** with the value `8`.
+3. Add **Operator** and choose multiplication (`*`).
 
-After that, you may see a number, followed by a math operator.  That is the
-simplest form of a CDEF.  If you have drag & drop enabled, you can re-order the
-CDEF items using drag & drop.  Otherwise you will see arrows that allow you
-to move the CDEF Items up and down.
+![Ordered items in a CDEF](images/cdefs-edit1.png)
 
-![CDEFs Edit](images/cdefs-edit1.png)
+Assign the CDEF to the graph item and to the legend items that should use
+the same units. Update the axis label. A source reading of 125 bytes per
+second should appear as 1,000 bits per second. If the legend still shows
+125, inspect its CDEF selection.
 
-When editing a CDEF, the first decision is what Type of Data you want to put on
-the Stack.  Your options are shown in the image below.  They include:
+| Item type | Use |
+| --- | --- |
+| Function | Apply an RRDtool function to values on the stack. |
+| Operator | Perform arithmetic such as addition or multiplication. |
+| Another CDEF | Reuse a calculation. |
+| Special Data Source | Insert a value from the graph, source or poller. |
+| Custom String | Enter a constant or expression fragment. |
 
-Name | Description
---- | ---
-Function | A mathematical function that we will describe below
-Operator | Common mathematical operators including (+, -, *, /, and %)
-Another CDEF | Another Cacti CDEF.  That could be confusing
-Special Data Source | A value drawn from the Graph, the Data Source, or the poller, described below
-Custom String | Something like a number, a 'U' or 'Nan' for example
-
-![CDEFs Item Type Edit](images/cdefs-edit3.png)
+![Choose a CDEF item type](images/cdefs-edit3.png)
 
 ## Special Data Sources
 
-In this next image, you will find a CDEF Item in the process of being added.  Note
-that when you pick `Special Data Source` you have a drop-down that appears with
-the flavor of `Special Data Source`.  There are many.  They include:
+Select **Special Data Source** to use the current graph item's value,
+combine several series or inspect the graph limits.
 
 Name | Description
 --- | ---
@@ -70,7 +51,7 @@ Current Graph Item Data Source | The value of the Data Source associated with th
 Current Graph Item Polling Interval | This value is otherwise known as the Step in RRDtool terminology
 All Data Sources (Do not Include Duplicates) | The total of all Data Sources removing any duplicate DEF's
 All Data Sources (Include Duplicates) | Add the values from all the Data Sources whether or not they are duplicated
-All Similar Data Sources (Do not Include Duplicates) | Means all Data Sources with the same RRDtool Data Source name like traffic_in, and traffic_out
+All Similar Data Sources (Do not Include Duplicates) | Adds distinct series with the same internal name, such as `traffic_in`
 All Similar Data Sources (Do not Include Duplicates) Polling Interval | The max of the poller intervals returned from all similar Data Sources
 All Similar Data Sources (Include Duplicates) | Add the values from all similar Data Sources whether or not they are duplicated
 Current Data Source Item: Minimum Value | The RRDtool minimum value of the Current Data Source
@@ -86,17 +67,15 @@ Count of All Data Sources (Include Duplicates) | The total count of all Data Sou
 Count of All Similar Data Sources (Do not Include Duplicates) | The total count of Data Sources with the same RRDtool Data Source Name, counted once each
 Count of All Similar Data Sources (Include Duplicates) | The total count of Data Sources with the same RRDtool Data Source Name, including Duplicates
 
-As you can see there is quite a bit of information that can be pulled from
-RRDtool for performing Graphical manipulation of Data.
-
-![CDEFs Item Edit](images/cdefs-edit2.png)
+![Choose a special data source](images/cdefs-edit2.png)
 
 ## CDEF Functions
 
-This list of CDEF functions is long and it's best to refer directly to the
-[RRDtool Manual](https://oss.oetiker.ch/rrdtool/doc/rrdgraph_rpn.en.html) for meanings
-and examples of their use.  Cacti supports most of them.  If you find one that
-is not supported, open an [Issue on GitHub](https://github.com/Cacti/cacti/issues).
+Compare the [worked examples](Visual-Presets.md) with the
+[RRDtool CDEF tutorial](https://oss.oetiker.ch/rrdtool/tut/cdeftutorial.en.html).
+The [RPN reference](https://oss.oetiker.ch/rrdtool/doc/rrdgraph_rpn.en.html)
+lists the operands and order required by each function.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

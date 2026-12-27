@@ -1,19 +1,17 @@
 # Report Events
 
-The report editor has **Details**, **Items** and **View Reports** sub-tabs.
-It has no **Events** sub-tab, so no page lists the dates and times of future
-sends.  The **Next Start** column on the **Reports** list shows when a report
-is next due to start.
+The development report editor has **Details**, **Items** and **View Reports**.
+For a report's next scheduled run, use **Next Start** on the Reports list.
+There is no separate **Events** tab in this version.
 
-The image below shows an **Events** page that the develop source does not
-contain.
+To inspect an earlier run, open [View Reports](Reports-Preview.md), choose
+an available **Report Date** and apply the filter. Cacti reads the saved
+output from `reports_log`. An archived copy shows what Cacti produced.
+Check the mail system separately to confirm delivery.
 
-![Report Events](images/reports-events.png)
-
-Cacti records each report it sends in the `reports_log` table, including the
-report output as sent.  To view an earlier send, select it in the **Report
-Date** drop-down on the **View Reports** sub-tab.  See
-[Report Preview](Reports-Preview.md).
+If the schedule is overdue, compare **Last Started** and **Last Runtime**
+with **Run Limit** and check the [scheduler](Settings-Scheduler.md).
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

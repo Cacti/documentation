@@ -1,19 +1,16 @@
 # Graph Templates
 
-**Graph Templates** are Cacti objects that allow you to define how RRDtool is
-to render a Cacti **Graph**.  Most RRDtool options are supported including
-CDEFs and VDEFs, Left and Right Axis, Ticks and Dashes, multiple Auto Scaling,
-Grid, and Legend Options.
+Open **Console > Templates > Graph** to define how Cacti draws a measurement.
+Choose the series to plot, then set the scale, axes, grid and legend. A
+[CDEF](CDEFs.md) can convert each value to another unit. A [VDEF](VDEFs.md)
+can summarize the selected time range.
 
-The purpose of **Graph Templates** is to simplify the **Automation** process by
-pre-defining the layout of **Graphs** for various metrics that are to be
-monitored in Cacti.  When used in conjunction with Cacti's **Graph Rules**, you
-can automatically create just about any **Data Query** based **Graph** during
-Cacti's **Network Discovery** process.
+Check how many graphs use a template before editing it. Test a copy with
+one device and compare its values and units with the source data. For
+automatic creation from indexed data, associate the template with a
+[data query](Data-Queries.md) and configure a [graph rule](Graph-Rules.md).
 
-The **Graph Templates** main screen looks like the image below:
-
-![Device Templates Page](images/graph-templates1.png)
+![Graph templates and usage counts](images/graph-templates1.png)
 
 The list shows template IDs, the number of attached graphs, default size, image
 format and vertical label. IDs are useful for CLI operations. Deletability is

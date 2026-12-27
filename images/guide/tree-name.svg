@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="120" viewBox="0 0 960 120" role="img" aria-labelledby="title desc">
+  <!-- Copyright (C) 2004-2026 The Cacti Group. GPL-2.0-or-later. -->
+  <title id="title">Prepare the tree</title>
+  <desc id="desc">Name the tree → Choose ordering → Save settings</desc>
+  <rect width="960" height="120" fill="#ffffff"/>
+  <g font-family="Arial, sans-serif" font-size="20" font-weight="600" text-anchor="middle">
+  <rect x="15" y="28" width="260" height="64" rx="9" fill="#e9f4ef" stroke="#93beab" stroke-width="2"/>
+  <text x="145" y="67" fill="#143d34">Name the tree</text>
+  <rect x="350" y="28" width="260" height="64" rx="9" fill="#f1f5fb" stroke="#abc2dc" stroke-width="2"/>
+  <text x="480" y="67" fill="#183e61">Choose ordering</text>
+  <rect x="685" y="28" width="260" height="64" rx="9" fill="#155545" stroke="#155545" stroke-width="2"/>
+  <text x="815" y="67" fill="#ffffff">Save settings</text>
+  <path d="M275 60H338" fill="none" stroke="#43746a" stroke-width="3"/>
+  <path d="M349 60l-12 -7v14z" fill="#43746a"/>
+  <path d="M610 60H673" fill="none" stroke="#43746a" stroke-width="3"/>
+  <path d="M684 60l-12 -7v14z" fill="#43746a"/>
+  </g>
+</svg>

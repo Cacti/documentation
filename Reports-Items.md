@@ -1,102 +1,55 @@
 # Report Items
 
-This section will describe the **Report Edit Items** Sub-Tab.
+Open a saved [report](Reports-User.md) and choose **Items**. Decide whether
+the report should always show the same graph or follow a changing set of
+graphs.
 
-From this Sub-Tab, you can add, remove, and if **Drag and Drop** is enabled, easily
-reorder any **Report Item**.  **Report Items** include:
+| Item type | Use it for |
+| --- | --- |
+| Graph | One specific graph, such as traffic on a WAN interface. |
+| Device | Graphs on a device that match a template or title pattern. |
+| Tree | Graphs under a selected tree or branch. |
+| Text | A section heading or a note about the measurements. |
+| Horizontal Rule | A visual break between sections. |
 
-- **Trees** - Including one or more Branches, which include Devices as a Branch Type.
+![Report items in display order](images/reports-items.png)
 
-- **Graphs** - One or more Graphs from a Device.
-
-- **Devices** - One or more Cacti Devices with Graphs whose titles
-  may include a Regular Expression.
-
-- **Text** - For example to sub-section a Report and add a Title
-
-- **Horizontal Rule** - For separating sections of a **Report**.
-
-An example **Report Items** interface can be seen below.
-
-![Report Item](images/reports-items.png)
-
-From this image, you can see a combination of **Graphs**, **Devices**, and a **Device**
-showing only **Graphs** that include *eth0* and *SCSI* in their titles indicating
-something about Interface Graphs and Disk Utilization Graphs.
+Choose **Add** or select an existing item number. The **Item Type**
+determines which fields appear. Save each item and check its position in
+the list. Use drag and drop when available to change the order.
 
 ## Item Edit Page
 
-When you either add a new Item by pressing the Add button on the right, or
-clicking on the Item # on the left, you will be presented a page
-that is personalized depending on the *Item Type*.
-When you add an item for the first time, you will see the image below.
+### Include a single graph
 
-![Report Item New Item](images/reports-item-new.png)
+Use **Site**, **Device Template**, **Device** and **Graph Template** to
+narrow the choices. These filters help find the graph. Select the actual
+**Graph Name**, then set **Graph Timespan** and **Alignment**. **Sequence**
+shows the item's position.
 
-Again, the user interface will change layout depending on the *Item Type*
-that you select which happens to be the first drop-down on that page.
+![Filters and graph selection for a new item](images/reports-item-new.png)
 
-The columns for a **Graph** Type **Report Item** include:
+### Include matching graphs on a device
 
-- **Site** - A filter that will show only Devices and Graphs from a specific site.
-- **Device Template** - A filter that will only show Devices and Graphs from a
-  specific Device Template
-- **Device** - A filter that will show only Graphs from a specific Device.
-- **Graph Template** - A filter that will show only Graphs
-   from a specific Graph Template.
+Select **Device**, then choose the device to include. Limit the results
+with **Graph Template** or **Graph Name Regular Expression**. For example,
+`eth0` matches titles containing that text. Check the preview for unintended
+matches such as `eth0.10`.
 
-The options above are only Filters to reduce the Graph list when you
-actually select the **Graph Name**; it will apply those filters
-to narrow in on the Graphs to display in the drop-down.
-All of the filters above are *optional*.
+![Device, graph template and title filter](images/reports-item-device.png)
 
-The last sections are for the specific Graph in question including:
+### Include a tree branch
 
-- **Graph Name** - The name of the Graph to include.
-- **Graph Timespan** - The time range to show for the Graph.
-- **Alignment** - Should the Graph be Center, Left or Right Aligned on the page.
-- **Sequence**  - The Graph Item's Sequence number.  This is a Read Only variable.
+Choose **Graph Tree** and **Graph Tree Branch**. Enable **Cascade to Branches**
+only when descendant branches belong in the report. Narrow the selection
+with a graph name expression if needed. Set the timespan and alignment.
 
-When you change the **Report Item** to **Device**, the layout of the page will
-change and you will see the form shown below.
+![Tree branch selection and cascade option](images/reports-item-tree.png)
 
-![Report Item Device Item](images/reports-item-device.png)
-
-In this case, the **Site** and **Device Template** both remain Filters; the **Device**
-represents the **Device** to include on the **Report**.
-After that, the options below define what Graphs from the Device are to be included.
-
-- **Graph Template** - Either Any Graph Template, or a Specific Graph Template.
-- **Graph Name Regular Expression** - A regular expression that limits the **Graphs**
-  to only those matching the Regular Expression.
-- **Graph Timespan** - The time range to show for the Graph.
-- **Alignment** - Should the Graph be Center, Left or Right Aligned on the page.
-- **Sequence**  - The Graph Item's Sequence number.  This is a Read Only variable.
-
-The last **Report Item** that we will document here is the **Tree** type.
-The Text and Horizontal Rule types are pretty much self-explanatory.
-The image below is the layout that will be shown
-when you change the **Report Item** to **Tree**.
-
-![Report Item Tree Item](images/reports-item-tree.png)
-
-In this case, there are no filters, just selections.  They include:
-
-- **Graph Tree** - The name of the Cacti Tree to include in the report.
-
-- **Graph Tree Branch** - The specific Branch to include
-  if you are only wanting to include a portion of the **Tree**
-
-- **Cascade to Branches** - Walk all the **Graph Trees'** branches
-
-- **Graph Name Regular Expression** - A MySQL/MariaDB compatible Regular
-  Expression of Graph Names to include in the Report.
-
-- **Graph Timespan** - The time range to show for the Graph.
-
-- **Alignment** - Should the Graph be Center, Left or Right Aligned on the page.
-
-- **Sequence**  - The Graph Item's Sequence number.  This is a Read Only variable.
+[Preview the result](Reports-Preview.md) after editing. Check both a graph
+you expect to see and one outside the intended scope. If graphs repeat,
+look for overlapping device, tree and individual graph items.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

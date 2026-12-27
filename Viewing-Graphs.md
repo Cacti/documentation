@@ -2,99 +2,43 @@
 
 ## Background
 
-When Cacti was first invented in 2001 by Ian Berry, his vision was to make it
-the fastest and easiest way to view and render Network Monitoring **Graphs** for
-people in the Network, Site, and Data Center Operations Space.  As such, its
-focus from the very beginning was on rendering just one thing, **Graphs**.  So,
-as such, the second **Top Tab** on a Cacti system is the **Graphs** tab.
+Open **Graphs** to see the measurements available to your account. These
+examples use the Emerald theme and synthetic measurements from Core Linux.
 
 ## The Graphs Top Tab
 
-The **Graphs** **Top Tab** has a few personalities.  They include:
+- **Tree View** groups graphs by published [tree](Trees.md). Expand a
+  branch and select a device.
+- **Preview View** displays the graphs that match your filters.
+- **List View** lets you choose which graphs to compare. Check **Load Average**
+  and **Processes**, then select **View**.
 
-- **Tree View**
+![Graph names and selection boxes](images/guide/list.png)
 
-  Allows Cacti Users to view **Graphs** in the form of hierarchical **Trees**.
-  These **Trees** are generally constructed by the Cacti Administrator and are
-  controlled either at the **User** or **User Group** level.
+The selected graphs now share a time range. Compare the timestamps of the
+peaks. Each graph has its own vertical scale.
 
-- **Preview View**
-
-  The **Preview View** provides a view of all **Graphs** that a Cacti User has
-  access to.  **Table Filters** are provided to constrain the list of **Graphs**
-  returned to the page.
-
-- **List View**
-
-  The **List View** allows the Cacti user to Create their own **Preview Page**
-  by allowing them to select graphs from various pages, and then finally view
-  those pages from the **Preview View**.
-
-The way these various personalities appear in Cacti is somewhat different
-depending on your Theme.  Review the two images below, for how you navigate to
-the various **Graph View** modes.
-
-In this first image, we see the way the **Graph View** options are displayed to
-the end user.  This is the layout of the Classic, Modern and Dark themes.
-
-![Graph View Classic](images/graph-view-classic-mode.png)
-
-In this second image, you can see the way the **Graph View** page will appear for
-users of the Paw, Paper-Plane, and Sunrise themes.
-
-![Graph View Alternate](images/graph-view-alternate-mode.png)
+![Load and process count in one preview](images/guide/comparison.png)
 
 ## Graph Manipulation and Options
 
-Once you can view the **Graphs**, there will be a Filter Panel that will provide
-you multiple options to limit your view of them.  Below, you can see an image of
-that Filter Panel.
+Choose a preset or enter a start and end time. Shift the window to compare
+an earlier period. If you cannot find a graph, clear the search and check
+the device and template filters.
 
-![Graph View Filter Sub-Panel](images/graph-view-filter-sub-panel.png)
+![Preview filters and sample measurements](images/graph-view-filter-sub-panel.png)
 
-From this sub-panel, you can do the following:
-
-- Search by regular expression
-- Select one to many, or all **Graph Templates** to view
-- Specify the number of Graphs per Page
-- Specify the number of columns to Display
-- View either Legendless Thumbnails or full Graphs with their legends
-- Set various Preset Time-spans, or select a Time Range
-- Shift the Time either forward or backward by the Shift Time-span
-
-Once you have the Filter where you like it from a Columns, Thumbnails, and Graphs
-per Page setting, you can press the `Save` button, if you have the correct
-permissions and save those defaults for your next login.
-
-Depending again on permissions, to the right of the **Graphs**, you will find a
-number of action icons that allow you to operate on the **Graphs**.
-
-The image below shows what that might look like if you have the **Thold** and
-**QuickTree** **Plugins** installed.
-
-![Graph View Action Icons](images/graph-view-action-icons.png)
-
-From top to bottom, the Graph Action Icons do the following.
-
-Name | Description
---- | ---
-Graph Details | Allows you to perform precision zooming, view RRDtool debug information and perform CSV exports of your Graph Data.
-CSV Export | Allows you to directly CSV Export your Graph Data
-Realtime View | Allows you to view your Graphs at down to a 1 second granularity either in place, or in a pop-up Window
-Spike Kill | Allows you to clear up Spikes and Gaps in your Graph
-Create Threshold | Create a Threshold for the Graph
-Add to QuickTree | Allows you to select Graphs to add to Trees by simply tooling around the Graphs page.
+Open a graph to compare time ranges. Graph actions depend on permissions
+and installed plugins. Use the details view to inspect the data table or
+download values. See [the illustrated examples](Visual-Viewing.md).
 
 ## Graph Zooming
 
-Cacti also has a powerful Graph Zoom interface built in.  You can discover
-what it allows you to do by simply right clicking in the Graph area.  When
-zooming, you will zoom all the **Graphs** on a page.  It's quite powerful.
+Right-click inside the plot to open the zoom menu. Choose **Zoom In** to
+inspect a shorter interval and **Zoom Out** to restore context. Check
+the displayed start and end times before exporting.
 
-![Graph Zoom Context Menu](images/graph-view-zoom-context-menu.png)
-
-There are many options for the Zoom menu.  Instead of explaining them here,
-try them out for yourself.
+![Zoom menu on the disk space graph](images/graph-view-zoom-context-menu.png)
 
 ## Realtime Graphs
 
@@ -178,4 +122,5 @@ If RRDtool returns no data, no file is produced.  The page reports that the
 export returned no data, and the reason is written to the Cacti log.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

@@ -1,53 +1,41 @@
 # Automation Graph Rules
 
-This section will describe **Graph Rules** in Cacti.
+A graph rule selects devices and then selects rows from a data query.
+For example, a rule can create traffic graphs only for active interfaces
+on routers at a particular site.
 
-Graph rules are used by the Cacti automation process after a device has been
-identified and a template has been applied, the next step is graph creation.
-Graph rules are processed from top to bottom.
+![Graph rules in processing order](images/automation-graph-rules.png)
 
-The graph rule matches the graph template by looking at the data fields
-chosen that are available in the data query. For example, below we are creating
-graphs for interface traffic. The data query has several fields available to
-match on.
+## Select devices and rows
 
-You can see how these rules would take place by clicking the show matching
-objects link.
+1. Open **Console > Automation > Graph Rules**. Add a rule for the
+   interface query and choose the graph type. Check that a representative
+   device returns rows for this [data query](Data-Queries.md).
 
-![Automation Graph Rules](images/automation-graph-rules.png)
+![Rule name, query and graph type](images/automation-graph-rules-edit1.png)
 
-For example, filter interface query rows using `ifOperStatus` to select
-operationally up interfaces. Check the actual cached value and use **Show
-Matching Objects** to verify the rule. If both administrative and operational
-state must be up, also filter `ifAdminStatus`; `ifOperStatus` alone does not
-test both states.
+2. Limit the device selection to the intended group. Verify the scope
+   with **Matching Devices**.
 
-A device selection Criteria is also important. Cacti needs a way to find which
-device it needs to match.  In the below example we are matching any device
-that has an interface that is up and is not a Windows server.
+![Criteria that select devices](images/automation-graph-rules-edit2.png)
 
-You can preview which devices this will apply to by clicking the Show matching
-devices link.
+![Devices that meet the rule criteria](images/automation-graph-rules-edit4.png)
 
-![Automation Graph Rules Edit](images/automation-graph-rules-edit1.png)
+3. Match the cached value of `ifOperStatus` for interfaces that are up.
+   If both operational and administrative state must be up, also test
+   `ifAdminStatus`. Inspect the actual query output before entering a value.
 
-![Automation Graph Rules Device
-Criteria](images/automation-graph-rules-edit2.png)
+![Criteria for interface rows](images/automation-graph-rules-edit3.png)
 
-![Automation Graph Rules Graph
-Criteria](images/automation-graph-rules-edit3.png)
+4. Check **Matching Indexes** for a known active interface and
+   an interface that should be excluded.
 
-This output shows us which devices match our device rules. This can help with
-tweaking rules as needed.
+![Query rows selected by the graph rule](images/automation-graph-rules-edit5.png)
 
-![Automation Graph Rules Matching
-Devices](images/automation-graph-rules-edit4.png)
-
-This output shows which interfaces, drives, sensors, etc. will be graphed based
-on the graph rules.
-
-![Automation Graph Rules Matching
-Objects](images/automation-graph-rules-edit5.png)
+After the rule runs, check [Graphs](Graphs.md) for the device and verify
+that new samples appear. If there are no matches, inspect the device
+selection first, then check the cached query fields and index.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

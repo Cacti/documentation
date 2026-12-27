@@ -1,21 +1,31 @@
 # Automation SNMP Options
 
-This section will describe **SNMP Options** in Cacti.
+Open **Console > Presets > SNMP** to define a named set of credentials
+for network discovery. To change how Cacti polls an existing device, edit
+[that device](Devices.md) separately.
 
-The SNMP Options page holds the SNMP strings and credentials that automation
-uses when it scans a network. Cacti supports SNMP v1, v2c and v3, so enter the
-details that match the devices you intend to poll.
+![Named SNMP option sets](images/automation-snmp-options.png)
 
-![SNMP Options](images/automation-snmp-options.png)
+1. Create a set for devices that share a discovery policy. Give it a name
+   that identifies the site or group without revealing credentials.
+2. Add an entry for each permitted configuration. Review the order, port,
+   timeout and retry count.
 
-![SNMP Options Edit](images/automation-snmp-options-edit1.png)
+![Entries in an SNMP option set](images/automation-snmp-options-edit1.png)
 
-![SNMP Options Item Edit SNMPv1/2](images/automation-snmp-options-edit2.png)
+For SNMPv1 or v2c, choose the version and supply the matching community.
+For SNMPv3, match the user, security level and protocols to the agent.
 
-![SNMP Options Item Edit SNMPv3](images/automation-snmp-options-edit3.png)
+![Version and community fields](images/automation-snmp-options-edit2.png)
 
-Important: When performing a network scan, ensure that you select the SNMP
-options that contain the SNMP strings you want to use.
+![SNMPv3 user and security settings](images/automation-snmp-options-edit3.png)
+
+3. Save the set and select it under **SNMP Options** on the
+   [discovery network](Automation-Networks.md).
+4. Review [discovery results](Discovered-Devices.md) for a known device.
+   If the agent responds but a graph is missing, check whether that user
+   can read the objects required by the [data query](Data-Queries.md).
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group
