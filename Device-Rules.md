@@ -1,47 +1,32 @@
 # Automation Device Rules
 
-This section will describe **Device Rules** in Cacti.
+A device rule selects a [device template](Device-Templates.md) from the
+identity an SNMP agent returns. Open **Console > Automation > Device Rules**
+to compare existing rules before adding one.
 
-Cacti Automation relies on device Rules. These rules help the automation
-process figure out what type of device is being scanned.  Based on the device
-rule REGEX the automation engine can apply the appropriate template to the
-device i.e., if there is a REGEX for IOS, the automation engine may pick the
-Cisco router template for the device.
+![Device rules and assigned templates](images/automation-device-templates.png)
 
-![Automation Device Rules](images/automation-device-templates.png)
+## Match a device family
 
-The matching fields are evaluated through the database's `REGEXP` and
-substring matching in Cacti 1.2.31, not a Perl regular-expression engine.
-You can match the system description (`sysDescr`), which commonly describes the
-platform and software, or the system name (`sysName`), which is the agent's
-configured name.
+1. Inspect the identification fields of a representative device. Use
+   `sysDescr` for platform or software text, `sysName` for the configured
+   name and the system object ID for a product identifier.
+2. Choose the template and enter a distinctive value. For example, use
+   `Cisco IOS` in the description field only if the agent returns that text.
+3. Compare the rule with a similar device that should use another template.
+   Test with automatic addition disabled on the [network](Automation-Networks.md).
 
-The criteria for returned, nonempty identification fields are combined with
-`AND`. Filling in multiple match fields narrows a rule; the fields are not
-alternative ways to match it.
+![Identification criteria and target device template](images/automation-device-templates-edit1.png)
 
-For a Cisco IOS agent, inspect the returned `sysDescr` and enter a distinctive
-substring such as `Cisco IOS` if it is present. Apply that match to the system
-description, not the system name. Avoid assuming that every device from a
-vendor returns the same description or supports the same measurements.
+Cacti compares nonempty values returned by the agent using database
+`REGEXP` and substring matching. It combines the field checks with `AND`.
+A missing value cannot distinguish devices. Check what the agent actually
+returns before relying on a rule to separate two models.
 
-Using this info, automation would apply the appropriate device template you
-choose.  If you look below, we match for a system that matches Linux. Once a
-device is found with the matching description it is assigned the Net-SNMP device
-template.
-
-![Automation Device Rules Edit](images/automation-device-templates-edit1.png)
-
-If the System/Device you are matching has a unique OID you can also match based
-on that.
-
-Place specific product-family rules before broad vendor rules. A matching
-description, name or system object ID selects a
-[device template](Device-Templates.md); it does not probe every measurement
-in that template or establish model compatibility. Verify the template's
-queries against representative devices before enabling broad discovery.
-Configure [graph rules](Graph-Rules.md) separately to select graphs from the
-available query rows.
+Check the assigned template and its queries on a newly added device before
+enabling automatic addition across the network. [Graph rules](Graph-Rules.md)
+determine which query rows produce graphs.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

@@ -237,6 +237,9 @@ And in the Bandwidth Graph Template.
 In the images above, you can see both the Title of the Graph and the Comments
 showing the use of the bandwidth replacement variables.
 
+Check the resolved label against the [data query cache](System-Utilities.md)
+if a graph still shows an old interface name.
+
 ---
 
 Copyright (c) 2004-2026 The Cacti Group

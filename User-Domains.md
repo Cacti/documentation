@@ -1,53 +1,34 @@
 # User Domain Management
 
-User Domains in Cacti are a way of providing Custom Login
-experiences to differing groups of users and using LDAP
-or Active Directory Group Permissions to limit who
-can log in using those custom permissions.
+Use [multiple domains](Settings-Domains.md) when directory users need
+different sign-in policies or initial permissions. For example, operations
+staff and customer viewers can use different templates.
 
-Once a user logs in for the first time, their permissions
-will inherit the Template account's permission settings
-including User Group's and their permissions.
+![Configured domains and the default selection](images/user-domains.png)
 
-So, as the name implies, you can have from one to many
-LDAP and Active directory listings in User Domains.
+## Configure a domain
 
-An example use would be 3 levels of customers
-who will have access to the system.  For example, let's
-say those three groups are:
+1. Open **Console > Configuration > User Domains**. Choose a name that
+   users will recognize on the sign-in page.
+2. Configure the [LDAP or Active Directory connection](Settings-Auth-LDAP.md)
+   and select the template account for new users. Review the template's
+   [group memberships](User-Group-Management.md) and graph permissions.
 
-- Administrators
-- Managers
-- Client Team
+![Directory connection and template account](images/user-domains-edit1.png)
 
-Each of these user groups is controlled by Active Directory.
-There are AD User Groups that map one-to-one with these
-Groups.  When you have these three Domains set up and enabled,
-when you go to the Cacti Login screen there will be a drop-down
-with the three Domains listed in it.
+3. If the domain is restricted to a directory group, require membership
+   and configure the group search. A domain name alone imposes no such
+   restriction. Map the user's full name and email address if needed.
 
-If a normal user tries logging in as an Administrator, their
-login will be blocked and so on.
+![Group membership checks and directory attributes](images/user-domains-edit2.png)
 
-The first image shows the list of domains, which domain is
-the default, and the actions you can take on a Domain.
+## Verify the boundary
 
-![User Domains](images/user-domains.png)
-
-In this second screen, you can see the User Domain login screen
-where you can pick AD or LDAP, the credentials, importantly the
-Template User Account (That which holds base permissions),
-and the require group membership, which when you check it,
-you can then specify the AD and LDAP User Group paths.
-
-![User Domains Edit](images/user-domains-edit1.png)
-
-In the last images, you can see the Group Settings information, and
-if you have the user's Full Name and Email stored in LDAP or
-AD, you can pull that information and make it a part of the
-Cacti wrapper account when it's first created.
-
-![User Domains Edit](images/user-domains-edit2.png)
+Keep an administrator session available. Sign in through the intended
+domain with a test member. Inspect the resulting [Cacti account](User-Management.md)
+and its visible graphs. Try an account outside the permitted group and
+confirm that it cannot use the restricted domain.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

@@ -1,101 +1,45 @@
 # Reports Administration
 
-This section will describe **Reports Administration** in Cacti.
-
-The **Reports Administration** tab allows Cacti Administrators to administer all
-**Reports** in Cacti.  The Administrator can change the ownership of or take
-ownership away from any user on the system, and can edit all **Reports**.  The
-primary difference between the **Reports Administration** and the **Reports User**
-interfaces breaks down to simply what can be done and seen by the user.
+Use **Reports Administration** to find the owner of a scheduled report,
+investigate a missed delivery or take responsibility for a report when
+the owner leaves. To create a report for your own account, follow
+[Create and send a report](Reports-User.md).
 
 ## The Web Interface
 
-The administration of any **Report** begins on the main Reports tab in Cacti.
-A screen shot of the Reports tab is shown below.
+Cacti 1.2 uses separate administration and user pages. The administration
+list (`reports_admin.php`) includes **Owner** and shows reports across
+accounts. The [user list](Reports-User.md) shows the signed-in user's
+reports. Check [realm permissions](Permission-Model.md) if a page is missing.
 
-![Reports Admin Tab](images/reports-admin-tab.png)
+![Report owners, schedules and delivery settings](images/reports-admin-tab.png)
 
-When viewing any **Reports** from this interface, you will see the following
-columns:
+| Column | What to check |
+| --- | --- |
+| Report Name and Owner | Confirm the report and responsible account. |
+| Frequency, Last Run and Next Run | Compare the schedule with the poller cycle. |
+| From and To | Verify sender identity and recipients before sending. |
+| Type | Check image format and whether graphs are embedded or attached. |
+| Enabled | Check whether the schedule is active. |
 
-- **Report Name** - The name of the Report.
-- **Owner** - The Cacti account that has ownership of the Report.
-- **Frequency** - How often the Report is to be sent to the distribution.
-- **Last Run** - The last time that the Report was sent to the distribution.
-- **Next Run** - The approximate next time that the report is to be sent.
-  This is not an exact number.  It does depend on the poller first running.  So,
-  depending on how long your poller runs for, this time could be off by a
-  few minutes.
-- **From** - The From Name portion of the From Email address
-- **To** - The list of Emails that the report is to be sent to.
-- **Type** - The Image format and the type of embedding done in the Email.
-- **Enabled** - Is the Report able to be sent on the Schedule.
-
-The actions that you can take on an existing Report as an Administrator include:
-
-- **Send Now** - Force send one or more **Reports** now
-- **Duplicate** - Duplicate one or more **Reports**
-- **Enable** - Enable one or more **Reports**
-- **Disable** - Disable one or more **Reports**
-- **Delete** - Delete one or more **Reports**
-- **Take Ownership** - Take over ownership of one or more **Reports**
+**Next Run** is approximate. Check [Events](Reports-Events.md) for future
+runs and confirm delivery separately.
 
 ## Report Editing
 
-When you click the Add button on the right side of the **Reports** page, or click
-the Report Name of an existing Report, you will be presented with the interface below.
+1. Select the report name. Record its owner, schedule and intended recipients.
+2. If the report needs a new owner, select **Take Ownership** on the list.
+   Check the **Owner** column again. Confirm the new owner can access the
+   intended graphs.
+3. Use **Disable** to pause scheduled delivery during changes. Follow the
+   [editing steps](Reports-User.md#report-editing) and check the
+   [preview](Reports-Preview.md) before enabling the schedule again.
 
-![Reports Admin Edit](images/reports-edit-1.png)
-
-This section includes:
-
-- **Report Name** - The Name of the **Report**
-- **Enable Report** - Is the **Report** Enabled
-- **Use Custom Format HTML** - This is an indication that you wish to use a
- custom html/css document that you can use to customize the layout of your
- reports and add corporate branding for example.
-- **Format File to Use** - The specific html/css file to use.
-- **Graph Linked** - Provide the recipient of the report a link back to the actual
-  graph in Cacti.
-- **Graph Columns** - The number of Graph columns to use per row.
-- **Graph Width** - The width of each Graph
-- **Graph Height** - The height of each Graph
-- **Thumbnails** - Should the Graphs be rendered in Thumbnail mode
-- **Next Timestamp for Sending Mail Report** - The approximate next time to send the report
-- **Report Interval** - The frequency to send the report.  Options are every X Minute,
-   Hours, Days, Weeks, Months on a Day of the Month, Months on the Day of the Week,
-  and Years.
-- **Interval Frequency** - How often to send, for example if you select Days,
-  and the Interval is one, it means every day; if you select 2,
-  it means every other day.
-
-The **Email Frequency** section does not use the same layout as does our
-**Automation Networks**. Correcting that is a future project for the team.
-
-The last section of the **Report Details** is the **Email Sender/Receiver Details**
-section as shown below.
-
-![Reports Admin Edit](images/reports-edit-2.png)
-
-From here you can set the following columns.
-
-- **Subject** - The Email subject.
-- **From Name** - The From Name on the Email.  For example **Cacti Administrator**
-- **From Email Address** - The From Email address.  For example *noreply@mydomain.com*
-- **To Email Address(es)** - A comma delimited list of Email addresses that should
-  receive the Report.
-- **BCC Address(es)** - A comma delimited list of blind carbon copy recipients
-- **Image attach type** - This defines how the Cacti Graph images get attached
-to the Email.  Many are for legacy purposes.  Most users will use
-Inline PNG or Inline JPG.
-
-Once you save a new **Report**, additional Tabs will show up.  Those tabs are:
-
-- **Items** - The Graphs, Trees, Text, Horizontal Rules,
-   and Devices to place on the Report.
-- **Preview** - See a Preview of your Report
-- **Events** - Approximate Future Event Days for your Report to be sent.  
-This helps interpret the idiosyncrasies of the scheduler design.
+**Send Now** initiates a real delivery for each selected report. Check all
+destinations first. Use **Duplicate** for a separate copy and review its
+settings before using it. Choose **Delete** only when the saved report
+is no longer needed.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

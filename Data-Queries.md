@@ -2,33 +2,24 @@
 
 ## Overview
 
-Cacti **Data Queries** are not a replacement for **Data Input Methods** in
-Cacti. Instead they provide an easy way to extend Data Input methods to
-interpret multidimensional objects, or list data based upon an index, making the
-data easier to graph. The most common use of a **Data Query** within Cacti is to
-retrieve a list of network interfaces via SNMP.
+Use a data query to list the interfaces, disks or other objects on a device.
+Each row needs a unique index. Cacti caches the rows for that device and
+displays them under **New Graphs**. Selecting a row tells Cacti which object
+to monitor. The associated graph template determines what to plot.
 
-If you want to graph the traffic of a network interface, first Cacti must
-retrieve a list of interfaces on the host. Second, Cacti can use that
-information to create the necessary **Graphs** and **Data Sources**. **Data
-Queries** are only concerned with the first step of the process, that is
-obtaining a list of network interfaces and not creating the graphs/data sources
-for them. While listing network interfaces is a common use for **Data
-Queries**, they also have other uses such as listing partitions, processors,
-or even cards in a router.
+For example, an interface query uses `ifIndex` to identify a port and
+`ifDescr` to label it. The traffic graph uses counters from the same row.
+Compare the index and description with a known port before adding graphs.
 
-One requirement for any **Data Query** in Cacti, is that it has some unique
-value that defines each row in the list. This concept follows that of a 'primary
-key' in SQL, and makes sure that each row in the list can be uniquely
-referenced. Examples of these index values are 'ifIndex' for SNMP network
-interfaces or the device name for partitions.
+Choose the indexed input method that matches the query XML.
 
-There are three types of **Data queries** that you will see referred to
-throughout Cacti. They are script queries, script server queries, and SNMP
-queries. Script, Script Server and SNMP queries are virtually identical in their
-functionality and only differ in how they obtain their information. Script and
-Script Server queries will call an external command or script and an SNMP query
-will make an SNMP call to retrieve a list of data.
+- **Get SNMP Data (Indexed)** reads an SNMP table.
+- **Get Script Data (Indexed)** calls an external script.
+- **Get Script Server Data (Indexed)** calls a PHP script server function.
+
+Use the same method in the data template behind the graph. See
+[Choose an SNMP index](How-To-Data-Queries.md) and
+[Build a script query](How-To-Script-Data-Queries.md) for examples.
 
 ## User Interface
 

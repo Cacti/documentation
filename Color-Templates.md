@@ -1,37 +1,29 @@
 # Color Templates
 
-**Color Templates** define a list of Colors to be used for **Aggregate Graphs**
-in Cacti.  As you add **Graphs** to an **Aggregate Graph**, you need to
-distinguish one **Graph** from the next within the **Aggregate Graph**.  These
-**Color Templates** are a list of colors that will be looped through in Round
-Robin fashion to render the **Aggregate Graph**.
+Use a color template to distinguish members of an [aggregate
+graph](Aggregates.md). Open **Console > Templates > Color** and choose an
+existing palette or duplicate one to test a new order.
 
-Color selection rotates across member graphs for each item to which a color
-template is assigned. It uses the member-graph index modulo the number of
-colors; it does not advance once for every graph item or legend entry.
+![Color templates and available actions](images/color-templates.png)
 
-For example, assign an eight-color template to one plotted series shared by 16
-member graphs. Each color is selected twice for that series. Additional series
-can have their own assigned color templates, while uncolored legend items do
-not add steps to this rotation.
+Add, remove or reorder colors. Cacti walks the list in member order for
+each plotted item that uses this template. After the last color, it starts
+again with the first. With eight colors and sixteen members, each color
+appears twice for that series. Legend items do not advance the rotation.
 
-Below, you can see the four standard **Color Templates**, you can see that you
-have the ability to either *Delete* or *Duplicate* the **Color Templates**.  As
-with other Cacti objects, you will not be allowed to *Delete* a **Color
-Template** in use.
+![Order the colors in a template](images/color-templates-edit1.png)
 
-![Color Templates](images/color-templates.png)
+Search the list for a [Cacti color](Colors.md). If a shade is missing,
+add it under **Console > Presets > Colors** first.
 
-In the image below, you can see the **Color Template** edit screen.  This simply
-screen allows you to add, remove and re-order colors in the list.
+![Choose a color for one position](images/color-templates-edit2.png)
 
-![Color Templates Edit](images/color-templates-edit1.png)
-
-Shown in the image below, only Cacti **Colors** are allowed to be selected for
-Aggregate **Color Templates**.  The **Color** drop down can by typed into if you
-wish to search through the list of more than 400 legacy and *Named Colors*.
-
-![Color Templates Item Edit](images/color-templates-edit2.png)
+Assign the color template to a plotted item in the
+[aggregate template](Aggregate-Templates.md). Check the first member and
+the first repeated color against the legend. Use **Sync Aggregates** to
+apply changes to existing aggregates. Remove references to a template
+before deleting it.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

@@ -359,5 +359,7 @@ to the directory attribute that contains the user's name, such as 'cn', and
 also set `Email` to the directory attribute that contains the user's email
 address, such as 'mail'.
 
+For separate directory policies, [configure user domains](User-Domains.md).
+
 ---
 Copyright (c) 2004-2026 The Cacti Group

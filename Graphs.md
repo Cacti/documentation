@@ -1,27 +1,28 @@
 # Graph Management
 
-This section will describe **Graph** management in Cacti.
+Open **Console > Management > Graphs** and filter by device. Compare
+**Source Type** and **Source Name**. In the example, **Load Average** comes
+from a graph template. **Available Disk Space** comes from a query row.
 
-Cacti features a way to view the graphs per device via the console. This allows
-the administrator to view the graphs that are attached to a specific device. You
-can also search by type of graph. Below we search for graphs that are
-associated with the local Linux server.
+![Graphs created for Core Linux](images/graph-management.png)
 
-![graph management](images/graph-management.png)
+## Check the graph inputs
 
-Clicking on one of the graphs in the list shows the below menu. From this menu
-you can enable debugging on the specific graph. You can also change the
-template of the graph, amongst other things.
+Open **Core Linux - Load Average**. Check that the one-, five- and
+fifteen-minute inputs refer to the matching series. If the graph is blank,
+check [the data source](Data-Sources.md) before editing the template.
 
-![Graph management click](images/graph-management-graph.png)
+![Load Average inputs and rendered graph](images/graph-management-graph.png)
 
-### Modifying a graph
+## Modifying a graph
 
-Cacti allows you to change many aspects of an individual graph. You can change
-parameters such as the title of the graph as well as the size of the graph
-without modifying the underlying graph template.
+A graph inherits shared settings from its template. To change one graph,
+check which fields allow a per-graph value. To change the shared definition,
+open **Console > Templates > Graph** and review the affected graphs before
+saving. See [the template examples](Visual-Templates.md).
 
-![Graph template options](images/graph-template-options.png)
+![Drawing and legend items in the load template](images/graph-template-options.png)
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

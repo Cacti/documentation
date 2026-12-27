@@ -1,43 +1,112 @@
-# Configuring and enabling SSL for Cacti with a self signed certificate
+# Configuring SSL for Cacti
 
-Enabling SSL for Cacti is mostly done at the webserver level. An example SSL
-config for HTTP is as follows:
+Configure HTTPS at the web server before requiring it in Cacti. Start with
+the URL users will open, including any subdirectory. The examples use
+`cacti.example.com`. Replace it with the name on your certificate.
 
-```bash
-yum install -y mod_ssl -y
-openssl genrsa -out ca.key 2048
-openssl req -new -key ca.key -out ca.csr
-openssl x509 -req -days 700 -in ca.csr -signkey ca.key -out ca.crt
-cp ca.crt /etc/pki/tls/certs
-cp ca.key /etc/pki/tls/private/ca.key
-cp ca.csr /etc/pki/tls/private/ca.csr
+## Certificate paths
 
+Use the paths in your virtual host configuration. Keep private keys
+outside the document root. The examples use these locations.
+
+| Platform | Certificate | Private key |
+| --- | --- | --- |
+| Enterprise Linux | `/etc/pki/tls/certs/cacti.crt` | `/etc/pki/tls/private/cacti.key` |
+| Debian or Ubuntu | `/etc/ssl/certs/cacti.crt` | `/etc/ssl/private/cacti.key` |
+
+## Self-signed certificate (internal use)
+
+For a lab where you control the clients, create a short-lived test
+certificate. For a shared service, use your organization's certificate
+authority or a publicly trusted certificate. Each client and collector
+must be able to verify the certificate for the name it uses.
+
+Run the example in a new, empty directory with OpenSSL 3 or later. It
+creates an unencrypted private key. Restrict file access from the start.
+
+```sh
+umask 077
+HOST=cacti.example.com
+openssl req -x509 -noenc -newkey ec -pkeyopt ec_paramgen_curve:P-384 \
+  -keyout cacti.key -out cacti.crt -days 30 \
+  -subj "/CN=$HOST" -addext "subjectAltName=DNS:$HOST"
+openssl x509 -in cacti.crt -noout -dates -ext subjectAltName
 ```
 
-Then we need to update the Apache SSL configuration file:
+Check the hostname and expiry, then install the files at the configured
+paths. Keep the key readable only by the account that loads it. Distribute
+only the public certificate to test clients. See [OpenSSL req][req] for
+certificate options.
 
-```ini
-vi +/SSLCertificateFile /etc/httpd/conf.d/ssl.conf
-SSLCertificateFile /etc/pki/tls/certs/ca.crt
-SSLCertificateKeyFile /etc/pki/tls/private/ca.key
+<a id="ecdsa-recommended"></a>
+<a id="rsa-alternative"></a>
+<a id="apache-configuration"></a>
+## TLS options for Apache
+
+On [Enterprise Linux](Install-Under-Enterprise-Linux-LAMP.md), check the
+certificate paths in the guide's HTTPS virtual host. On
+[Debian or Ubuntu](Installing-Under-Ubuntu-Debian.md), keep the guide's
+access rules, enable Apache's SSL module and add these directives to your
+HTTPS virtual host for the lab certificate.
+
+```apache
+SSLEngine on
+SSLCertificateFile /etc/ssl/certs/cacti.crt
+SSLCertificateKeyFile /etc/ssl/private/cacti.key
 ```
 
-Restart the httpd service:
+Run `apachectl configtest` and resolve errors before reloading the service.
+Use `systemctl reload apache2` on Debian or Ubuntu, or
+`systemctl reload httpd` on Enterprise Linux. See the
+[Apache TLS guide][apache] for certificate configuration.
 
-```bash
-systemctl restart httpd
+<a id="lets-encrypt-public-facing-servers"></a>
+<a id="rhelrockyalmalinux"></a>
+<a id="debianubuntu"></a>
+## Let's Encrypt (public servers)
+
+If your site uses [Certbot][certbot], check that the hostname points to
+the intended virtual host. With the Apache plugin installed, request the
+certificate with `certbot --apache -d cacti.example.com`. Review the changes
+to the virtual host, confirm a renewal schedule is active and run
+`certbot renew --dry-run`.
+
+## Cacti settings
+
+1. Verify that the HTTPS address opens the sign-in page before enforcing
+   redirects. Keep the previous configuration available for recovery.
+2. Under **Console > Configuration > Settings > Mail/Reporting/DNS**,
+   set **Server Base URL** to the address users need, including the path.
+   For example, use `https://cacti.example.com/cacti/` for a site under
+   `/cacti/`.
+3. Check the HTTPS connection from each [collector](Data-Collectors.md).
+   Enable **Force Connections over HTTPS** under **General** only after
+   those checks pass.
+
+<a id="verifying-the-configuration"></a>
+## Verify the configuration
+
+Open the site in a fresh browser session. Check the hostname, certificate
+chain, expiry and redirects. For the lab certificate, use its trusted
+public copy with [curl's certificate verification][curl].
+
+```sh
+curl --cacert cacti.crt --head https://cacti.example.com/cacti/
 ```
 
-After configuring the web server to accept https, you can enable https in the
-GUI.
+If verification fails, check the name, certificate chain and client trust
+store. Confirm that links in a test report open the correct site and that
+remote collectors still report after their next scheduled run.
 
----
+## Next steps
 
-**Note**: if using multiple pollers, all must have HTTPS enabled for the remote polling feature to work properly.
+[Review installation hardening](Hardening-Cacti-Installation.md) and record
+who monitors renewal and expiry.
 
----
-
-**Note**: If your Cacti system is public, it is recommended to get a certificate from a trusted certificate provider.
+[req]: https://docs.openssl.org/3.0/man1/openssl-req/
+[apache]: https://httpd.apache.org/docs/2.4/ssl/ssl_howto.html
+[certbot]: https://eff-certbot.readthedocs.io/en/stable/using.html
+[curl]: https://curl.se/docs/sslcerts.html
 
 ---
 

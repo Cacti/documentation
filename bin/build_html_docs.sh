@@ -66,13 +66,20 @@ fi
 # copy image resources
 echo "Copying images..."
 
-if ! cp -r "${BASE_PATH}/images/"* "${BASE_PATH}/${ODIR}/images/"
+if ! cp -R "${BASE_PATH}/images/"* "${BASE_PATH}/${ODIR}/images/"
 then
 	echo "ERROR: Failed to copy images"
 	exit 1
 fi
 
-# Keep the downloadable plugin alongside its guide in the offline manual.
+# Keep the legacy manual and downloadable examples available offline.
+mkdir -p "${BASE_PATH}/${ODIR}/resource/pdf" || exit 1
+cp "${BASE_PATH}/resource/pdf/manual_reportit.pdf" "${BASE_PATH}/${ODIR}/resource/pdf/" || exit 1
+mkdir -p "${BASE_PATH}/${ODIR}/resource/xml" || exit 1
+cp "${BASE_PATH}/resource/xml/"*.xml "${BASE_PATH}/${ODIR}/resource/xml/" || exit 1
+# Serve the query example as source text even on a PHP-enabled web server.
+cp "${BASE_PATH}/resource/xml/query_interface_traffic.php" \
+	"${BASE_PATH}/${ODIR}/resource/xml/query_interface_traffic.php.txt" || exit 1
 mkdir -p "${BASE_PATH}/${ODIR}/resources" || exit 1
 for asset in example.tgz carddemo.zip workflowdemo-1.zip workflowdemo-2.zip workflowdemo-browser.cjs
 do
@@ -82,7 +89,7 @@ done
 # copy css resourse
 echo "Copying css..."
 
-if ! cp -r "${BASE_PATH}/resources/css/"* "${BASE_PATH}/${ODIR}/"
+if ! cp -R "${BASE_PATH}/resources/css/"* "${BASE_PATH}/${ODIR}/"
 then
 	echo "ERROR: Failed to copy images"
 	exit 1
@@ -110,7 +117,7 @@ do
 		--css=Cacti-Github.css \
 		--metadata=pagetitle:"$TITLE" \
 		-T "Cacti"
-done < <(find "${BASE_PATH}" -name "*.md" -print0)
+done < <(find "${BASE_PATH}" -maxdepth 1 -name "*.md" -print0)
 
 # done
 exit 0

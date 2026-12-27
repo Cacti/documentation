@@ -1,14 +1,18 @@
 # SNMP Data Query Walkthrough
 
-This walkthrough will show you how to implement a new SNMP Data Query. Assuming
-you know the SNMP table, the next steps show how to proceed.
+Build a storage query for a device that exposes `hrStorageTable`. Before
+writing XML, identify one row you can verify independently. Record its
+index, description, allocation unit size and number of units in use. To
+check the graph later, multiply used units by bytes per allocation unit.
 
 ## Building Raw XML File
 
-The starting point will be snmptable for a well-known table of the HOSTS MIB:
+Run `snmptable` from the assigned collector with the HOST-RESOURCES-MIB
+loaded. Substitute your device and use the authentication settings configured
+for your client. The table below shows example readings.
 
 ```console
-snmptable -c <community> -v 1 <host> HOST-RESOURCES-MIB::hrStorageTable
+snmptable router.example.org HOST-RESOURCES-MIB::hrStorageTable
 SNMP table: HOST-RESOURCES-MIB::hrStorageTable
 
  hrStorageIndex                hrStorageType hrStorageDescr hrStorageAllocationUnits hrStorageSize hrStorageUsed hrStorageAllocationFailures

@@ -233,6 +233,8 @@ settings table. The upgrade to 1.2.32 moves those times to Admin Notifications
 and removes them from the settings table, so notifications that were recently
 sent stay suppressed.
 
+If the expected message does not arrive, [test the delivery path](Test-Alert-Delivery.md).
+
 ---
 
 Copyright (c) 2004-2026 The Cacti Group

@@ -2,32 +2,21 @@
 
 ## Summary
 
-Cacti Performance Settings, formerly known as `boost` are available to support
-very large Cacti installations, and are required for supporting the multiple
-**Data Collector** architecture that Cacti affords.
+Boost separates data collection from disk writes. With on-demand updates
+enabled, Cacti buffers samples in the database and `poller_boost.php`
+writes batches to RRD files. A collector can finish on time even while
+writes fall behind.
 
-Designed years ago, Boost's intent was to reduce the main data collector's
-cycle time by caching writes to disk, and those writes would be handled by an
-out of band process currently known as `poller_boost.php`.
+- **Enable On-demand RRD Updating** controls deferred writes. When more
+  than one collector is enabled, Cacti keeps this setting on and locks the
+  checkbox. See [remote collector setup](How-To-Setup-Remote-Pollers.md).
+- **Image Caching** reuses rendered graphs. Check the underlying sample
+  time separately when investigating a stale image.
 
-Since these Large Sites had potentially well over one million **Data Sources**,
-there was previously no way to write all that data every 5 minutes. So, the
-buffering helped with maintaining a consistent run-time, and minimizing the user
-experience disruption from all that blocking Disk I/O.
-
-In the modern Data Center, where we find an abundance of NVMe, Flash, and SSDs,
-the impact of all that I/O has been reduced. However, Boost now serves as a way
-to extend the life of your Flash media and therefore increase the availability
-of your Cacti server over its lifetime.
-
-The Boost function in Cacti has several features that can be enabled or disabled
-on demand by the Cacti Administrator. They include:
-
-- **On Demand RRD Updates** - Required in ALL multiple **Data Collector**
-  installs and controls the mass update of RRDfiles through periodic dumping of
-  Cacti's Boost cache.
-- **Image Caching** - caches PNG and SVG representations of the Cacti **Graphs**
-  to reduce the overall CPU utilization of the Cacti server infrastructure.
+Before changing [Performance settings](Settings-Performance.md), record
+the backlog and the last run duration in **View Boost Status** under
+[System Utilities](System-Utilities.md). Compare several cycles after the
+change. A growing backlog calls for checking write throughput and errors.
 
 ## Prerequisites
 

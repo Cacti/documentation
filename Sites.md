@@ -1,32 +1,33 @@
 # Site Management
 
-This section will describe **Site** management in Cacti.
+Use a site to group devices by location, such as a branch office, a campus
+or a customer facility. A site identifies where a device belongs. The
+[data collector](Data-Collectors.md) determines where polling runs.
 
-Sites in Cacti can be used to separate different parts of your company
-with the respective location devices. For example, you can have a site
-called **123 main street** in which you can associate all of the devices
-that are in the physical location to the Cacti site.  This could also
-be a customer site or data center location.
+![Configured sites and associated devices](images/sites.png)
 
-![Cacti Sites page](images/sites.png).
+## Create a site
 
-Below is an example of some of the attribute data you can enter for the
-site/location.
+Open **Console > Management > Sites** and choose **Add**. Use a name
+operators can distinguish in a filter. Enter the location details and
+select **Create**.
 
-Enter the appropriate information for the site and click create on the
-below right side.
+![Site name and location fields](images/add-site.png)
 
-![cacti add sites](images/add-site.png).
+## Assign devices
 
-Once you have created a site, while you are creating a device manually,
-you can now associate the device to the site.
+For an existing device, open [Devices](Devices.md), select the device,
+choose its site and save. Return to the device list and filter by site
+to verify the assignment.
 
-![cacti add device site](images/add-device-site.png).
+![Site selection on the device form](images/add-device-site.png)
 
-You can also associate the discovered devices via automation to a
-particular site.
+For new devices added by discovery, select the associated site on the
+[automation network](Automation-Networks.md). After the next run, check
+the site and collector on one newly added device.
 
-![cacti sites automation](images/site-automation.png).
+![Site associated with a discovery network](images/site-automation.png)
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

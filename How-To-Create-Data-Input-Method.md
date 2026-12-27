@@ -1,201 +1,150 @@
 # Data Input Methods - From Script Output to Complete Graph
 
-In this How-To we will take you through the process of creating a script and
-then from the script's output generate a complete **Graph Template** that you
-can apply to your Cacti system. You should be able to reproduce this process
-regardless of the script type in question.
+Use a script when the collector needs to run a command to obtain a value.
+Start with a single ping result, then follow the second example for a
+script that returns several named fields.
 
 ## Data Input Method returning a single value
 
-Let's start with a simple script that takes a hostname or IP address as input
-parameter returning a single value.
+Test the bundled [ping script][ping] from the Cacti directory as the
+collector account. Substitute a reachable test host for `127.0.0.1` if
+needed. Confirm that Perl and the system ping utility are available.
 
-`<path_cacti>/scripts/ping.pl`:
-
-```shell
-#!/usr/bin/perl
-
-# take care for tcp:hostname or TCP:ip@
-$host = $ARGV[0];
-$host =~ s/tcp:/$1/gis;
-
-# old Linux version use "icmp_seq"
-# newer use "icmp_req" instead
-open(PROCESS, "ping -c 1 $host | grep 'icmp_[s|r]eq' | grep time |");
-$ping = <PROCESS>;
-close(PROCESS);
-$ping =~ m/(.*time=)(.*) (ms|usec)/;
-
-if ($2 == "") {
-    print "U";              # avoid cacti errors, but do not fake RRDtool stats
-}elsif ($3 eq "usec") {
-    print $2/1000;  # re-calculate in units of "ms"
-}else{
-    print $2;
-}
+```sh
+perl scripts/ping.pl 127.0.0.1
 ```
 
-To define this script as a **Data Input Method** to Cacti go to **Data Input
-Methods** and click **Add**. You should see:
+A successful measurement produces a number. If the command returns `U`,
+check name resolution, ICMP access and the account's permissions before
+building the graph. Validate script arguments and keep device-supplied
+values out of shell command strings.
 
-![Data Input Methods New](images/r-dim1-0.png)
+[ping]: https://github.com/Cacti/cacti/blob/3233f58bdfe3b0f128c12e1cacb58c6bc0ca56f5/scripts/ping.pl
 
-Please fill in **Name**, select **Script/Command** as Input Type and provide the
-command that should be used to retrieve the data. You may use `<path_cacti>` as
-a symbolical name for the path_to_your_Cacti_installation. Those commands will
-be executed from crontab; so pay attention to providing the full path to
-binaries if required (e.g. `/usr/bin/perl` instead of `perl`). Enter all
-**Input Parameters** in `<>` brackets. Click create to see:
+Open **Console > Data Collection > Data Input Methods** and select **Add**.
 
-![Data Input Methods edit](images/r-dim2.png)
+![Add a data input method](images/r-dim1-0.png)
 
-Now let's define the **Input Fields**. Click **Add** as given above to see:
+Name the method, select **Script/Command** and enter the command below.
+Adjust the Perl path to match the collector. Cacti expands `<path_cacti>`
+to the installation directory and uses `<host>` as the input parameter.
 
-![Input Fields](images/r-dim3.png)
+```text
+/usr/bin/perl <path_cacti>/scripts/ping.pl <host>
+```
 
-The drop down **Field [Input]** contains one single value only. This is taken
-from the **Input String** `<host>` above. Fill **Friendly Name** to serve your
-needs. The **Special Type** Code allows you to provide parameters from the
-current Device to be queried. In this case, the **hostname** will be taken from
-the current device. Click create to see:
+Select **Create** to define the fields.
 
-![Output Fields](images/r-dim4.png)
+![Input and output field lists](images/r-dim2.png)
 
-Finally, define the **Output Fields**. Again, click **Add** as described above:
+Under **Input Fields**, select **Add**.
 
-![Output Fields 2](images/r-dim5.png)
+![Define the host parameter](images/r-dim3.png)
 
-Provide a short **Field [Output]** name and a more meaningful **Friendly Name**.
-As you will want to save those data, select **Update RRDfile**. Create to see:
+Select `host` in **Field [Input]**. Give it a friendly name and set the
+special type code to `hostname` so Cacti supplies the device address.
+Save the field.
 
-![Output Fields 3](images/r-dim6-0.png)
+![Saved input field](images/r-dim4.png)
 
-Click **Save** and you're done.
+Under **Output Fields**, select **Add**.
+
+![Output field settings](images/r-dim5.png)
+
+Choose a short output name and a descriptive friendly name. Select
+**Update RRDfile** to make the result available for storage.
+
+![Saved output field](images/r-dim6-0.png)
+
+Save the method.
 
 ## Creating the Data Template
 
-Now you want to tell Cacti how to store the data retrieved from this script.
-Please go to **Data Templates** and click Add. You should see:
+Open **Console > Templates > Data Source** and select **Add**.
 
-![Data Templates New](images/r-dt1.png)
+![Create a data template](images/r-dt1.png)
 
-Fill in the template **Name** with a reasonable text. This name will be used to
-find this Template among others. Then fill in the **Name** of the **Data
-Source**. This is the name given to the host-specific **Data Source**. The
-variable
-**|host_description|** is taken from the actual **Device**. This is to
-distinguish **Data Sources** for different devices. The **Data Input Method** is
-a drop down containing all known scripts and the like. Select the **Data Input
-Method** you just created. The **Data Source Profile** is filled by default. At
-the moment there's no need to change this. The lower part of the screen looks
-like:
+Give the template a recognizable name. Include `|host_description|` in the
+data source name so each device's source is easy to find. Choose the ping
+input method and check that the profile matches your polling schedule.
 
-![Data Source Item](images/r-dt2.png)
+![Data source item settings](images/r-dt2.png)
 
-The **Internal Data Source Name** may be defined at your wish. There's no need
-to use the same name as the Output Field of the **Data Input Method**, but it
-may look nicer. Click create to see:
+Set the internal name to a short identifier such as `ping` and choose
+**GAUGE** for a direct reading. Select **Create**.
 
-![Data Source Item](images/r-dt3.png)
+![Map the output field](images/r-dt3.png)
 
-Notice the new drop down **Output Field**. As there is only one Output Field
-defined by our **Data Input Method**, you'll see only this. Here's how to
-connect the **Internal Data Source Name** (used in the RRDfile) to the Output
-Field of the Script. Click **Save** and you're done.
+Select the script's output in **Output Field**. This mapping connects the
+reading to the named series in the RRD file. Save the template.
 
 ## Creating the Graph Template
 
-Now you want to tell Cacti how to present the data retrieved from this script.
-Please go to **Graph Templates** and click **Add**. You should see:
+Open **Console > Templates > Graph** and select **Add**.
 
-![Graph Template New](images/r-gt1.png)
+![New graph template](images/r-gt1.png)
 
-Fill in **Name** and **Title**. The variable `|host_description|` will again be
-filled from the Device's definition when generating the **Graph**. Keep the rest
-as is and **Create**. See:
+Enter the template name and a graph title such as
+`|host_description| - Test ping`. Select **Create**.
 
-![Graph Template Items](images/r-gt2.png)
+![Graph template items](images/r-gt2.png)
 
-Now click the plus (+) glyph to **Add** the first item to be shown on the
-**Graphs**:
+Under **Graph Template Items**, add the first item.
 
-![Graph Template Items 2](images/r-gt3.png)
+![Choose the data source and graph item type](images/r-gt3.png)
 
-Select the correct **Data Source** from the drop down, fill in a color of your
-liking and select AREA as a **Graph Item Type**. You want to fill in a **Text
-Format** that will be shown underneath the **Graph** as a legend. Again,
-**Create**:
+Select the ping series, choose a color and set **Graph Item Type** to
+**AREA**. Enter the legend label in **Text Format** and select **Create**.
 
-![Graph Template Items 3](images/r-gt4.png)
+![Saved area and corresponding input](images/r-gt4.png)
 
-Notice, that not only an entry was made under **Graph Template Items**, but
-under **Graph Item Inputs** as well. Don't bother with that now. Let's fill some
-more nice legends, see:
+Check that the corresponding **Graph Item Input** points to the ping
+series. Add another item for the legend.
 
-![Graph Template Items 4](images/r-gt5.png)
+![Choose a legend for the ping series](images/r-gt5.png)
 
-Notice, that the **Data Source** is filled in automagically. Select LEGEND as
-**Graph Item Type** (it is not really a **Graph Item Type** in RRDtool-speak,
-but a nice time-saver), and click **Create** to see:
+Verify the selected data source, choose **LEGEND** and select **Create**.
+Cacti adds three legend items in one step.
 
-![Graph Template Items 5](images/r-gt6.png)
-
-Wow! Three items filled with one action!
+![Legend items for the ping graph](images/r-gt6.png)
 
 ## Apply the Graph Template to a Device
 
-Now go to the **Devices** and select the one of your choice. See the
-**Associated Graph Templates** in the middle of this page:
+Open **Console > Management > Devices** and choose a test device. Find
+**Associated Graph Templates**.
 
-![Associate Graph Template](images/r-dev1.png)
+![Graph templates on the test device](images/r-dev1.png)
 
-Select your newly created **Graph Template** from the Add **Graph Template**
-drop down. Click the plus (+) glyph to see:
+Select the ping graph template and add it to the device.
 
-![Associate Data Queries](images/r-dev2.png)
+![Template association and graph status](images/r-dev2.png)
 
-By default, the **Graph Template** is added and shown as **Is Being Graphed**.
-The reason for this is that Cacti now creates **Graphs**
-automatically, unless disabled. If the **Graph Template** shows **Not Being
-Graphed**, you can create the **Graph** by pressing the **Create Graphs** at the
-top of the **Devices** page. Click this link to see:
+Check the status. If automatic graph creation is enabled, the device may
+already show **Is Being Graphed**. If it shows **Not Being Graphed**,
+select **Create New Graphs**.
 
-![Create New Graph](images/r-dev3.png)
+![Select the ping graph](images/r-dev3.png)
 
-Check the box that belongs to the new template and Create. See the results:
+Select the template and choose **Create**.
 
-![Newly create Graph](images/r-dev4.png)
+![Graph creation result](images/r-dev4.png)
 
-This will automatically
+Check the resulting name. For a device described as `router`, Cacti expands
+`|host_description| - Test ping` to `router - Test ping`. Verify the source
+in **Data Sources** and the collection command in the poller cache.
 
-- Create the needed **Graph Description** from the **Graph Template**. As you
-  may notice from the success message, this **Graph** takes the host's name in
-  it: **router - Test ping** (router is the host's name of this example).
+After two polling cycles, open **Console > Management > Graphs** and filter
+by device. If the graph stays blank, repeat the script test as the collector
+account with that device's actual hostname and inspect the poller log.
 
-- Create the needed **Data Source Description** from the **Data Template**.
-  Again, you will find the host's name replaced for |host_description|
-
-- Create the needed RRDfile with definitions from the **Data Template**. The
-  name of this file is derived from the Host and the **Data Template** in
-  conjunction with an auto-incrementing number.
-
-- Create an entry to the poller_item to instruct Cacti to gather data on each
-  polling cycle.
-
-You'll have to wait at least two polling cycles to find data in the **Graph**.
-Find your **Graph** by going to **Graph Management**, filtering for your host
-and selecting the appropriate **Graph** (there are other methods as well). This
-may look like:
-
-![Newly Graph after a few polling cycles](images/router-ping-graph.png)
+![Ping readings after several polling cycles](images/router-ping-graph.png)
 
 ## Walkthrough: Script with more Output Parameters
 
-The script below will be implemented in Perl. Please note that any supported
-language is supported using Cacti from direct command execution to scripts
-written in Perl, Python, PHP, bash, etc.
+The script below is written in Perl. Cacti can run a command in any language,
+for example Perl, Python, PHP, or Bash.
 
-```shell
+```perl
 #!/usr/bin/perl -w
 
 # --------------------------------------------------
@@ -281,18 +230,17 @@ printf("udpInDatagrams:%s udpOutDatagrams:%s", # <<< cacti requires this format!
 $session->close;
 ```
 
-It should produce the following output, when executed from command line:
+The script takes a host, port, community and version in that order. Use
+test credentials in an isolated environment. Command arguments may appear
+in process listings. For routine UDP monitoring, use the built-in SNMP
+method in [How to work with templates](How-To-Work-With-Templates.md).
 
-```console
-[prompt]> perl udp_packets.pl localhost 161 public 1
+The script must return one line of space-separated `name:value` pairs.
+For example, these are two cumulative counts.
+
+```text
 udpInDatagrams:10121 udpOutDatagrams:11102
 ```
-
-Where “public” would be replaced by your community string. Those input
-parameters again are controlled by the `Input Fields` in Cacti and the output
-from the script will be mapped to `Output Fields`. If you wish to return
-multiple output values, they must be space delimited name value pairs in the
-form of nameA:valueA nameB:valueB ...
 
 ## The Data Input Method
 
@@ -306,7 +254,7 @@ You should see:
 ![More Scripts dim 2](images/dim-add02.preview.png)
 
 Enter the name of the new **Data Input Method**, select **Script/Command** and
-type in the command to call the script. Please use the **full path to the
+type in the command to call the script. Use the **full path to the
 command interpreter**. Instead of entering the specific parameters, type
 `<symbolic variable name>` for each parameter the script needs. **Save**:
 
@@ -329,14 +277,20 @@ the other. All of them are listed in sequence, starting with `<host>`:
 
 ![More Scripts dim 7](images/dim-add07.png)
 
-We've used some of Cacti's built-in parameters. When applied to a host, those
-variables will be replaced by the host's actual settings. Then, this command
-will be stored in the poller_command table. Now **Save** your work to see
+This example uses some of the built-in Cacti parameters. When you apply the
+method to a device, Cacti replaces those variables with the actual settings of
+the device. Then, this command will
+be stored in the `poller_item` table. Now **Save** your work to see
 
 ![More Scripts dim 8](images/dim-add08.preview.png)
 
-After having entered all **Input Fields**, let's now turn to the **Output
-Fields**, respectively. Add the first one, udpInDatagrams:
+> **NOTE**: The command line contains the SNMP community. Any user on the Cacti
+> server can read it in the process list while the script runs. Use this
+> pattern only where that is acceptable, or use an SNMP version 3 account that
+> is limited to the data that the script reads.
+
+After having entered all **Input Fields**, add the **Output
+Fields**. Add the first one, udpInDatagrams:
 
 ![More Scripts dim 9](images/dim-add09.preview.png)
 
@@ -345,7 +299,7 @@ Now udpOutDatagrams:
 ![More Scripts dim 10](images/dim-add10.preview.png)
 
 Be careful to avoid typos. The strings entered here must **exactly** match those
-spat out by the script. **Double check Output Fields**! Now, results should
+spitted out by the script. **Double check Output Fields**! Now, results should
 be like
 
 ![More Scripts dim 11](images/dim-add11.preview.png)
@@ -357,25 +311,26 @@ Finally Save and be proud!
 ## The Data Template
 
 The previous step explained how to call the script that retrieves the data. Now
-it's time to tell Cacti how to store them in RRDfiles. You will need a single
+it's time to tell Cacti, how to store them in RRDfiles. You will need a single
 **Data Template** only, even if two different output fields will be stored. RRD
-files are able to store more than one output field; RRDtool's name for those is
-**Data Source**. So we will create
+files are able to store more than one output fields; RRDtool's name for those is
+**Data Source**. So you create
 
 1. One single **Data Template** representing one RRDfile
 
 2. Two output fields/data sources
 
-The first step is quite the same as creating the **Data Template** for a simple
-**Data Input Method**. For sure, we provide a different name, **Example - UDP
-Packets**. Now, let's enter the first **Data Source**. Again, it's like above.
-But we now provide the name of **udpInPackets**, enter a **Maximum value** of
-100,000 and select the **Data Source Type** of COUNTER.
+The first step is quite the same as Create the **Data Template** for a simple
+**Data Input Method**. Use a different name, **Example - UDP
+Packets**. Now enter the first **Data Source**. It works as above,
+but use the name **udpInPackets**. The data source name is free and
+does not have to match the output field name **udpInDatagrams**. Enter a
+**Maximum value** of 100,000 and select the **Data Source Type** of COUNTER.
 
 ![Data Template - Two DS, Step1](images/dim-add13.preview.png)
 
-Then save and you will find that the _Output Field_ is set to
-_Not Selected_. Therefore, before adding the second _Data Source Item_, make
+Then save and find with the exception that the _Output Field_ will be set to
+_None Selected_. Therefore, before adding the second _Data Source Item_, make
 sure you select the _Output Field_ of _udpInDatagrams_ and press the Save button
 to create the association.
 
@@ -383,7 +338,7 @@ to create the association.
 
 Then, add the second **Data Source** by pressing the plus (+) glyph and
 providing data for _udpOutPackets_. Pay attention to select the correct _Output
-Field_ defined by the **Data Input Method** as we did with the _udpInDatagrams_.
+Field_ defined by the **Data Input Method** as for _udpInDatagrams_.
 
 ![Data Template - Two DS, Step3](images/dim-add15.preview.png)
 
@@ -394,7 +349,7 @@ before.
 ## The Graph Template
 
 Most of this task of creating a **Graph Template** has already been covered in
-our example. You will basically create a new **Graph Template**, provide a
+the example. Create a new **Graph Template**, provide a
 _Line_ or an _Area Fill_ followed by a _Legend_ for both the _udpInDatagrams_
 and _udpOutDatagrams_. The result of those actions will be the image below:
 

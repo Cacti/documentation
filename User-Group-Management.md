@@ -1,86 +1,43 @@
 # User Group Management
 
-Cacti supports from one to many static User Groups in the current design.
-User Groups closely mimic the normal user.  You see things like **Graph**
-permissions, Roles and Realms, Default pages, and settings; it's all there.
+Use **Console > Configuration > User Groups** to give several users the
+same access. For example, a regional operations team may need to view a
+site's graphs without administering its devices.
 
-The way that a Cacti User Group works is that it's combined with the User's
-permission, and then the resulting permission is the most permissive.
-So, if a User does not have a permission, but the User Group that they
-belong to does, the user then gains the permission.
+![Groups, member counts and enabled state](images/user-groups.png)
 
-User Group permissions add to the permissions of each member; a group cannot
-take away access that a member already has. A disabled User Group grants
-nothing. For viewing rights, custom User Settings and Login Options, a group
-can either defer to the member's own setting or override it. See
-[Permission Model](Permission-Model.md) for the full rules, including how the
-four Graph Permission Methods evaluate group policies.
+## Configure the group
 
-There are other types of settings that the User Group can own the
-permission as well.  There are only a few of these permissions, however.
+1. Add a group or open an existing one. On **General**, check its enabled
+   state, graph views and login destination. Review whether the group
+   overrides personal settings or defers to the member.
 
-In the next series of images, we will walk through the User Group interface.
-In this first image, we can see the main User Group interface.
-From here, you can see all of the Groups defined on the system and
-the number of Users in the Group, and whether the User Group is enabled or
-disabled.  Lastly, in the Action drop-down, you can see the actions
-that you can take with a User Group.
+![Group defaults and viewing options](images/user-groups-edit-general.png)
 
-![User Groups](images/user-groups.png)
+2. On **Members**, add a representative test account. Check its other
+   memberships before using it to verify the group's effect.
 
-In this next image, you can see the User Group Edit page.  The
-Edit page has multiple Sub-tabs.  They include:
+![Accounts assigned to a group](images/user-groups-edit-members.png)
 
-- **General** - General settings about the User Group
-- **Members** - A list of User Group members
-- **Permissions** - Roles and Realms that provide group member access to Cacti
-  components
-- **Graph Perms** - Effective Graph Permissions, rolling up Device and Template
-  permissions
-- **Device Perms** - User Group Device Permissions
-- **Template Perms** - Graph Template Permissions
-- **Tree Perms** - Tree Permissions
-- **User Settings** - Settings for the User of the Group if they cannot manage
-  settings on their own
+3. On **Permissions**, grant the realms needed for the task. A disabled
+   group grants no access. Removing a group grant can leave access in
+   place through the account or another group.
 
-The first form elements are pretty self-explanatory.  The Tree,
-Graph List, and Preview rights speak to Cacti's three Graph Viewing modes
-which are explained in the Viewing Graphs section of the Document.
+![Roles and realms for group members](images/user-groups-edit-permissions.png)
 
-Lastly, Login options are how the user should be redirected after logging in.
-This is again, pretty self-explanatory.
+4. Review **Graph Perms**, **Device Perms**, **Template Perms** and
+   **Tree Perms** together. The configured graph permission method
+   determines how object rules combine. See the [permission model](Permission-Model.md).
 
-![User Groups General](images/user-groups-edit-general.png)
+![Graph policies for group members](images/user-groups-edit-graph-permissions.png)
 
-The next image shows the Member list.  This one is pretty self-explanatory.
-You can see all the users defined on the system and whether or not they
-belong to the User Group, and the ability to add or remove them en masse.
+## Verify effective access
 
-![User Groups Members](images/user-groups-edit-members.png)
-
-The next image shows Cacti's Roles and Realms within those Roles.  Cacti
-organizes its Authorization Realms into Pre-defined Roles.  Plugin
-Developers can create their own Roles as well.  So, when you Extend
-Cacti using Plugins, you may find additional Roles.
-
-![User Groups Realm Permissions](images/user-groups-edit-permissions.png)
-
-In this last image on the page, you can see every **Graph** in the Cacti
-system and whether or not the User Group has permission to view it.  This
-permission can be granted by giving the Group permission to a **Device**
-or the **Graph Template** in the **Permissive** permission mode,
-or in the **Restrictive** permission mode, they have to have both **Device**
-and **Graph Template** permissions to gain access to the **Graph**.  Finally,
-the Cacti Administrator can grant access to **Graphs** one at a time if they
-choose.
-
-![User Groups Graph Permissions](images/user-groups-edit-graph-permissions.png)
-
-You can find the **Permissive** and **Restrictive** permission setting on
-Cacti's configuration page at `Console > Configuration > Settings > General`.
-We have not covered the **Device**, **Template**, **Tree** or **Settings**
-sub-tabs here.  If you would like more information on them, see the User
-documentation.
+Sign in as the test user in a new session. Check a permitted graph,
+an excluded graph and the expected tree. If the user can see too much,
+inspect [individual permissions](User-Management.md) and all enabled
+groups before adding more members.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

@@ -1,45 +1,40 @@
 # Automation Tree Rules
 
-This section will describe **Tree Rules** in Cacti.
+A tree rule places matching objects on an existing [graph tree](Trees.md).
+Create the destination tree first. A rule can add header branches within
+that tree.
 
-Tree rules allow Automation to bunch up devices based on matches
-on rules we come up with. You can say bunch all Cisco devices onto a Cisco tree.
-Or if you have a site where all of the hostnames start with siteb, you can
-have a site b tree, etc. See below for some examples.
+![Tree rules and their destinations](images/automation-tree-rules.png)
 
-To get started, you will need to create a Tree rule. On the top right, click the
-+ to start a new rule. You are also able to duplicate rules to make it easier as
-well.
+1. Open **Console > Automation > Tree Rules**. Add a rule or duplicate
+   one with a similar scope. Select the destination **Tree** and save.
 
-![Tree Rules](images/automation-tree-rules.png)
+![Target tree and rule settings](images/automation-tree-rules-edit1.png)
 
-![Tree Rules Edit](images/automation-tree-rules-edit1.png)
+2. Define a condition that distinguishes the intended devices. For example,
+   match the hostname prefix `siteb-` to group one site's devices. Check
+   the hostnames stored in Cacti before choosing a pattern.
 
-![Tree Rules Item Edit](images/automation-tree-rules-edit2.png)
+![Matching criteria for a tree rule](images/automation-tree-rules-edit2.png)
 
-We need a way to tell Automation what device we are looking for.
-In the example above we are looking for a device with the hostname Linux;
-this is done via a REGEX using the `matches regular expression` operator,
-which the database evaluates with its `REGEXP` operator.
+3. Check the eligible objects against existing devices.
+   Verify that the rule excludes a device from another site.
 
-To test this REGEX on existing devices you can click the show eligible Objects.
-This will check the Devices currently in Cacti for a match.
+![Preview of eligible objects](images/automation-tree-rules-edit4.png)
 
-![Tree Rules Preview](images/automation-tree-rules-edit4.png)
+4. Specify the branch under which the matches should appear. Check the
+   resulting hierarchy after automation runs.
 
-Once a device is a match it will be placed on the default tree.
-To change which tree the device will be placed on simply select the tree name
-from the dropdown list.
+![Header branch for matching devices](images/automation-tree-rules-edit3.png)
 
-![Tree Rules Item Edit](images/automation-tree-rules-edit3.png)
-
-We also have the option to create a branch (a header) in the selected tree based
-on our rule. In this case a new branch named Linux will be created in that tree
-if it does not already exist.
+If the branch appears for an administrator but a viewer cannot see it,
+check [tree publication and permissions](Trees.md) with the viewer's account.
 
 ## Video Walkthrough
 
-[![Video Tutorial](http://img.youtube.com/vi/yxO-CgaeFNc/0.jpg)](https://youtu.be/yxO-CgaeFNc "Video Tutorial")
+[Watch the tree rule walkthrough](https://youtu.be/yxO-CgaeFNc).
+Menu labels can differ between versions.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

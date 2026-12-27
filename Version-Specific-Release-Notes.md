@@ -2,16 +2,12 @@
 
 ## Summary
 
-Below you will find the release notes for all versions of Cacti 1.0.0 and above.
-Release notes for earlier Cacti versions have been excluded due to the large
-list of changes that have occurred over the years, and since Cacti 0.8.x is no
-longer supported, it's a good time to, for the purposes of this document, move
-them aside.
+The 1.2.x maintenance branch identifies itself as 1.2.32. Read the
+[maintenance changelog][changelog-1232] for the changes in that branch.
+For a tagged version, use its [published release notes][releases].
 
-For Cacti 1.2.32, use the [published release notes][release-1232] and the
-[CHANGELOG shipped with that release][changelog-1232]. The sections below
-describe historical context and changelog conventions; their examples are not
-a complete list of 1.2.32 changes.
+The sections below explain the history of Cacti 1.x and the conventions
+used in the changelog.
 
 ## Cacti 1.0.0
 
@@ -74,8 +70,11 @@ Below are a few examples of the version, type and description that can be found 
 | 1.2.13  | security#3628 | Lack of escaping on template import can lead to XSS exposure                                                                     |
 | 1.2.13  | issue#3517    | When generating reports, function looping can occur resulting in 100% cpu usage                                                  |
 
-[release-1232]: <https://github.com/Cacti/cacti/releases/tag/release/1.2.32>
+[releases]: <https://github.com/Cacti/cacti/releases>
 [changelog-1232]: <https://github.com/Cacti/cacti/blob/1.2.x/CHANGELOG>
+
+Before installing an update, check the [requirements](Requirements.md) and
+[back up the installation](Upgrading-Cacti.md).
 
 ---
 

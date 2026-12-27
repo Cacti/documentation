@@ -83,6 +83,8 @@ Of note is that first of all, the only **Graph Templates** that are shown are
 It is also worth noting that only **Data Query** type **Graph Templates** are
 supported as of the current Cacti version.
 
+Review [how Spikekill selects samples](Spikekill.md) before scheduling changes.
+
 ---
 
 Copyright (c) 2004-2026 The Cacti Group

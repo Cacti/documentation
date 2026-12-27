@@ -162,6 +162,8 @@ font-config values, see your operating system's documentation. However, you can
 normally see all the fonts installed on your Linux system by issuing the
 following command `fc-list`.
 
+If only one account has a different layout, inspect its [profile](User-Profile.md).
+
 ---
 
 Copyright (c) 2004-2026 The Cacti Group

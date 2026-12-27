@@ -154,6 +154,9 @@ The settings are **Primary DNS IP Address**, **Secondary DNS IP Address** and
 
 ![DNS Options](images/settings-mrd-dns-options.png)
 
+[Test message delivery](Test-Alert-Delivery.md) before enabling a report
+for a distribution list.
+
 ---
 
 Copyright (c) 2004-2026 The Cacti Group

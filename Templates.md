@@ -1,83 +1,29 @@
 # Templates
 
-The real strength of Cacti is unleashed by using templates. There are five
-different types of templates with the basic Cacti installation:
+Choose the template that controls the part of a graph you want to change.
+For example, an interface traffic graph can use the same stored counters
+whether it displays bytes or bits per second. Change the graph calculation
+to switch units. Check the collection settings if the counters are missing.
 
-- **Device Templates** - Define a Collection of **Graph Templates** and **Data
-  Queries** that belong to a class of **Devices**
+| Task | Template |
+| --- | --- |
+| Select an input method, sampling profile and named series | [Data Source](Data-Source-Templates.md) |
+| Plot series, calculate values and format the axes and legend | [Graph](Graph-Templates.md) |
+| Assign graph templates and queries to a class of devices | [Device](Device-Templates.md) |
+| Combine graphs that share a template | [Aggregate](Aggregate-Templates.md) |
+| Rotate colors across aggregate members | [Color](Color-Templates.md) |
 
-- **Graph Templates** - Define how to paint the Graph, its size, legend, left
-  and right Axis and its Canvas
+Check existing templates before creating a new one. A generic SNMP template
+can cover interfaces even if the device has no vendor-specific template.
+Test the query on one device and check which measurements it exposes.
+For indexed graphs, select rows manually or configure [graph
+rules](Graph-Rules.md).
 
-- **Data Templates** - Define how data is to be stored in the RRDfile and how
-  often to collect that data
-
-- **Aggregate Templates** - A special class of **Graph Template** that allows
-  you to combine elements from multiple **Graphs** of a common Template into one
-  **Graph**
-
-- **Color Templates** - A collection of color rotations to use for **Aggregate
-  Graphs**
-
-While it is perfectly fine to define all **Data Sources** and **Graphs** without
-using Templates at all, the burden of this approach is high.
-
-In most installations, there are hundreds if not thousands of **Devices** of the
-same kind. And there are many similar **Graph Templates** that span multiple
-**Device Templates**. For example: Network Traffic information is needed for
-almost every **Device**. Therefore, the parameters needed to create a traffic
-RRDfile are defined by the **Data Template**, in this case known as "Interface -
-Traffic". These definitions are used by all Traffic-related RRDfiles.
-
-The same approach is used for defining **Graph Templates**. This is done only
-once. And all parameters defined within such a **Graph Template** are copied to
-all **Graphs** that are created using this Template.
-
-The last type of classic Templates are the **Device Templates**. The purpose of
-**Device Templates** is to group all **Graph Templates** and **Data Queries**
-for a given **Device Type**. Examples of device templates in the packages
-bundled with Cacti 1.2.31 include:
-
-- Cisco Router
-- Net-SNMP Device
-- HPE iLO
-- Windows Device
-- Local Linux Machine
-
-A template identifies an intended device family, not every compatible model
-or firmware version. Its measurements depend on the objects the device's
-agent exposes. A generic SNMP template can provide interface monitoring for
-devices without a dedicated vendor template.
-
-Assigning a **Device Template** makes its **Graph Templates** and **Data
-Queries** available to the **Device**. In Cacti 1.2.31, adding associated
-non-indexed graph templates can create their graphs when **Enable Automatic
-Graph Creation** is enabled. Indexed query graphs use configured
-[graph rules](Graph-Rules.md) or manual selection. Select measurements the
-device actually exposes; assignment does not guarantee every possible graph.
-
-There's no need to create all Templates on your own! Apart from the fact that
-many common templates are provided out-of-the-box, there's a very simple
-mechanism to [import template XML](Import-Template.md) and to **Export
-Templates**. Signed packages use a separate package importer, which also
-installs their embedded scripts and query files.
-
-More recent additions to the Cacti family of Templates are the **Aggregate
-Template** and **Color Template**. The **Aggregate Template** allows you to
-define a **Graph Template** that can aggregate data from many **Graphs** sharing
-that Template.
-
-The **Color Template** defines a list of colors that are used in a Round Robin
-fashion to change the colors seen on the resulting **Aggregate Graphs** to
-better assist the user in interpreting the resulting **Graph**.
-
-In order to best follow the natural course of Template creation, the remainder
-of this chapter will explain Templating starting with **Data Templates**, then
-we will go from there to **Graph Templates**, and from there go to a
-walk-through of creating both a **Data Template** and **Graph Template**.
-
-From there, we will explain how to create a **Graph** using that newly created
-set of Templates.
+To build a set from scratch, start with the data template and use its series
+in the graph template. Then associate the graph template with a device
+template. See [How to work with templates](How-To-Work-With-Templates.md)
+for a UDP example. You can also [import template XML](Import-Template.md).
+Use the package importer for signed packages with embedded files.
 
 ## Data Templates
 
@@ -443,7 +389,7 @@ Import](Import-Template.md) for selection and override details.
 
 In the image below, you can see the output of a `Preview` of the Cisco Router
 **Device Template**. Preview displays the requested changes before applying
-the templates. In Cacti 1.2.31, compatibility repair may still update system
+the templates. In Cacti 1.2.32, compatibility repair may still update system
 data-input metadata during preview; it is not a strictly read-only audit.
 
 ![Import Template Preview](images/import-template-preview.png)

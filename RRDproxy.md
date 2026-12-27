@@ -157,5 +157,8 @@ rrdp#
 - Net-SNMP pass persistent daemon and MIB needs to be written to make proxy
   stats available through SNMP
 
+If graphs stop updating, [trace a sample](Debugging.md) from the collector
+to the RRD file before changing the storage configuration.
+
 ---
 Copyright (c) 2004-2026 The Cacti Group

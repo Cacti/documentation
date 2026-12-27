@@ -2,69 +2,52 @@
 
 ## Trees
 
-A **Tree** can be thought of as a hierarchical way of organizing your graphs.
-Each **Tree** consists of zero or more branches that contain
-leaf nodes such as **Graphs**, **Devices** and **Sites**. It's a very powerful
-way of organizing your **Graphs**.
+A tree organizes graphs for readers. Adding a device to a tree makes its
+permitted graphs available together. Add a single graph when the branch
+should show only one measurement. Tree placement does not change polling.
 
-Below we can see the current **Trees** we have set up on our Cacti
-server. To get to this screen click `Console > Management > Trees`.
+Open **Console > Management > Trees**. Check **Published** and **Locked**
+separately. Publication controls visibility, and the lock identifies an
+editing session.
 
-From this page you can add or remove **Trees** as required.
-
-![Tree Management Page](images/trees.png)
-
-Below is how a **Tree** is displayed in **Graph View**.  We can see the **Device**
-that is being monitored - clicking on this **Device** will result in seeing all
-of the **Graph** data generated for the **Device**.
-
-![Tree View](images/tree-view.png)
+![Tree publication and lock status](images/trees.png)
 
 ## Creating a Tree
 
-To create a new tree simply click the Add button (+) on the top right hand
-corner and enter a name for your **Tree**. After the tree has been created you will
-see the below page where you are able to add **Devices** to the **Tree**.
+1. Select **Add** (+), enter a name, choose a sorting type and select
+   **Create**.
+2. On the saved tree, select **Edit Tree** to lock it. The **Publish**
+   option appears here. Leave it off until the tree is ready. Select
+   **Add Root Branch** for a heading. Right-click a branch to add a child.
+3. Drag a site, device or graph from the available items into **Tree Items**.
+   For example, drag **Core Linux** from **Available Devices**. Use the
+   search fields to narrow the lists.
+4. Save any changes to the tree settings and select **Finish Editing Tree**
+   to release the lock. To publish from the tree list, select the tree,
+   choose **Publish** and confirm.
 
-![Tree Options](images/tree-options.png)
-
-To add devices to the new tree simply drag an available device to the
-tree and it will be added to the tree.  Cacti currently supports four
-`Sort Types` and an `Inherit Parent Sorting` option, which can be either
-inherited, or left to the author to define inheritance and at what level.  See
-the image below for a visual representation of how Tree Sorting is accomplished.
-
-![Tree Sorting](images/tree-options-sorting.png)
+![Tree editor with Core Linux in Tree Items](images/tree-options.png)
 
 ### Table 8-1. Tree Sorting Type Definitions
 
-Field | Value | Description
---- | --- | ---
-Name | Name of the tree entry. | The sort order of all trees themselves is always alphabetical
-Sorting Type | Manual Ordering (No Sorting) | You may change the sequence at your will
-Alphabetic Ordering |  1, Ab, ab | All sub-trees are ordered alphabetically, unless specified otherwise (you may change sort options at sub-tree label)
-Natural Ordering | ab1, ab2, ab7, ab10, ab20 | N/A
-Numeric Ordering | 01, 02, 4, 04 | Leading zeroes are not taken into account when ordering numerically
+![Sorting options in the locked editor](images/tree-options-sorting.png)
 
-End users will not be able to view the **Tree** or its Graphs until you
-publish it.  To edit a **Tree**, you will be required to lock it for your use
-by pressing the **Edit Tree** button.
-The locking is designed to prevent multiple users from editing a **Tree**
-simultaneously.
+| Sorting type | When to use it |
+| --- | --- |
+| Manual Ordering (No Sorting) | Put critical devices first by hand. |
+| Alphabetic Ordering | Sort text labels alphabetically. |
+| Natural Ordering | Keep numbered names in the order port1, port2, port10. |
+| Numeric Ordering | Compare numeric labels by value, ignoring leading zeroes. |
 
-When a Tree is locked, you can drag & drop the **Sites**, **Devices** and
-**Graphs** over to the Tree menu.  To add a 'Root Branch', simply press the
-**Add Root Branch** button; once you have Root Branches, you may right click on
-them to create sub-branches on the Tree.
+## Verify the tree
 
-When you single click on a **Site**, the **Devices**, and **Graphs** associated with
-that **Site** should appear in their respective sections.  You can also type into
-the Search fields above the various sections to drill into them.  You can also shift-click
-and control-click on the objects within a section to drag & drop multiple objects
-at one time.
+Open **Graphs** in Tree View as a reader. Expand **Core systems** and select
+**Core Linux**. A tree root can be empty even when devices below it have
+graphs. If a graph appears in Preview but is missing here, check the tree
+entry, filters and [permissions](Permission-Model.md).
 
-Don't forget to press **Finish Editing Tree** to unlock your **Tree** before
-finishing your editing session.
+![Disk space and load in the Core Linux branch](images/tree-view.png)
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group
