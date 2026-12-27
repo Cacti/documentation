@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="180" viewBox="0 0 960 180" role="img" aria-labelledby="title desc">
+  <!-- Copyright (C) 2004-2026 The Cacti Group. GPL-2.0-or-later. -->
+  <title id="title">Estimate polling work</title>
+  <desc id="desc">300-second step → 288 intervals per day, 60-second step → 1,440 intervals per day</desc>
+  <rect width="960" height="180" fill="#ffffff"/>
+  <g font-family="Arial, sans-serif" font-size="20" font-weight="600" text-anchor="middle">
+  <rect x="42" y="16" width="350" height="64" rx="9" fill="#e9f4ef" stroke="#93beab" stroke-width="2"/>
+  <text x="217" y="55" fill="#143d34">300-second step</text>
+  <rect x="500" y="16" width="418" height="64" rx="9" fill="#e9f4ef" stroke="#93beab" stroke-width="2"/>
+  <text x="709" y="55" fill="#143d34">288 intervals per day</text>
+  <path d="M392 48H488" fill="none" stroke="#43746a" stroke-width="3"/>
+  <path d="M499 48l-12 -7v14z" fill="#43746a"/>
+  <rect x="42" y="100" width="350" height="64" rx="9" fill="#f1f5fb" stroke="#abc2dc" stroke-width="2"/>
+  <text x="217" y="139" fill="#183e61">60-second step</text>
+  <rect x="500" y="100" width="418" height="64" rx="9" fill="#f1f5fb" stroke="#abc2dc" stroke-width="2"/>
+  <text x="709" y="139" fill="#183e61">1,440 intervals per day</text>
+  <path d="M392 132H488" fill="none" stroke="#43746a" stroke-width="3"/>
+  <path d="M499 132l-12 -7v14z" fill="#43746a"/>
+  </g>
+</svg>

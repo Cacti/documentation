@@ -1,24 +1,11 @@
 # Path Settings
 
-Cacti's Path Settings include mainly the locations of core binaries that
-Cacti must call in order to operate correctly.  Generally, these binaries
-are included in the Web Server's path, but being able to override these
-settings is important, especially for debugging issues.  Cacti's Paths
-sub-tab is broken into the following sub-sections:
-
-- **Required Tool Paths** - Paths that are essential for Cacti's operation
-- **Logging** - The locations of Cacti's log files.  Log level and log
-   rotation settings are on the **Logging** tab
-- **Alternate Poller Path** - Locations for Cacti's spine binary and spine
-   config file if not in the established default locations
-- **RRD Cleaner** - Settings for Cacti's RRDfile disposal of removed RRDfiles
-   when Data Sources are removed.
-
-When using Cacti's **Remote Data Collectors** or **Remote Pollers** the
-settings that refer to a `File Path`, or `Directory Path` will be local
-to the **Data Collector**.  Therefore, you can have one set of paths for
-your Main Cacti site, and another set of paths for your Remote Poller,
-say in the case that they are on Windows.
+Open **Console > Configuration > Settings > Paths** to locate the programs
+and files Cacti uses. Paths are local to each [data collector](Data-Collectors.md).
+Check the path on the affected collector using the account that runs the
+program. A successful command in your own shell may use a different path
+or different permissions.
+Set log rotation and retention on the [Logging tab](Settings-Logging.md).
 
 ## Required Tools Paths
 
@@ -109,27 +96,17 @@ Those settings include:
 
 ## RRD Cleaner
 
-This setting defines how Cacti manages RRDfiles from **Data Sources** that have
-been removed.  By default, Cacti does not manage these files, and leaves it to
-the Cacti Administrator to pro-actively manage them.  The RRD Cleaner settings
-can be seen in the image below.  Note that unless you enable
-`RRDfile Auto Clean`, you will not see the other settings by default.
+Review these settings before removing data sources. With **RRDfile Auto
+Clean** disabled, review unmatched files in the [RRDfile Cleaner](System-Utilities.md#rrd-cleaner).
+With it enabled, deleting a data source can queue a file action.
 
-![RRD Cleaner](images/settings-paths-rrd-cleaner.png)
+![Automatic cleanup and archive directory settings](images/settings-paths-rrd-cleaner.png)
 
-Those settings include:
-
-- **RRDfile Auto Clean** - Denotes that you wish Cacti to manage RRDfiles from
-   removed **Data Sources** potentially automatically.
-
-- **RRDfile Auto Clean Method** - This is the method to perform cleanup.
-   Options include:
-
-   - **Delete** - Simply remove the files once the **Data Source** is removed
-   - **Archive** - Archive the RRDfile to an Archive directory once it's
-     removed.
-
-- **Archive directory** - The Archive directory to move old RRDfiles to.
+Choose **Archive** to keep the file in the configured **Archive directory**.
+Verify that the maintenance account can write there and that sufficient
+space is available. **Delete** permanently removes the file when maintenance
+processes the queue. Check your retention policy and backup before using it.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

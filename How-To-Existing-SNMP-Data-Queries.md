@@ -2,77 +2,34 @@
 
 ## Walkthrough: A New SNMP Data Query
 
-For SNMP Queries, you won't need to create a data retrieval script. Cacti will
-use SNMP to retrieve information. But Cacti will need additional information on
-how the indexed data is structured. Think about a table (a MIB table in this
-case); you'll have to tell Cacti about the table structure. This is done by
-defining an XML file. Basically, you have to define the index to tell Cacti
-about the number of rows and about their unique index. This index is later used
-to access each row's data. You can also define columns that serve as
-**descriptive fields** to be shown in the selection table. The XML file knows
-them as
+Start with the bundled `resource/snmp_queries/interface.xml`. Check
+whether the existing interface query already supplies the counters you
+need before creating a separate query. For a new table, see the
+[SNMP data query walkthrough](How-To-New-SNMP-Data-Queries.md).
 
-```xml
-<direction>input</direction>
-```
+An SNMP query uses an XML file to describe the table. The index identifies
+a row. Fields marked `<direction>input</direction>` describe that row.
+Fields marked `<direction>output</direction>` provide readings such as
+`ifInOctets` and `ifOutOctets` for collection.
 
-You will have to define those fields, that will be queried for the readings,
-e.g. ifInOctets, ifOutOctets, ifInErrors, …The XML file knows them as
+Compare the MIB columns with the fields in `interface.xml`.
 
-```xml
-<direction>output</direction>
-```
+![Interface table and index](images/snmp-dqw-table1.png)
 
-The following table shows the standard Interface MIB with the corresponding
-part of the `<path_cacti>/resource/snmp_queries/interface.xml` file:
+![Interface description fields](images/snmp-dqw-table2.png)
 
-![SNMP Table 1](images/snmp-dqw-table1.png)
+![Interface counters](images/snmp-dqw-table3.png)
 
-![SNMP Table 2](images/snmp-dqw-table2.png)
+Open **New Graphs** for a device with the interface query attached.
 
-![SNMP Table 3](images/snmp-dqw-table3.png)
+![Select an interface by its descriptive fields](images/r-dq-1.png)
 
-and see the corresponding table structure when defining **New Graphs** for that
-**Device**:
+Match **Index** to `ifIndex`, **Status** to `ifOperStatus`, **Description**
+to `ifDescr`, **Type** to `ifType` and **Speed** to `ifSpeed`. Select a row
+and a graph type. The graph template identifies the required series. The
+query's graph association maps those series to the XML output fields.
 
-![Creating graph for Data Query](images/r-dq-1.png)
-
-Now you can map
-
-- Index: IF-MIB::ifIndex
-
-- Status: IF-MIB::ifOperStatus
-
-- Description: IF-MIB::ifDescr
-
-- Type: IF-MIB::ifType
-
-- Speed: IF-MIB::ifSpeed
-
-All those are `<direction>input</direction>` Parameters. They serve as
-descriptive information to each row to help you identify the proper interface to
-use. Those parameters of `<direction>output</direction>` can be compared to
-output parameters of a script (see the ping.pl script in
-[Data Input Methods](How-To-Create-Data-Input-Method.md)). These are the
-readings from the device. By selecting the appropriate row (the one grayed
-out is the selected one), you tell Cacti to retrieve data from the
-interface defined by this index. But how does Cacti know, what output
-parameters it shall retrieve?
-See the Select a Graph type dropdown. It specifies a **Graph Template** defined
-for this Data Query. The Graph Template in turn references a **Data Template**
-which incorporates the needed output parameters as Data Sources. This works
-quite the same way as defined for a Data Input Method.
-
-To sum up: the SNMP XML file is somehow a **replacement** for the **Data Input
-Method** described there to be used on indexed values. It tells Cacti, what data
-it should retrieve (direction: output). To help you identifying the relevant
-indexes, the XML defines descriptive parameters (direction: input) to be
-displayed in the selection table.
-
-The walkthrough below is based on the `interface.xml` file that Cacti
-supplies.
-
-## Create a Data Query to tell cacti how to retrieve data
+## Create a Data Query to tell Cacti how to retrieve data
 
 Open **Console > Data Collection > Data Queries** and select the plus (+) icon
 to see:
@@ -125,7 +82,7 @@ their values will be taken from the appropriate device definitions. Now click
 
 ![Force the Indexes to be Hand Editable](images/r-dq-dt3.png)
 
-## Create a Graph Template to tell cacti how to present the data
+## Create a Graph Template to tell Cacti how to present the data
 
 Since creating a new **Data Query** based upon an existing Data Query called
 *SNMP - Interface Statistics* you do not need to create any **Graph Templates**,

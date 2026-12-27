@@ -1,52 +1,39 @@
 # Data Source Debugging
 
-If you are having issues with blank graphs and have done the basic checks such
-as permissions, the data source debug tool can help troubleshoot what
-information is coming into Cacti. If its checks pass and the graph is still
-wrong, or many graphs are affected, continue with
-[Troubleshoot Missing or Incorrect Graphs](Debugging.md).
+When one graph is blank, identify its [data source](Data-Sources.md)
+and check the device status first. A device that has been down can report
+stale data even when the file and template are correct.
 
-The debug tool will check the data source, graphs and permissions along incoming
-data and graph settings, such as step count, to ensure the definition matches
-the profile of the data source amongst other things.
+## Run a check
 
-The tool allows you to run a debug on one or many data sources. To request debug
-information, tick all applicable data sources you require information on, then
-select **Run Check** in the Actions drop-down list. This puts all of the
-selected data sources into debug mode. **Delete Check** removes the stored
-checks of the selected data sources.
+1. Open **Console > Troubleshooting > Data Sources**. Match the device
+   and data source to the affected graph.
+2. Select the rows and choose **Run Check**. Start with one affected
+   source and one working source from the same collector.
 
-For a single data source, you can click the data source name which will also
-put it into debug mode.
+![Data sources available for a check](images/data-debug.png)
 
-![Data Source Debug](images/data-debug.png)
+![Selection and Run Check action](images/data-debug1.png)
 
-You can see the status of each data source along with all of the checks run
-against it. Successful checks show a green checkmark, whilst failed checks show
-a red X.  Depending on the issue a recommendation will be provided for a failed
-check.
+3. Allow the collector to run. Review the status of each check and open
+   the data source name for the details.
 
-![Data Source Debug Select Data Sources](images/data-debug1.png)
+![Completed diagnostic checks](images/data-debug3.png)
 
-![Data Debug Tests Complete](images/data-debug3.png)
+## Interpret the result
 
-A summary of the checks as well as the properties of the data source
-can be displayed by clicking on the data source name.  This is useful
-for a single page view of the data source and graph details.
+| Finding | Next step |
+| --- | --- |
+| No recent sample | Match the device ID and poll time in the [Cacti log](Cacti-Log.md). |
+| A value falls outside the expected range | Compare the units and limits with the [data source template](Data-Source-Templates.md). |
+| The file step differs from the profile | Compare the existing file with the [data source profile](Data-Profiles.md) before changing intervals. |
+| Samples are current but the graph is empty | Check the graph item, selected timespan and [rendering errors](Debugging.md). |
 
-![Data Debug Test Details](images/data-debug4.png)
+![Last values, data source properties and individual results](images/data-debug4.png)
 
-This page also shows what the last values were when last polled. This is also
-useful for troubleshooting as if the data comes in out of range of your Data
-Source template, or Graph template, this could point you in the right direction.
-
-If the Web Server has write access to Cacti's RRA folder and the Data Debug
-finds an issue that it knows how to correct, it will offer you a link to make
-that correction.
-
-> **NOTE**: Devices that are down for long periods of time will report as having
-> errors since the RRDfiles associated with them will not be updated as expected
-> for an available Device.
+If Cacti offers a repair, review the proposed change and back up the affected
+file first. After correcting the cause, run the check again and verify that
+the graph advances. **Delete Check** removes the saved check results.
 
 ---
 

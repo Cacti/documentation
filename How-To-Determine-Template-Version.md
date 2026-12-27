@@ -4,7 +4,7 @@ Template XML object names combine an object-type code, a compatibility code,
 and an object identity. The compatibility code does not identify an exact
 exporting Cacti release, because several releases can share it.
 
-For example:
+Read the characters after `hash_` from left to right.
 
 ```text
 hash_040018258d1c9487a6c58dd804f4a012007664
@@ -30,7 +30,7 @@ The author's template or package version is a separate value.
 | `0100` | Cacti 1.0.x and 1.1.0 through 1.1.5. |
 | `0101` | Cacti 1.1.6 through 1.2.2. |
 | `0102` | Cacti 1.2.3 through 1.2.18. |
-| `0103` | Cacti 1.2.19 and later 1.2.x entries in the mapping. |
+| `0103` | Cacti 1.2.19 through 1.2.32. |
 | `0104` | Cacti 1.3.0 in the development mapping. |
 
 For the complete mapping, consult `include/global_arrays.php` in the selected
@@ -40,8 +40,8 @@ documentation branch.
 
 For example, the gate for a Cacti 1.2.3 installation recognizes the same `0102`
 code used by 1.2.18. Passing this gate does not prove every dependency or
-imported field is usable; review the import preview and the template author's
-requirements.
+imported field is usable. Review the import preview and the template
+author's requirements.
 
 ## Resolve an import error
 
@@ -55,9 +55,9 @@ required. Do not rewrite hash prefixes to bypass validation. See [Template
 Import](Import-Template.md) for the actual import workflow.
 
 [mapping]:
-  <https://github.com/Cacti/cacti/blob/88a8ad040979edd943774a0e338469b764d46a23/include/global_arrays.php>
+  <https://github.com/Cacti/cacti/blob/7ab8abcf18cfaefabfb821835062cf524d8b0a25/include/global_arrays.php>
 [gate]:
-  <https://github.com/Cacti/cacti/blob/88a8ad040979edd943774a0e338469b764d46a23/lib/import.php>
+  <https://github.com/Cacti/cacti/blob/7ab8abcf18cfaefabfb821835062cf524d8b0a25/lib/import.php>
 
 ---
 Copyright (c) 2004-2026 The Cacti Group

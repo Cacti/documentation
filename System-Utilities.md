@@ -1,163 +1,116 @@
 # System Utilities
 
-This section will describe **System Utilities** in Cacti.
+Open **Console > Utilities > System Utilities** on the main collector.
+Choose a read-only check before clearing a cache or deleting data.
 
-The system utilities page in Cacti contains tools used for administering
-Cacti. From this page you can do the following:
+| Symptom | First check |
+| --- | --- |
+| A graph has gaps | Compare [poller instructions](#viewing-the-poller-cache) with the [RRDfile Checker](#rrdfile-checker) results. |
+| An interface name is wrong | Check the data query cache for the device and index. |
+| A remote collector has different files | Check the [resource cache](#rebuild-resource-cache). |
+| Disk usage grew after retiring devices | Review [unmatched RRD files](#rrd-cleaner). |
+| A user cannot sign in | Filter the [login history](#view-user-login-history) by user and time. |
 
-- Rebuild poller cache.
-
-- Rebuild the resource cache.
-
-- Purge Data Source Statistics.
-
-- Rebuild the SNMP Agent cache and view the SNMP Agent notification log, when
-  SNMP Agent support is enabled.
-
-- View technical support information.
-
-- Adjust log settings.
-
-- View the user log for audits.
-
-![System Utilities](images/system-utilities.png).
-
-Some of the most important tools are listed below
+![System Utilities grouped by administrative task](images/system-utilities.png)
 
 ## Rebuild poller cache
 
-The Poller Cache will be re-generated if you select this option. Use this
-option only in the event of a database crash if you are experiencing issues
-after the crash and have already run the database repair tools. Alternatively,
-if you are having problems with a specific Device, simply re-save that Device
-to rebuild its Poller Cache. There is also a command line interface equivalent
-to this command that is recommended for large systems. NOTE: On large systems,
-this command may take several minutes to hours to complete and therefore
-should not be run from the Cacti UI. You can simply run
-'php -q cli/rebuild_poller_cache.php --help' at the command line for more
-information.
+The poller cache tells each collector what to read. If only one device has
+stale instructions, save that device again and inspect **View Poller Cache**.
+For a system-wide **Poller Interval** change, rebuild the whole cache after
+saving the new interval. Skipping this step can cause gaps in collection.
+
+1. On a small system, choose **Rebuild Poller Cache**. On a large system,
+   plan a maintenance window and use the command line. From the Cacti
+   directory, run `php -q cli/rebuild_poller_cache.php --help` as the poller
+   account to review the available options. The help command makes no changes.
+2. Wait for the rebuild to finish. Check **View Poller Cache** for a known
+   device and confirm that the expected commands or OIDs appear.
+3. After the next scheduled collection, verify that the timestamp advances
+   in the [data source](Data-Debug.md). If it does not, check the
+   [poller log](Cacti-Log.md) before repeating the rebuild.
+
+## Technical support
+
+Open **Technical Support** to compare the last poll duration and process
+count with the polling interval. A run that repeatedly exceeds the interval
+can leave gaps. Check [collector capacity](Size-a-Collector.md) before
+increasing concurrency.
+
+![Poller timing and process counts](images/system-utilities-poller.png)
+
+Review PHP memory and database connection limits alongside the recommendations
+for this server. Recheck after a hardware change. Remove private hostnames,
+paths and account details before sharing diagnostic output.
+
+![Database variables and suggested values](images/system-utilities-db.png)
 
 ## Rebuild resource cache
 
-`Console > Utilities > System Utilities > Rebuild Resource Cache`
-
-When operating multiple Data Collectors, Cacti attempts to maintain state for
-key files on all Data Collectors.  This includes all core, non-install related
-website and plugin files.  When you force a Resource Cache rebuild, Cacti clears
-the local Resource Cache and rebuilds it at the next scheduled poller start.
-This triggers all Remote Data Collectors to recheck their website and plugin
-files for consistency.
+Use **Rebuild Resource Cache** when remote collectors need to check core and
+plugin files again. Cacti clears the local inventory and rebuilds it at the
+next scheduled poll. Check that each remote collector reconnects and finishes
+its file check.
 
 ## Purge Data Source Statistics
 
-`Console > Utilities > System Utilities > Purge Data Source Statistics`
-
-This option purges all existing Data Source Statistics from the database.  If
-Data Source Statistics is enabled, collection starts again on the next Data
-Collector pass.
+**Purge Data Source Statistics** clears the active statistics tables and
+their caches. It leaves RRD files intact. It also leaves historical
+statistics partitions intact. Save any current statistics you need
+before purging. If collection remains enabled, Cacti starts collecting new
+statistics on the next pass.
 
 ## SNMP Agent utilities
 
-These utilities are shown only when SNMP Agent support is enabled.
+Enable [SNMP Agent support](SNMP-Agent.md) to see these tools.
 
-- **View SNMP Agent Cache** - Shows all objects being handled by the SNMP Agent.
-- **Rebuild SNMP Agent Cache** - Clears and re-generates the SNMP cache.  It
-  takes another poller run to restore the SNMP cache completely.
-- **View SNMP Agent Notification Log** - Shows the latest events the SNMP Agent
-  has handled in relation to the registered notification receivers.
+- **View SNMP Agent Cache** lists the objects the agent handles.
+- **Rebuild SNMP Agent Cache** clears the cache. Allow another polling
+  cycle before checking the complete list.
+- **View SNMP Agent Notification Log** shows events for registered receivers.
 
-See [SNMP Agent and Notification Receivers](SNMP-Agent.md) for how the cache
-and the receivers are used.
+## RRD cleaner
 
-### Technical support
+Open **Console > Utilities > RRDfile Cleaner** on the main
+collector. A file without a matching Cacti data source may still contain
+history you need. Verify the storage path and backups before scheduling work.
 
-Cacti technical support page.  Used by developers and technical support
-persons to assist with issues in Cacti.  Includes checks for common
-configuration issues.  There are also built-in checks that help you tune
-your Cacti installation.
+> **Bulk actions ignore the filters.** Both **Delete All** and **Archive All**
+> operate on every unmatched file in the inventory, including other pages.
+> Use the row checkboxes to act on a subset.
 
-For example, in the technical support section under the summary, you will see a
-calculation for how many MySQL connections you should have. (Cacti 1.2.16+)
-You will also see poller information such as the last polling time, process
-count and more detailed info that can be used for a quick view of how the
-system is configured.
+1. Check for pending work. Wait for maintenance to process existing actions
+   before choosing **Rescan**. A successful scan replaces the inventory
+   and clears the pending action queue.
+2. Select **Rescan** and check **Last Scan**. Cacti compares the RRD files
+   with known data sources and skips the archive directory inside the RRA
+   directory. With proxy storage, Cacti uses the proxy file list.
+3. Filter by **Search** and **Time Since Update**. Check the file path,
+   modification time and device history. A recently retired device can
+   still have a recent update.
+4. Select the individual files. Choose **Archive** to move them to the
+   configured archive directory or **Delete** to remove them permanently.
+5. Wait for maintenance to run. Verify the archived files at their
+   destination or confirm removal before scanning again.
 
-![System Utilities](images/system-utilities-poller.png).
+![Unmatched RRD files and their last modification times](images/system-utilities-rrdcleaner.png)
 
-You will also see all of the system variables such as allocated PHP memory
-as well as MySQL variables.
+Check **Console > Configuration > Settings > Paths** before retiring data
+sources. If **RRDfile Auto Clean** is enabled, removing a data source can
+queue the configured **RRDfile Auto Clean Method** automatically.
 
-![System Utilities](images/system-utilities-db.png)
+![Automatic cleanup method and archive path](images/rrd-autoclean.png)
 
-Any Variable appearing in red indicates a subpar setting and should be looked
-at. The recommendations are dynamic in that they change when more system
-resources are detected, so if you upgrade your server hardware be sure to check
-back to this page to get the most out of your new hardware.
+## RRDfile Checker
 
-### RRD cleaner
+Open **Console > Troubleshooting > RRDfile Checker** on the
+main collector to investigate missing files, stale values, write errors
+and differences between the file and its data source definition.
+Use **Number of RRDfile Check Processes** to control concurrency. Check
+runtime and disk load before increasing it.
 
-`Console > utilities > System Utilities > RRDfile Cleaner`
-
-When you delete Data Sources from Cacti, the corresponding RRDfiles are not
-removed automatically. Use this utility to facilitate the removal of
-these old files.
-
-In system utilities you can manually start the RRD cleaning procedure.
-You can either archive the selected RRDs
-or have them deleted in the next polling cycle.
-
-![System Utilities](images/system-utilities-rrdcleaner.png)
-
-RRDfiles can also be scheduled to be removed automatically. This option can
-be configured in `Console > Configuration > Settings > Paths` by selecting
-the RRDfile autoclean selection.
-
-![System Utilities](images/rrd-autoclean.png)
-
-In the development source, the cleaner is its own menu entry,
-`Console > Utilities > RRDfile Cleaner`, and requires the
-**Settings/Utilities** permission.  The entry is not shown on a
-**Remote Data Collector**.  To use it:
-
-1. Press **Rescan**.  Cacti lists the RRDfiles found under the `rra`
-   directory, or reported by the RRDtool Proxy Server when that storage
-   location is selected, that no **Data Source** in Cacti uses.  Files in the
-   **Archive directory** are skipped when that directory is inside the `rra`
-   directory.  The legend shows the total size and the time of the
-   **Last Scan**.
-2. Narrow the list with **Search** and **Time Since Update**, which filters on
-   how long ago each file was last modified.
-3. Select files and choose **Delete** or **Archive** from the action
-   drop-down, or press **Delete All** or **Archive All** to schedule every
-   listed file.
-
-The page only schedules the work.  The files are deleted, or moved to the
-**Archive directory** set on the Paths tab, by Cacti's maintenance process
-during a later polling cycle.  A deleted file cannot be recovered by Cacti.
-
-### RRDfile Checker
-
-`Console > utilities > System Utilities > RRDfile Checker`
-
-The RRDfile checker is a tool that scans all RRDfiles at a
-scheduled time and tests the stored data:
-
-- Stale values for 1 or 24 hours
-- Whether the file is updated regularly
-- Incorrect file read/write access
-- Whether the Database Data Source objects match the RRDfiles Data Sources
-
-For very large Cacti installs the **RRDfile checker** can take quite
-a long time to complete.
-You can set the number of concurrent parallel processes in `Console > Configuration > Settings > Data`
-
-In the development source, the checker is found at
-`Console > Troubleshooting > RRDfile Checker`, the settings tab is labeled
-**Data/Statistics**, and the page requires the **Settings/Utilities**
-permission.  The entry is not shown on a **Remote Data Collector**.  The check
-is disabled by default; until **Enable RRDfile Check** is checked in
-[Data Settings](Settings-Data.md#rrdfile-checker), the page only reports that
-the check is disabled.
+Select **Enable RRDfile Check** under [Data/Statistics](Settings-Data.md#rrdfile-checker).
+The check is off by default. Both RRD utilities require **Settings/Utilities**.
 
 When enabled, the main **Data Collector** starts `poller_rrdcheck.php` in the
 background at the end of each polling cycle, and the check runs when the
@@ -182,29 +135,22 @@ from the database.  Cacti's daily maintenance removes findings older than the
 **Result Retention** set in
 [Data Settings](Settings-Data.md#rrdfile-checker), which defaults to 1 week.
 
-### Viewing Change log from system utilities
+## Viewing Change log from system utilities
 
-With Cacti 1.2.16+, you are now able to view the CHANGELOG information up to the
-version your server is currently running.  This is available via the system
-utilities menu which is useful for seeing what fixes and occasional features are
-included in your version.
+Open **Technical Support** to read the changelog shipped with this
+installation. Compare its version with the [release notes](Version-Specific-Release-Notes.md)
+before planning an upgrade.
 
-![System Utilities](images/change-log-sysutils.png)
+![Changes included in the installed version](images/change-log-sysutils.png)
 
-### View user login history
+## View user login history
 
-`Console > utilities > System Utilities > View user Log`
+Open **View User Log** with the **Settings/Utilities** permission.
+On the main collector you can also use **Console > Utilities > User Log**.
 
-In system utilities you are able to view a log of user logins
-both successes and failures. The Log will also show what Client IP address
-the login originated from along with info
-if the login was based on password or token-based login.
+![Login results by user, time and source address](images/system-utilities-viewulog.png)
 
-![System Utilities](images/system-utilities-viewulog.png)
-
-In the development source, the log is its own menu entry,
-`Console > Utilities > User Log`, titled **User Login History**, and requires
-the **Settings/Utilities** permission.  Each row shows the **User**,
+Each row shows the **User**,
 **Full Name**, **Authentication Realm**, **Date**, **Result** and
 **IP Address** of one login attempt.  The **Result** is one of:
 
@@ -226,45 +172,41 @@ Cacti's daily maintenance also removes entries older than the **User Log
 Retention** set in [Authentication Settings](Settings-Auth.md#overview), which
 defaults to 1 year.
 
-### View boost update status and stats
+## View boost update status and stats
 
-`Console > Utilities > System Utilities > View Boost Status`
+Open **View Boost Status**. Compare the last start time, run duration and
+average record size with the [Boost settings](Settings-Performance.md).
+If writes fall behind, check whether each run finishes before the next
+scheduled update.
 
-In this view you can see statistics on how Boost is running. You will be able to see
-information such as when the last time Boost started, how long it ran for,
-and the average Boost record size.
+![Current Boost status](images/system-utilities-boost1.png)
 
-![System Utilities](images/system-utilities-boost1.png)
+![Timing and record statistics from previous runs](images/system-utilities-boost2.png)
 
-![System Utilities](images/system-utilities-boost2.png)
+## Viewing the Data Source Query Cache
 
-### Viewing the Data Source Query Cache
+Choose **View Data Query Cache** to compare the indexed fields returned by a
+[data query](Data-Queries.md) with the label on a graph. For example, a stale
+interface description can affect a legend even when traffic values are current.
 
-`Console > Utilities > System Utilities > View Data Source Query Cache`
+![Cached data query fields by device and index](images/system-utilities-viewdqcache.png)
 
-The Data Query Cache stores information gathered from Data Query input types.
-The values from these fields can be used in the text area of Graphs for Legends,
-Vertical Labels, and GPRINTs as well as in CDEFs.
+## Viewing the Poller Cache
 
-![System Utilities](images/system-utilities-viewdqcache.png)
+Choose **View Poller Cache** to check which command or OID the collector
+will use. Match the device and data source before testing the command.
+Treat the output as sensitive when sharing a screenshot.
 
-### Viewing the Poller Cache
+![Collection instructions for individual data sources](images/system-utilities-viewpcache.png)
 
-`Console > Utilities > System Utilities > View Poller Cache`
+## Viewing System log via System Utilities
 
-This is the data that is being passed to the poller each time it runs.
+Open **Log Administration** to inspect the raw [Cacti log](Cacti-Log.md).
+Search for the device ID and the time of the failed poll. The raw log
+can show numeric IDs where the formatted log displays device names.
 
-![System Utilities](images/system-utilities-viewpcache.png)
-
-### Viewing System log via System Utilities
-
-You are able to view the system log via the System utilities
-page. This will show the RAW log.
-This slightly differs from the view log tab as the device names
-will show the device ID rather than
-the Device name. This is the same view as when you read the log in the OS.
-
-![System Utilities](images/system-utilities-viewclog.png)
+![Raw log entries with timestamps and device IDs](images/system-utilities-viewclog.png)
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

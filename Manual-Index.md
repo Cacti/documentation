@@ -19,6 +19,18 @@ Browse by task: [get started](#get-started), [use Cacti](#use-cacti),
 
 ## Get Started
 
+- [Visual guide to Cacti](Visual-Guide.md)
+  - [Choose a device and collector](Visual-Devices.md)
+  - [Create graphs and publish a tree](Visual-Graphs.md)
+  - [Read and compare measurements](Visual-Viewing.md)
+  - [Trace data sources and retention](Visual-Storage.md)
+  - [Map inputs to graph values](Visual-Inputs.md)
+  - [Trace a template change](Visual-Templates.md)
+  - [Check calculations and legends](Visual-Presets.md)
+  - [Plan discovery and check results](Visual-Automation.md)
+  - [Check access and reporting](Visual-Access.md)
+  - [Check system settings](Visual-Settings.md)
+
 <a id="start-here"></a>
 
 Install Cacti, learn how it works, and create the first graphs.
@@ -56,11 +68,11 @@ View graphs, set personal preferences, and schedule reports.
 - [Viewing Graphs](Viewing-Graphs.md)
 - [User Profile](User-Profile.md)
 - [Themes and Plugin Appearance](Themes.md)
-- [Reports User](Reports-User.md)
+- [Create and send a report](Reports-User.md)
 - [Report Items](Reports-Items.md)
 - [Report Preview](Reports-Preview.md)
-- [Report Events](Reports-Events.md)
-- [Other Report Management Options](Reports-Other-Options.md)
+- [Check the schedule and report history](Reports-Events.md)
+- [Add graphs or devices to a report](Reports-Other-Options.md)
 
 ## Administer Cacti
 
@@ -107,7 +119,7 @@ authentication method.
 
 ### Reports and Notifications
 
-- [Reports Administration](Reports-Admin.md)
+- [Manage reports and ownership](Reports-Admin.md)
 - [Admin Notifications](Admin-Notifications.md)
 - [SNMP Agent and Notification Receivers](SNMP-Agent.md)
 

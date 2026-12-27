@@ -1,105 +1,102 @@
 # How to Graph Your Network
 
-Create a device, select its measurements, and verify collection before adding
-its graphs to a tree. The manual workflow below is useful for a first device.
-[Automation](Automation-Networks.md) can perform these tasks for larger sets of
-devices once its discovery and graph rules are configured.
+This example adds a disk graph for the Linux host running the collector.
+The same steps work for a switch port once you choose an SNMP template and
+the interface query. The screenshots show the Emerald theme on the Cacti
+1.3 development build with sample data.
 
 ## Creating a Device
 
-Open **Console > Management > Devices** and click **Add**. Enter a description
-and address, choose the responsible data collector, and select a suitable
-[Device Template](Device-Templates.md). The template supplies associated graph
-templates and data queries; it does not restrict you to those defaults.
+1. Open **Console > Management > Devices**. Search for the host first. If it
+   already exists, open its record and check its associated queries below.
+2. To add a device, select **Add** (+). Give it a recognizable **Description**.
+   The example uses **Core Linux**.
+3. Select **Main Poller** and **Local Linux Machine** for this example. Set
+   **Hostname** to `127.0.0.1`, **SNMP Version** to **Not In Use**, and
+   **Downed Device Detection** to **None**. Select **Create**.
 
-![Adding a New Device](images/new-device.png)
+![Local Linux Machine on the main poller](images/new-device.png)
+
+The scripts in this template run on the collector. Use these settings only
+to monitor the collector itself. For a remote switch, enter its address and
+choose a suitable template such as **Generic SNMP Device**. If a template
+is missing, check [Device Templates](Device-Templates.md).
 
 ### Device Field Definitions
 
-- **Description** identifies the device in lists and default graph titles.
-- **Hostname** is the device's address or resolvable DNS name.
-- **Device Template** associates collection and graph definitions.
-- **Poller Association** determines which collector reaches the device.
-- **Site** groups devices by location.
-- **Notes** records local information about the device.
-- **Disable Device** stops collection while retaining its configuration.
+**Poller Association** determines which collector contacts the device.
+**Device Site Association** groups devices by location. **Disable Device**
+lets you save a device without starting collection. See [Devices](Devices.md)
+for the other fields and a command-line example.
 
 ### Availability/Reachability Options
 
-Choose a downed-device detection method appropriate to the device. Cacti can
-use SNMP, ping, both, either, or no availability test. A failed availability
-check can prevent measurements from being collected even when another
-protocol is reachable.
-
-For ping checks, select the method, port where applicable, timeout, and retry
-count. ICMP permissions depend on the poller engine and operating system.
-Test connectivity from the collector assigned to the device.
+Choose a check that the assigned collector can run and the device can
+answer. For example, a firewall can block ICMP pings even when the device
+responds to SNMP requests. A failed availability check can prevent polling.
 
 ### SNMP Options
 
-Configure the SNMP version and credentials accepted by the device:
-
-- **SNMPv3** supports authentication and privacy. Prefer `authPriv` with
-  mutually supported SHA and AES protocols where the device supports them.
-- **SNMPv2c** supports 64-bit counters, but its community is not encrypted.
-  Restrict access to trusted collectors and networks.
-- **SNMPv1** is for legacy devices and does not support 64-bit counters.
-
-Set the SNMP port, timeout, retries, and maximum OIDs per request. Start with
-values the device supports; increase request sizes only after verifying that
-responses are complete and collection remains reliable.
+For a switch, match the agent's SNMP version, port and credentials. Grant
+the collector read access to the required interface counters. Check the
+timeout and retry settings if larger queries fail.
 
 ### Security Options for SNMP V3
 
-Choose the security level, username, authentication protocol and passphrase,
-privacy protocol and passphrase, and context or engine ID when required.
-The protocols offered depend on Cacti settings and the installed SNMP builds.
-The development defaults use SHA authentication and AES privacy. MD5 and DES
-are legacy algorithms and can be hidden by policy or unavailable in the build.
+Match the agent's user name, security level, authentication settings and
+privacy settings. Supply a context or engine ID if the agent requires it.
+Check the protocols available on both the device and the collector.
 
 #### SNMP Retrieval Types
 
-Cacti's PHP paths can use PHP's SNMP extension or external Net-SNMP tools.
-The extension supports SNMPv1, v2c, and v3; Cacti can select external tools for
-protocol combinations unavailable in the extension. Spine uses Net-SNMP
-through its C library. Verify the actual PHP, Net-SNMP, and Spine builds rather
-than assuming all offered algorithms are available on every platform.
+Cacti can use the PHP SNMP extension or external Net-SNMP tools. Spine
+uses the Net-SNMP library. Test from the collector that polls the device.
 
 ### Verify device discovery
 
-Save the device and check the SNMP information and any error shown on the edit
-page. Review **Associated Data Queries** and **Associated Graph Templates**.
-If a query has no rows, run its verbose query to check connectivity, OIDs,
-indexes, and credentials before creating graphs.
+Open the saved device. Under **Associated Graph Templates**, check for
+**Is Being Graphed** before adding another graph. The Local Linux Machine
+template can create the load and memory graphs when you save the device.
 
-For interface traffic, prefer the 64-bit counter graph type when the device
-and selected SNMP version support it. See [Data Queries](Data-Queries.md) for
-query-to-template mappings and [Device Management](Devices.md) for other
-availability and collection settings.
+![Existing graphs and the partition query](images/navigation-layout-subpanel.png)
+
+Under **Associated Data Queries**, check that **Unix - Get Mounted
+Partitions** returned rows. For a switch, check **SNMP - Interface
+Statistics** instead. If the query returns no rows, run the verbose query
+and check the [data query configuration](Data-Queries.md).
 
 ## Creating the Graphs
 
-Open **Console > Create > New Graphs** or use **Create Graphs for this Device**
-from the device page. Select the device, then choose the graph templates or
-query rows to graph. For indexed queries, choose the appropriate graph type
-before clicking **Create**.
+Open **Console > Create > New Graphs** or use **Create New Graphs** on the
+saved device.
+In the default **Modern** filter layout, use the pencil beside **Layouts**
+to edit filters. With **Legacy** filters, choose the device on the page.
 
-![Creating New Graphs](images/new-graphs.png)
+1. Find **Unix - Get Mounted Partitions**. Check the row for the mount
+   point you want to monitor. The example uses `/srv`.
+2. For a switch, select the interface row instead. If a graph type selector
+   appears, choose a traffic graph. Use 64-bit counters when the device and
+   SNMP version support them.
+3. Select **Create** below the rows. The button beside **New Graph Template**
+   is for a separate selection. If prompted, supply the template values and
+   confirm. Check the name in the creation message.
 
-Fill in any per-graph values requested by the templates and complete creation.
-Creating a graph defines collection; it does not immediately provide historical
-measurements. Allow scheduled polling to produce enough valid samples for the
-selected data-source type.
+![The selected partition and its Create button](images/new-graphs.png)
 
 ## Verify and publish
 
-1. Check the device's status and the [Cacti log](Cacti-Log.md) after polling.
-2. Open the graph under **Console > Management > Graphs**. For blank graphs,
-   inspect [Data Source Debugging](Data-Debug.md) and the RRD last update.
-3. Add the graph or device to a [Tree](Trees.md), publish the tree, and grant
-   the intended users access.
-4. Confirm the result in [Viewing Graphs](Viewing-Graphs.md) with an account
-   that has the intended permissions.
+1. Open **Console > Management > Graphs**. Look for **Core Linux - Available
+   Disk Space**. Open it and check that the used and free inputs point to
+   the same partition.
+2. Wait for scheduled polling. A counter rate needs two valid readings.
+   If the graph stays empty, [check the source](Visual-Storage.md) and
+   [diagnose stale graphs](Diagnose-Stale-Graphs.md).
+3. Add the device or graph to a [tree](Trees.md). Publish it and check
+   access with a reader account.
+
+![Used and free space on the sample partition](images/guide/disk-graph.png)
+
+To add more devices, review the [discovery and graph rules](Visual-Automation.md).
 
 ---
 

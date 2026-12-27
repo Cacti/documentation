@@ -1,27 +1,19 @@
 # Data Input Methods
 
-Data Input Methods allow Cacti to retrieve data to insert into RRDfiles based
-upon a mapping controlled by **Data Templates** and their corresponding **Data
-Sources**.  These resulting **Data Templates** and **Data Sources** can then be
-used to create **Graph Templates** and **Graphs**.
+Choose a data input method to tell the collector how to retrieve values.
+A [data template](Data-Source-Templates.md) maps the method's output fields
+to named series in an RRD file. A graph template chooses which series to plot.
 
-Cacti includes a number of built in **Data Input Methods** for **SNMP** data and
-for **Script**, **Script Server** and **SNMP Data Queries**.
-
-Outside of the built in **Data Input Methods**, the Cacti Administrator can
-create virtually any **Data Input Method** based upon a **Script**, or a PHP
-**Script Server** script.  The **Script** based **Data Input Method** allows
-Cacti to virtually collect data from anywhere, though the built in **SNMP** and
-**Script Server** methods provide the greatest scalability in Cacti.  Both
-**Data Queries**, and PHP **Script Server** topics will be covered in later
-sections of the documentation.
+For a single SNMP value, try **Get SNMP Data**. For a table of interfaces
+or disks, use an indexed method with a [data query](Data-Queries.md).
+For a local command, use **Script/Command**. PHP functions that run in the
+[script server](PHP-Script-Server.md) can reuse a running interpreter.
 
 ## Creating a Data Input Method
 
-To create a new **Data Input Method**, open **Console > Data Collection > Data
-Input Methods**. Select the plus (+) icon on the right to add a new **Data
-Input Method**. You will
-be presented with a few fields to populate on the following screen.
+Open **Console > Data Collection > Data Input Methods**. Check whether an
+existing method supplies the fields you need. To add one, select **Add** (+)
+and complete the following fields.
 
 ###### Table 11-1. Field Description: Data Input Methods
 
@@ -133,60 +125,38 @@ screen when finished.
 
 ## Making Your Scripts Work With Cacti
 
-The simplest way to extend Cacti's data gathering functionality is through
-external scripts. Cacti comes with a number of scripts out of the box which are
-located in the `scripts/` directory. These scripts are used by the **Data Input
-Methods** that are present in a new installation of Cacti.
+Test the command as the collector account on the host that runs the poll.
+Use absolute paths and check read and execute permissions. The `scripts/`
+directory in your Cacti installation contains examples.
 
-To have Cacti call an external script to gather data you must create a new
-**Data Input Method**, making sure to specify Script/Command for the Input Type
-field. See the previous section, [Creating a Data Input
-Method](Data-Input-Methods.md#creating-a-data-input-method) for more
-information about how to create a
-**Data Input Method**. To gather data using your **Data Input Method**, Cacti
-executes the shell command specified in the Input String field. Because
-of this, you can have Cacti run any shell command or call any script which can
-be written in almost any language.
+For one output field, print only the value. A process count might look
+like this.
 
-What Cacti is concerned with is the output of the script. When you define your
-**Data Input Method**, you are required to define one or more output fields. The
-number of output fields that you define here is important to your script's
-output. For a **Data Input Method** with only one output field, your script
-should output its value in the following format:
-
-```console
-<numeric value>
-```
-
-For example, a script that outputs the number of running processes might
-output the following:
-
-```console
+```text
 67
 ```
 
-A script for a **Data Input Method** with more than one output field outputs
-all values on one line in this format:
+For multiple fields, print one line of space-separated `name:value`
+pairs. For example, report the one-, five- and fifteen-minute load averages
+using the exact field names from the method.
 
-```console
-<fieldname_1>:<value_1> <fieldname_2>:<value_2> ... <fieldname_n>:<value_n>
+```text
+1min:0.40 5min:0.32 10min:0.01
 ```
 
-If you wrote a script that outputs the 1, 5, and 15 minute load average of a
-Unix machine and in Cacti named the output fields '1min', '5min', and '15min',
-the output of the script should look like the following:
+The bundled Linux script `scripts/loadavg_multi.pl` labels the third
+value `10min` even though it reads the 15-minute average. Keep the
+[existing field name](Visual-Templates.md) when mapping that output.
 
-`1min:0.40 5min:0.32 15min:0.01`
-
-Cacti runs a script as the user that the data collector runs as. Sometimes a
-script may work correctly when executed as root, but fails due to permissions
-problems when executed as a less privileged user.
+Keep units and diagnostic messages out of the result. If a graph stays
+empty, compare the returned field names with the method, then verify each
+output mapping in the data template. Check the poller log for timeouts
+and permission errors.
 
 ## Walkthrough
 
-You can find a detailed example of how to create a complete Graph from
-simple command output in the following example
-[How To Create a Data Input Method](How-To-Create-Data-Input-Method.md).
+Follow [Create a data input method](How-To-Create-Data-Input-Method.md)
+to take a script result through the data and graph templates to a device.
 
 ---
 

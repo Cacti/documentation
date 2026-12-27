@@ -1,15 +1,13 @@
 # How To Work with Data Queries
 
-This page shows how to define the index of an SNMP data query. The index is the
-hardest part of a data query. It identifies each row that Cacti finds, so you
-must get it right. You need the SNMP walk of the table that you want to query
-and a basic understanding of [Data Queries](Data-Queries.md).
+Choose an index that identifies exactly one row in an SNMP table. Walk
+the table from the collector and compare the index with the descriptive
+fields for two or more rows. See [Data Queries](Data-Queries.md) for the
+XML field definitions.
 
-The page covers three cases:
-
-- The table has an index OID.
-- The index is a string that you must parse out of the OID.
-- The table has no index, so you create one from part of the OID.
+- Use the table's index OID when it supplies a unique value for each row.
+- For a string index, extract the identifying part of the OID.
+- If there is no index column, derive the index from the OID suffix.
 
 The verbose query samples show the steps that Cacti takes. They are abbreviated
 and come from an older release. Current releases word some lines differently

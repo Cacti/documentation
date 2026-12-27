@@ -161,5 +161,7 @@ before newer spikes.  However, newer spikes in one RRA can still be overwritten
 before older spikes in a different RRA, since the thresholds are different per
 RRA:DS pair.
 
+Before modifying samples, confirm that you can [restore the original files](Restore-Cacti.md).
+
 ---
 Copyright (c) 2004-2026 The Cacti Group

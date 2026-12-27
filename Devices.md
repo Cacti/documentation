@@ -18,9 +18,9 @@ Choose the measurements to graph after you save it.
    and their requirements in [Device Templates](Device-Templates.md).
 4. Choose the **Downed Device Detection** method and configure the credentials
    required by your data inputs. To stage the device before polling begins,
-   select **Disable Device**. Save the device.
+   select **Disable Device**. Select **Create** for a new device.
 
-![Hostname, collector and template fields](images/add-device-screen.png)
+![Local device, collector and template settings](images/new-device.png)
 
 **Device Site Association** groups devices by site. **Location** records a more
 specific place, such as a rack. Use **External ID** to associate the device
@@ -100,9 +100,10 @@ then clear **Disable Device** and save. For rule-based onboarding, see
 2. Review **Associated Data Queries**. For an interface graph, confirm that
    the query returns the intended interfaces. Run the verbose query if the
    rows are missing. See [Data Queries](Data-Queries.md).
-3. Select **Create Graphs for this Device**, choose the template or query rows
-   and create the graphs. Allow enough poll cycles for the first valid
-   measurement. A counter rate requires two readings.
+3. Check **Associated Graph Templates** for graphs already created. To add
+   a missing graph, open **Console > Create > New Graphs**, choose the
+   device and select the template or query rows. A counter rate requires
+   two valid readings.
 4. Open the graph under **Console > Management > Graphs**. If it stays blank,
    check the data source's last update and the collector log. See
    [Data Source Debugging](Data-Debug.md) and

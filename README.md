@@ -17,6 +17,9 @@ The device list of a Cacti 1.3 development server in the Emerald theme. See
 
 ## Getting Started
 
+[Browse the illustrated guides](Visual-Guide.md) to follow a device from
+setup to its first graph, compare measurements and check access.
+
 Follow this sequence for a new installation:
 
 1. [Check requirements](Requirements.md).

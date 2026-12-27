@@ -2,21 +2,22 @@
 
 A Cacti data source connects a collection definition to an RRD file. Each file
 can contain more than one named RRDtool series, such as `traffic_in` and
-`traffic_out`. Graphs refer to those series; they do not each require a separate
-collection definition.
+`traffic_out`. Several graphs can use the same series.
 
 ## Counts and reuse
 
 A switch with traffic graphs for 24 ports can have 24 Cacti data sources and
 24 RRD files, each with inbound and outbound series. Additional graphs can
-reuse those sources. Reuse depends on the template and creation settings;
-creating another graph does not guarantee reuse in every case.
+reuse those sources, depending on the template and the settings you choose
+when you create the graph.
 
 Poller statistics count collection items and processed RRD files separately.
 Do not treat `DataSources` in the poller log as a universal count of RRD files,
 graphs, or the rows shown on the Data Sources management page.
 
-Check device-level counts under **Console > Management > Devices**:
+Open **Console > Management > Devices**. Core Linux has seven graphs and eight
+data sources. Its memory graph uses two sources, while the load graph uses
+three series from one source. [Trace the files and inputs](Visual-Storage.md).
 
 ![Device data sources](images/device-datasource.png)
 
@@ -25,8 +26,8 @@ Check device-level counts under **Console > Management > Devices**:
 Storage depends on the number of series, sampling interval, archive rows,
 consolidation functions, and retention defined by the
 [Data Source Profile](Data-Profiles.md). Use the profile's estimate and inspect
-representative files with `rrdtool info`; there is no single file size for all
-one-minute or five-minute data sources.
+representative files with `rrdtool info`. File sizes can vary even when
+sources have the same sampling interval.
 
 Changing a profile or template does not automatically convert an existing RRD
 file's layout. Plan and back up any migration of existing data separately from

@@ -1,17 +1,45 @@
 # Automation Networks
 
-This section will describe **Automation Networks** in Cacti.
+Use **Console > Automation > Networks** to define where discovery runs.
+Start with a small, approved range and keep **Automatically Add to Cacti**
+off until you have checked the results.
 
-Adding a network to scan with built-in automation is easy. On the main console
-click Automation. Once on the below page click the + on the top right of the
-page.
+![Configured networks and their schedules](images/automation-network-main.png)
 
-![Automation Networks](images/automation-network-main.png)
+## Define the scope
 
-You will now see the below page. If you want to scan 192.168.1.0/24, you would
-enter that in the subnet range textbox then enter the subnet in CIDR format.
+1. Choose **Add**, name the network and select the collector that can
+   reach the target devices. Confirm the site for new devices.
+2. Enter the approved range in **Subnet Range**. For example,
+   `192.0.2.0/28` illustrates CIDR notation. Replace it with your range
+   and list any exclusions.
+3. Choose a schedule, thread count and run limit appropriate for the
+   collector. Avoid overlapping discovery with other heavy jobs.
 
-Other important options are
+![Discovery range, collector and schedule](images/automation-networks-edit1.png)
+
+The default **Maximum Addresses per Network** is 65,536. Check
+[General Settings](Settings-General.md#automation-settings) for the local
+limit. Cacti rejects an oversized range when saving and skips an existing
+network above the limit. Split the range into smaller networks.
+
+## Verify the first run
+
+Select the [SNMP options](SNMP-Options.md) for this network. Check the
+[device rules](Device-Rules.md), enable the network and save.
+
+![Reachability checks and SNMP option set](images/automation-reachability-settings.png)
+
+Select the network, choose **Discover Now** and review
+[Discovered Devices](Discovered-Devices.md). Compare one expected device
+and one exclusion with your inventory. Check identification and template
+selection before allowing automatic additions.
+
+![Discovery action on a selected network](images/automation-networks.png)
+
+![Discovery process from reachability to device selection](images/automation-flow3.png)
+
+## Network settings
 
 | Option                                | Description                                                                                                                                           |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -33,32 +61,6 @@ Other important options are
 | Notification Email                    | The email account the report is sent to                                                                                                               |
 | Notification From Name                | The sender name for the notification email.  If blank, the default Automation Notification Name or the Cacti system default is used                   |
 | Notification From Email Address       | The sender address for the notification email.  If blank, the default Automation Notification Email Address or the Cacti system default is used       |
-
-After you are done adding your network details, ensure you enable the rule and
-save.
-
-In the development source, the **Subnet Ranges** of one network may contain at
-most the number of addresses set by **Maximum Addresses per Network** in
-[General Settings](Settings-General.md#automation-settings), 65536 by default.
-Cacti refuses to save a network over that limit.  Split it into several
-networks or raise the setting.  If an existing network is over the limit, the
-scan logs an error and scans nothing.
-
-![Automation Networks Edit General](images/automation-networks-edit1.png)
-
-Ensure that if you have an SNMP rule for this part of the network to select the
-SNMP option set. This will tie the network to the SNMP rules
-
-![Automation Networks Edit General](images/automation-reachability-settings.png)
-
-To begin the scanner click on the bottom right drop down and select "Discover
-Now". This will start the discovery
-
-![Automation Networks](images/automation-networks.png)
-
-Here is the flow of the automation scan
-
-![Automation Flow](images/automation-flow3.png)
 
 ---
 

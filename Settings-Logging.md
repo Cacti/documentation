@@ -65,5 +65,8 @@ retained.
 | Rotation Frequency             | Daily                               |
 | Log Retention                  | 7                                   |
 
+[Check the Cacti log](Cacti-Log.md) after the next rotation and verify that
+the collector can still write to it.
+
 ---
 Copyright (c) 2004-2026 The Cacti Group

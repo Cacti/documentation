@@ -1,16 +1,11 @@
 # Data Source Templates
 
-A data source template, also called a Data Template, describes how Cacti
-stores the values that the poller collects. This page helps you choose the
-data input method and the data source type, and set the item fields. A graph
-template then reads the values from the data source items of the template.
+Open **Console > Templates > Data Source** to define how Cacti collects
+and stores a measurement. Each data source item maps an output field to a
+named series in an RRD file. A graph template uses the series to draw the
+measurement.
 
-A data source holds the values that the poller collects from a device, for
-example the incoming traffic of an interface. The template tells Cacti which
-type of data to expect. You can also associate a data source template with a
-data query.
-
-Choose the **Data Input Method** first:
+Start with the **Data Input Method**.
 
 - Select **Get SNMP Data** for a single OID that does not change, for example
   the CPU usage of a device. This method has no index.
@@ -36,18 +31,18 @@ Each data source item has these fields:
 
 ## GAUGE
 
-GAUGE is for things like temperatures or number of people in a room or the value
-of a RedHat share.
+Use `GAUGE` for a direct reading such as temperature, memory usage or
+the number of active sessions. A reading can increase or decrease.
 
 ## COUNTER
 
-COUNTER is for continuous incrementing counters like the ifInOctets counter in a
-router. The COUNTER data source assumes that the counter never decreases, except
-when a counter overflows. The update function takes the overflow into account.
+Use `COUNTER` for a cumulative quantity such as `ifInOctets`. RRDtool
+calculates the increase per second from consecutive readings. A change
+from 1,000 to 1,600 octets in 60 seconds gives 10 octets per second.
 
-The counter is stored as a per-second rate. When the counter overflows, RRDtool
-checks if the overflow happened at the 32bit or 64bit border and acts
-accordingly by adding an appropriate value to the result.
+RRDtool interprets a decrease as a possible 32-bit or 64-bit wrap. A device
+restart can therefore produce an implausible spike. Choose a realistic
+upper bound for the rate or review the `DERIVE` option below.
 
 ## DCOUNTER
 
@@ -129,12 +124,10 @@ You can use variables in the name of the data source. See
 
 ![Data-Source-Templates](images/datasource-template.png)
 
-What is also an important setting is the internal data source name. This will
-be used to associate the data source with the graph template. The template
-editor accepts 1–19 letters, digits, or underscores. Use a recognizable name,
-such as `traffic_in`. Do not rename an existing item without also planning the
-matching RRD file change; a metadata edit alone does not rename the stored
-series.
+Choose a recognizable internal name, such as `traffic_in`, using up to
+19 letters, digits or underscores. Verify the series name with
+`rrdtool info` before changing an existing item. Editing Cacti's metadata
+alone leaves the name in the RRD file unchanged.
 
 ![Data-Source-Templates](images/datasource-template2.png)
 

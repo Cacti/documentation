@@ -1,53 +1,38 @@
 # Device Templates
 
-**Device Templates** are Cacti objects that allow you to define classes of
-**Devices** that include one or more **Graph Templates**, **Data Queries** and
-other **Plugin** related object types.
+Use a device template to give similar devices the same graph templates and
+data queries. For example, a router template can include a CPU graph and
+an interface query. Check the actual measurements on one device before
+applying the template to the rest of the group.
 
-The purpose of **Device Templates** is to simplify the **Automation** process by
-pre-defining the **Graphs** that should be created for every **Device** that is
-added to Cacti.  They work in conjunction with **Automation Templates** so that
-when Cacti discovers a **Network** it knows what **Graphs** to create for each
-**Device**.
+Open **Console > Templates > Device**. The list shows each template's ID
+for use in CLI commands, how many devices use it and whether you can remove
+it. Duplicate a shared template to test changes on a single device.
 
-The **Device Templates** main screen looks like the image below:
+![Device templates and usage counts](images/device-templates.png)
 
-![Device Templates Page](images/device-templates.png)
+| Action | Effect |
+| --- | --- |
+| Delete | Removes a template if no device uses it. |
+| Duplicate | Creates a separate copy of the template. |
+| Sync Devices | Adds missing graph templates and queries to devices using the template. Existing associations remain in place. |
+| Archive | Saves a copy on the **Archives** tab with an optional note. |
+| Download | Downloads a Cacti package. |
 
-From this page, you can see the title of each **Device Template**, and its ID,
-which is important for the Cacti CLI scripts.  You can see if the **Device
-Template** can be removed, and the number of **Devices** using the **Device
-Template**.
-Templates that are used by **Devices** cannot be removed and therefore if you
-attempt to remove one of these Templates, you will receive an error message.
+**Archive** and **Download** require package signing keys. See
+[Import Packages](Import-Packages.md) for package handling.
 
-From the drop down there are the following options:
+Open the template and select a graph template or query in the corresponding
+list. Select **Add** to save the association. Use the removal icon beside an
+entry to remove it from the template. Plugins may add other associations.
 
-Option | Description
---- | ---
-Delete | Remove the **Device Template** if it's *Deletable*
-Duplicate | Make an exact copy of the **Device Template**.
-Sync Devices | Update all **Devices** using this **Device Template** with the latest definition, adding, but not removing **Graph Templates**, and **Data Queries**.
-Archive | Store a copy of the current **Device Template** definition with an optional *Archive Note*.  Archives are listed on the *Archives* tab of the same page.
-Download | Download the **Device Template** as a Cacti **Package**.
+![Cisco Router with a CPU graph and interface query](images/device-templates-edit.png)
 
-*Archive* and *Download* were added in Cacti 1.3; Cacti 1.2.x offers only the
-first three options. They appear only once the package signing keys exist,
-which `cli/genkey.php` creates.
-
-When editing a **Device Template**, you will see the page as displayed below.
-From this page, you can add and remove **Graph Templates**, **Data Queries**,
-and other **Plugin** objects.  In the image below, you can see that the *Cisco
-Router* has one **Graph Template**, *Cisco - CPU Usage*, and one **Data Query**,
-*SNMP - Interface Statistics*.  There are no **Threshold
-Templates** defined on the system, so there is no way to select one.
-
-![Device Template Edit Page](images/device-templates-edit.png)
-
-To add a **Graph Template** or **Data Query** to the **Device Template**, simply
-select it from the drop down, and press the *Add* button.  There is no need to
-*Save* afterwards.  To remove one of these items, simply press the x glyph to
-the right of the desired **Graph Template** or **Data Query**.
+[Device rules](Device-Rules.md) select a template for a discovered device.
+With **Enable Automatic Graph Creation** enabled, Cacti can create graphs
+for associated non-indexed templates. For indexed data, select rows under
+**New Graphs** or configure [graph rules](Graph-Rules.md). Verify that the
+device lists the expected rows and that the graphs receive samples.
 
 ## Bundled device packages
 

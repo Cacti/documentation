@@ -32,5 +32,7 @@ Scheduler:
 - **Spikekill Background Generation Timeout** - Maximum runtime for batch
   Spikekill runs before termination (default `1 Hour`).
 
+To check a scheduled delivery, compare the [report schedule and history](Reports-Events.md).
+
 ---
 Copyright (c) 2004-2026 The Cacti Group

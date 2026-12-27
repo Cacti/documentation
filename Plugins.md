@@ -73,6 +73,9 @@ Do not infer a dependency merely because plugins are commonly used together.
 
 ![Plugin dependencies](images/plugins-dependencies.png)
 
+Choose a plugin from the [plugin directory](supported-plugins.md) and check
+its requirements before installation.
+
 ---
 
 Copyright (c) 2004-2026 The Cacti Group

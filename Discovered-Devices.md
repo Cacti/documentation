@@ -1,34 +1,29 @@
 # Automation Discovered Devices
 
-After you initiate a scan from Automation, Cacti will compare devices
-found to the device rules and SNMP options you set.
+Open **Console > Automation > Discovered Devices** after a
+[network discovery run](Automation-Networks.md). Finding an address and
+enrolling a device are separate steps.
 
-If Cacti is unable to match the device to a device template or is unable to
-find a proper SNMP credential, the device is placed in this section.
+![Discovered Devices in the Automation menu](images/automation-discovered-devices-dropdown.png)
 
-Also, if you have the automatically add to Cacti option set to off, the
-devices will be put in this section.
+| Observation | Check before adding a device |
+| --- | --- |
+| Only an address appears | Confirm the device identity and name resolution from the collector. |
+| The host responds but SNMP identification is missing | Check the network's [SNMP options](SNMP-Options.md) and agent access. |
+| The identity is correct but the template is wrong | Compare the returned fields with [device rules](Device-Rules.md). |
+| A known device appears again | Search [Devices](Devices.md) by address and name to avoid a duplicate. |
 
-The Discovered Devices section can be found by navigating to the
-following area.
+![Discovery results with addresses and resolved names](images/automation-devices.png)
 
-![Discovered Devices](images/automation-discovered-devices-dropdown.png)
+To enroll a device manually, select its row, choose **Add Device** and
+review the collector, device details and template before confirming.
 
-Below you can see devices that have been found during the scan that did
-not meet the match criteria.
+![Device settings for a discovered address](images/discovered-device-add-menu.png)
 
-You will see the IP that was scanned as well as the resolved
-hostname, if available, either via DNS or NetBIOS.
-
-![Discovered Devices](images/automation-devices.png)
-
-You can then select the device you are interested in adding. Click the
-checkbox next to the device.
-
-On the dropdown, select add device. This will bring up the below menu.
-From this menu you will be able to fill out the details of the new device.
-
-![Discovered Devices](images/discovered-device-add-menu.png)
+Find the new entry in **Management > Devices**. Confirm that the intended
+queries return rows and [check the first graph](How-to-Graph-Your-Network.md)
+after collection starts.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

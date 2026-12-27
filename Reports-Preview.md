@@ -1,17 +1,19 @@
 # Report Preview
 
-This section will describe the **View Reports** Sub-Tab, whose page heading
-is **Report Preview**.
+Open the saved report and select **View Reports**. Select **Live Data**
+in **Report Date** when checking edits. A dated entry shows an
+[archived result](Reports-Events.md). Use **Apply Report Style** to check
+the configured layout.
 
-From this Sub-Tab, you will be able to preview the **Report** leveraging the
-**Format File to Use** if you included one on the **Details** sub-tab.  The rendering may actually
-be different depending on the Email client your recipient uses.  So, it's best
-to send the reports to the recipients using the **Send Report** option in the upper
-right corner of the image below.
+1. Compare the graphs, time ranges and order against [Items](Reports-Items.md).
+2. Check that titles, axes and legends remain readable at the selected width.
+3. Review all recipients on **Details**. **Send Report** sends a real
+   message. Use a test destination before sending to a distribution list.
 
-![Report Preview](images/reports-preview.png)
-
-There is not too much more to speak about on this Sub-Tab.
+Check the received message with images enabled and disabled. Email clients
+can display the same HTML differently. If recipients follow a link to Cacti,
+verify access with an account that has the same permissions.
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

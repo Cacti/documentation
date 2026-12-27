@@ -1,42 +1,40 @@
 # How To Extend snmpd with custom script/data
 
-Some SNMP agents can run custom scripts or programs. You can read the output of
-the script through an OID and graph it in Cacti. An example is the thermometer
-on a USB port. This page shows how to expose the output with Net-SNMP and with
-the FreeBSD BSNMPD. Then follow [Graph a Single SNMP
-OID](Graph-a-Single-SNMP-OID.md) to graph the OID. Use the data source type
-`GAUGE` for a value that goes up and down, and `COUNTER` for a value that only
-increases.
+Expose a numeric script result through your SNMP agent, then
+[graph the resulting OID](Graph-a-Single-SNMP-OID.md). Use `GAUGE` for
+a reading such as temperature and `COUNTER` for a cumulative event count.
 
-The SNMP agent runs the command that you configure, so use only a trusted
-command with a full path. Check the access rules of the agent, because the
-user that runs the agent must be able to run the command.
+Run a trusted script by its full path. Check that the agent's service
+account can execute it and that the collector can read the result. These
+examples use the local Net-SNMP client configuration for authentication.
 
 ## Linux Net-SNMP
 
-Add a line to `/etc/snmpd.conf` and restart snmpd:
+Add this test to your active `snmpd.conf` and restart the agent.
 
 ```console
-extend test /bin/echo hello
+extend test /bin/echo 15
 ```
 
-The result will be here:
+Check that the first output line contains the number `15`.
 
 ```console
-snmpwalk -v2c -c testing 127.0.0.1 nsExtendOutput1
-NET-SNMP-EXTEND-MIB::nsExtendOutput1Line."test" = STRING: hello
-NET-SNMP-EXTEND-MIB::nsExtendOutputFull."test" = STRING: hello
+snmpwalk 127.0.0.1 nsExtendOutput1
+NET-SNMP-EXTEND-MIB::nsExtendOutput1Line."test" = STRING: 15
+NET-SNMP-EXTEND-MIB::nsExtendOutputFull."test" = STRING: 15
 NET-SNMP-EXTEND-MIB::nsExtendOutNumLines."test" = INTEGER: 1
 NET-SNMP-EXTEND-MIB::nsExtendResult."test" = INTEGER: 0
 ```
 
-For Cacti you need a numeric OID. Use snmptranslate:
+Translate the instance name to a numeric OID. Keep the inner quotes.
 
 ```console
-snmptranslate -On NET-SNMP-EXTEND-MIB::nsExtendOutput1Line."test"
+snmptranslate -On 'NET-SNMP-EXTEND-MIB::nsExtendOutput1Line."test"'
 ```
 
-The result is the numeric OID that you can use in Cacti:
+The final bytes encode the name `test`. Translate the OID again if you
+change the name. Replace the test command with your script and verify
+that it returns just the number on the first line.
 
 ```console
 .1.3.6.1.4.1.8072.1.3.2.3.1.1.4.116.101.115.116
@@ -44,13 +42,13 @@ The result is the numeric OID that you can use in Cacti:
 
 ## FreeBSD BSNMPD
 
-Install bsnmp-ucd:
+Install the `bsnmp-ucd` module.
 
 ```console
 pkg install bsnmp-ucd
 ```
 
-Add these lines to `/etc/snmpd.config` and restart bsnmpd:
+Add these lines to `/etc/snmpd.config` and restart `bsnmpd`.
 
 ```console
 begemotSnmpdModulePath."ucd" = "/usr/local/lib/snmp_ucd.so"
@@ -61,13 +59,14 @@ extNames.1 = "second command"
 extCommand.1 = "/path/to/script.sh param1"
 ```
 
-The name and result of the first command share the same index:
+The first command uses index `0`. Graph the result under `.101.0`. The
+name under `.2.0` helps identify the command.
 
 ```console
-snmpwalk -v2c -c testing 127.0.0.1 .1.3.6.1.4.1.2021.8.1.2.0
+snmpwalk 127.0.0.1 .1.3.6.1.4.1.2021.8.1.2.0
 .1.3.6.1.4.1.2021.8.1.2.0 = STRING: first command
 
-snmpwalk -v2c -c testing 127.0.0.1 .1.3.6.1.4.1.2021.8.1.101.0
+snmpwalk 127.0.0.1 .1.3.6.1.4.1.2021.8.1.101.0
 .1.3.6.1.4.1.2021.8.1.101.0 = STRING: 15
 ```
 

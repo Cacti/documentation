@@ -1,15 +1,29 @@
 # Graph Management
 
-This section will describe **Graph** management in Cacti.
+Open **Console > Management > Graphs** and filter by device. Compare
+**Source Type** and **Source Name**. In the example, **Load Average** comes
+from a graph template. **Available Disk Space** comes from a query row.
 
-Cacti features a way to view the graphs per device via the console. This allows
-the administrator to view the graphs that are attached to a specific device. You
-can also search by type of graph. Below we search for graphs that are
-associated with the local Linux server.
+![Graphs created for Core Linux](images/graph-management.png)
 
-![graph management](images/graph-management.png)
+## Check the graph inputs
 
-### Graphs per page and PHP input limits
+Open **Core Linux - Load Average**. Check that the one-, five- and
+fifteen-minute inputs refer to the matching series. If the graph is blank,
+check [the data source](Data-Sources.md) before editing the template.
+
+![Load Average inputs and rendered graph](images/graph-management-graph.png)
+
+## Modifying the graph template
+
+A graph inherits shared settings from its template. To change one graph,
+check which fields allow a per-graph value. To change the shared definition,
+open **Console > Templates > Graph** and review the affected graphs before
+saving. See [the template examples](Visual-Templates.md).
+
+![Drawing and legend items in the load template](images/graph-template-options.png)
+
+## Graphs per page and PHP input limits
 
 The **Graphs** list includes predefined page sizes through 5,000. Cacti removes
 any size greater than PHP's effective `max_input_vars` value minus 20. The
@@ -36,25 +50,8 @@ classifies it as `INI_PERDIR`. Increase it only as far as the installation
 requires because it also bounds how many GET, POST, and cookie variables PHP
 accepts. See [PHP's `max_input_vars` documentation][ref-1].
 
-Clicking on one of the graphs in the list shows the below menu. From this menu
-you can enable debugging on the specific graph. You can also change the template
-of the graph amongst other things.
-
-![Graph management click](images/graph-management-graph.png)
-
-### Modifying the graph template
-
-An individual graph inherits managed settings from its graph template. Editing
-that graph does not update the template or other graphs. Fields marked
-**Use Per-Graph Value** in the template can be set independently on each graph.
-
-To change shared settings, edit the [Graph Template](Graph-Templates.md) under
-**Console > Templates > Graphs**. Review the affected graphs first: template
-changes propagate to attached graphs for fields managed by that template.
-
-![Graph template options](images/graph-template-options.png)
-
 [ref-1]: https://www.php.net/manual/en/info.configuration.php#ini.max-input-vars
 
 ---
+
 Copyright (c) 2004-2026 The Cacti Group

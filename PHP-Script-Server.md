@@ -223,6 +223,8 @@ command line to exit the script server.
    > **NOTE**: If your script has errors, restart the script server before you
    > retest your code.
 
+For a complete example, follow the [script data query walkthrough](How-To-Script-Data-Queries.md).
+
 ---
 
 Copyright (c) 2004-2026 The Cacti Group

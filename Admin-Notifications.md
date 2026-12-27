@@ -248,6 +248,8 @@ Empty** and **Data Collector Polling Cycle Exceeded the Poller Interval**
 notifications. The upgrade copies their values there. Both notifications are
 now debounced separately for each Data Collector.
 
+If the expected message does not arrive, [test the delivery path](Test-Alert-Delivery.md).
+
 ---
 
 Copyright (c) 2004-2026 The Cacti Group
