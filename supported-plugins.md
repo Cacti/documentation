@@ -30,6 +30,7 @@ under `plugins/NAME`, using the directory name declared by that plugin.
 | [Intropage](https://github.com/Cacti/plugin_intropage) | Build personal or shared dashboards from Cacti graphs and plugin panels. [Manual page](Plugin-Intropage.md). | `plugins/intropage` |
 | [MacTrack](https://github.com/Cacti/plugin_mactrack) | Track MAC and IP addresses, switch ports, VLANs, and device history. [Manual page](Plugin-Mactrack.md). | `plugins/mactrack` |
 | [Maintenance](https://github.com/Cacti/plugin_maint) | Schedule maintenance periods for integrations that suppress alerts. [Manual page](Plugin-Maint.md). | `plugins/maint` |
+| [MCP](https://github.com/Cacti/plugin_mcp) | Let AI clients read Cacti data through permission-filtered, read-only tools, with personal access tokens and an audit log. | `plugins/mcp` |
 | [MikroTik](https://github.com/Cacti/plugin_mikrotik) | Collect RouterOS device, wireless, user, interface, and health information. [Manual page](Plugin-Mikrotik.md). | `plugins/mikrotik` |
 | [Monitor](https://github.com/Cacti/plugin_monitor) | Display device availability and provide audible and visual status alerts. [Manual page](Plugin-Monitor.md). | `plugins/monitor` |
 | [Nagios Plugin for Cacti](https://github.com/Cacti/plugin_npc) | View Nagios status and history stored through NDOUtils. [Manual page](Plugin-Npc.md). | `plugins/npc` |
