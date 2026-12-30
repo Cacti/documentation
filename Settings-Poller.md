@@ -52,6 +52,7 @@ The SNMP Agent Support, `Max OID Limit`, `Bulkwalk Fetch Size`, and
 | **Invalid Data Logging** | None | How Spine logs invalid output. **None** logs no error counts, **Summary** logs the number of errors for each device, and **Detailed** logs every error. |
 | **Number of PHP Script Servers** | 1 | The number of memory-resident PHP script server processes for each Spine process. Values from 1 to 15 are accepted. Only Spine uses it. |
 | **Script and Script Server Timeout Value** | 25 | The seconds a script may run before the Data Collector stops waiting for it and logs a message. It applies to `cmd.php` and Spine. |
+| **HTTP Request Concurrency** | 8 | The maximum number of HTTP requests `cmd.php` keeps in flight for one Device. Data Sources that read the same endpoint on a Device share one request. Values from 1 to 64 are accepted. |
 
 The `Processes` and `Threads` settings are not global. You set them on each
 Data Collector, because collectors differ in size. Threads apply only to
